@@ -38,7 +38,7 @@ npm run dev
 ```bash
 npm test
 npm run build:vite
-npm run dist          # Windows：生成 release/ 下安装包
+npm run dist          # Windows：生成 dist/ 下安装包
 ```
 
 ## 安装（正式版）

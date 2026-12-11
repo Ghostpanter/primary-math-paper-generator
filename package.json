@@ -8,19 +8,20 @@
   "scripts": {
     "dev": "vite",
     "build:vite": "vite build",
-    "build": "vite build && electron-builder --publish never",
+    "build": "vite build",
     "preview": "vite preview",
     "electron:dev": "cross-env NODE_ENV=development concurrently -k \"vite\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
     "dist": "vite build && electron-builder --win --publish never",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "build:electron": "electron-builder --publish never"
   },
   "build": {
     "appId": "com.ghostpanter.primary-math-paper",
     "productName": "小学数学试卷生成器",
     "directories": {
-      "output": "release"
+      "output": "dist"
     },
     "files": [
       "dist/**/*",
