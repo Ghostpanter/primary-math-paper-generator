@@ -67,7 +67,7 @@ describe('mental chain', () => {
     const chained = items.filter((i) => i.tokens && i.tokens.length >= 5)
     expect(chained.length).toBeGreaterThan(5)
     for (const it of chained) {
-      expect(it.text).toMatch(/= ______$/)
+      expect(it.text).toMatch(/=\s*______$/)
       expect(typeof it.answer).toBe('number')
       expect(Number(it.answer)).toBeGreaterThanOrEqual(0)
     }

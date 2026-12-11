@@ -548,7 +548,7 @@ export function regenerateBlocksConnectBlock(block: BlocksConnectBlock, newSeed?
   })
 }
 
-/* ---------- 组合图形拆分（平面示意 + 选项） ---------- */
+/* ---------- 组合图形拆分（立体部件 + 圆角选项） ---------- */
 
 export const defaultComposeConfig = (): ComposeConfig => ({
   count: 4,
@@ -565,26 +565,35 @@ export function generateComposeBlock(
   }
   const rng = createRng(config.seed!)
 
-  // 用简单几何组合示意
-  function comboSvg(parts: ('rect' | 'circle' | 'tri')[]): string {
-    const draw = (p: string, i: number) => {
-      const x = 10 + i * 28
-      if (p === 'rect') return `<rect x="${x}" y="20" width="24" height="24" fill="#fff" stroke="#111" stroke-width="1.3"/>`
-      if (p === 'circle') return `<circle cx="${x + 12}" cy="32" r="12" fill="#fff" stroke="#111" stroke-width="1.3"/>`
-      return `<polygon points="${x + 12},18 ${x + 24},44 ${x},44" fill="#fff" stroke="#111" stroke-width="1.3"/>`
-    }
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64">${parts.map(draw).join('')}</svg>`
+  function comboSvg(parts: SolidKind[]): string {
+    const pieces = parts
+      .map((k, i) => {
+        const inner = solidSvg(k, 44).replace(/<\/?svg[^>]*>/g, '')
+        return `<g transform="translate(${i * 48}, 4) scale(0.9)">${inner}</g>`
+      })
+      .join('')
+    const w = Math.max(120, parts.length * 50)
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="64" viewBox="0 0 ${w} 64">${pieces}</svg>`
   }
 
-  const optionDefs: { key: string; parts: ('rect' | 'circle' | 'tri')[] }[] = [
-    { key: 'A', parts: ['rect', 'circle'] },
-    { key: 'B', parts: ['rect', 'tri'] },
-    { key: 'C', parts: ['circle', 'circle'] },
-    { key: 'D', parts: ['tri', 'rect', 'circle'] },
+  const optionDefs: { key: string; parts: SolidKind[] }[] = [
+    { key: 'A', parts: ['cuboid', 'cuboid'] },
+    { key: 'B', parts: ['cube', 'cuboid'] },
+    { key: 'C', parts: ['cylinder', 'cuboid'] },
+    { key: 'D', parts: ['sphere', 'cuboid'] },
+    { key: 'E', parts: ['cylinder', 'cylinder'] },
+    { key: 'F', parts: ['cube', 'cube', 'cuboid'] },
   ]
   const targets = shuffle(rng, optionDefs).slice(0, config.count)
-  const options = shuffle(rng, [...optionDefs])
-  const answerIndexes = targets.map((t) => options.findIndex((o) => o.key === t.key))
+  const options = shuffle(rng, [...optionDefs]).slice(0, Math.max(4, config.count))
+  const answerIndexes = targets.map((t) => {
+    let idx = options.findIndex((o) => o.key === t.key)
+    if (idx < 0) {
+      options[0] = t
+      idx = 0
+    }
+    return idx
+  })
 
   return {
     id: uid('compose'),
@@ -596,9 +605,9 @@ export function generateComposeBlock(
     targetSvgs: targets.map((t) => comboSvg(t.parts)),
     optionSvgs: options.map((o) => {
       const inner = comboSvg(o.parts).replace(/<\/?svg[^>]*>/g, '')
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="130" height="72" viewBox="0 0 130 72">
-        <rect x="1" y="1" width="128" height="70" rx="14" fill="#fff" stroke="#111" stroke-width="1.5"/>
-        <g transform="translate(5,4)">${inner}</g>
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="76" viewBox="0 0 150 76">
+        <rect x="1" y="1" width="148" height="74" rx="14" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <g transform="translate(8,6)">${inner}</g>
       </svg>`
     }),
     optionLabels: options.map((o) => o.key),
