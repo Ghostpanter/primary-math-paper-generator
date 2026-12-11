@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "小学数学一年级下册期末练习（一）",
+    "school": "",
+    "className": "",
+    "studentName": "",
+    "date": "2026-12-12",
+    "totalScore": "100",
+    "fontFamily": "宋体",
+    "fontSize": 14,
+    "showPinyin": false,
+    "teacherEdition": false,
+    "showAnswerPage": false,
+    "chrome": {
+      "firstHeader": {
+        "left": "",
+        "center": "{{title}}",
+        "right": ""
+      },
+      "continueHeader": {
+        "left": "",
+        "center": "{{continue}}{{title}}",
+        "right": ""
+      },
+      "firstFooter": {
+        "left": "",
+        "center": "{{page}}",
+        "right": ""
+      },
+      "continueFooter": {
+        "left": "",
+        "center": "{{page}}",
+        "right": ""
+      },
+      "showMetaRow": true,
+      "continuePrefix": "（续）"
+    }
+  },
+  "blocks": [
+    {
+      "id": "mental_mxj6vw0c_grzsyn",
+      "type": "mental",
+      "title": "直接写出得数",
+      "score": 10,
+      "config": {
+        "ops": [
+          "+",
+          "-"
+        ],
+        "min": 0,
+        "max": 100,
+        "count": 20,
+        "columns": 5,
+        "requireCarry": null,
+        "requireBorrow": null,
+        "mulMax": 9,
+        "divExact": true,
+        "chainRatio": 0.25,
+        "mode": "fill",
+        "dedupe": true,
+        "title": "直接写出得数",
+        "score": 10,
+        "seed": 20261213
+      },
+      "items": [
+        {
+          "id": "q_mxj6vw0d_xr2rt8",
+          "left": 67,
+          "op": "+",
+          "right": 8,
+          "answer": 75,
+          "text": "67+8=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_l8b180",
+          "left": 27,
+          "op": "-",
+          "right": 17,
+          "answer": 10,
+          "text": "27-17=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_zak8ql",
+          "left": 74,
+          "op": "+",
+          "right": 51,
+          "answer": 125,
+          "text": "74+51=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_f1qmvr",
+          "left": 56,
+          "op": "+",
+          "right": 83,
+          "answer": 139,
+          "text": "56+83=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_zu1zli",
+          "left": 2,
+          "op": "+",
+          "right": 99,
+          "answer": 101,
+          "text": "2+99=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_au3hdu",
+          "left": 70,
+          "op": "+",
+          "right": 83,
+          "answer": 153,
+          "text": "70+83=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_4c843e",
+          "left": 67,
+          "op": "-",
+          "right": 40,
+          "answer": 27,
+          "text": "67-40=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_vuasx2",
+          "left": 3,
+          "op": "+",
+          "right": 27,
+          "answer": 30,
+          "text": "3+27=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_jevwvh",
+          "left": 24,
+          "op": "-",
+          "right": 13,
+          "answer": 11,
+          "text": "24-13=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_vaaj9x",
+          "left": 8,
+          "op": "+",
+          "right": 4,
+          "answer": 21,
+          "text": "8+4+9=______",
+          "tokens": [
+            "8",
+            "+",
+            "4",
+            "+",
+            "9"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_1aeq3z",
+          "left": 40,
+          "op": "-",
+          "right": 8,
+          "answer": 32,
+          "text": "40-8=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_gvd8j5",
+          "left": 85,
+          "op": "-",
+          "right": 62,
+          "answer": 23,
+          "text": "85-62=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_6wjcct",
+          "left": 79,
+          "op": "-",
+          "right": 2,
+          "answer": 72,
+          "text": "79-2-5=______",
+          "tokens": [
+            "79",
+            "-",
+            "2",
+            "-",
+            "5"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_xj3mzh",
+          "left": 8,
+          "op": "+",
+          "right": 40,
+          "answer": 48,
+          "text": "8+40=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_6zc8rz",
+          "left": 85,
+          "op": "-",
+          "right": 20,
+          "answer": 65,
+          "text": "85-20=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_t3kmha",
+          "left": 25,
+          "op": "-",
+          "right": 2,
+          "answer": 24,
+          "text": "25-2+1=______",
+          "tokens": [
+            "25",
+            "-",
+            "2",
+            "+",
+            "1"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_o7aigg",
+          "left": 84,
+          "op": "-",
+          "right": 63,
+          "answer": 21,
+          "text": "84-63=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_c8v7o4",
+          "left": 74,
+          "op": "+",
+          "right": 32,
+          "answer": 106,
+          "text": "74+32=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_ky57ub",
+          "left": 81,
+          "op": "-",
+          "right": 0,
+          "answer": 81,
+          "text": "81-0=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj6vw0d_0rfwo1",
+          "left": 52,
+          "op": "-",
+          "right": 32,
+          "answer": 20,
+          "text": "52-32=______",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "mental_mxj6vw0d_i1a7hn",
+      "type": "mental",
+      "title": "在（ ）里填上合适的数字",
+      "score": 10,
+      "config": {
+        "ops": [
+          "+",
+          "-"
+        ],
+        "min": 0,
+        "max": 100,
+        "count": 8,
+        "columns": 2,
+        "requireCarry": null,
+        "requireBorrow": null,
+        "mulMax": 9,
+        "divExact": true,
+        "chainRatio": 0,
+        "mode": "unknown",
+        "dedupe": true,
+        "title": "在（ ）里填上合适的数字",
+        "score": 10,
+        "seed": 20261214
+      },
+      "items": [
+        {
+          "id": "q_mxj6vw0d_9l1ei5",
+          "left": 69,
+          "op": "+",
+          "right": 68,
+          "answer": 137,
+          "text": "69+68=□",
+          "mode": "unknown",
+          "blank": "result"
+        },
+        {
+          "id": "q_mxj6vw0d_oex9tx",
+          "left": 59,
+          "op": "-",
+          "right": 56,
+          "answer": 59,
+          "text": "□-56=3",
+          "mode": "unknown",
+          "blank": "left"
+        },
+        {
+          "id": "q_mxj6vw0d_k14x6q",
+          "left": 57,
+          "op": "-",
+          "right": 6,
+          "answer": 6,
+          "text": "57-□=51",
+          "mode": "unknown",
+          "blank": "right"
+        },
+        {
+          "id": "q_mxj6vw0d_80mrx8",
+          "left": 68,
+          "op": "+",
+          "right": 5,
+          "answer": 68,
+          "text": "□+5=73",
+          "mode": "unknown",
+          "blank": "left"
+        },
+        {
+          "id": "q_mxj6vw0d_05xbsy",
+          "left": 84,
+          "op": "+",
+          "right": 98,
+          "answer": 84,
+          "text": "□+98=182",
+          "mode": "unknown",
+          "blank": "left"
+        },
+        {
+          "id": "q_mxj6vw0d_mndxe6",
+          "left": 90,
+          "op": "+",
+          "right": 23,
+          "answer": 113,
+          "text": "90+23=□",
+          "mode": "unknown",
+          "blank": "result"
+        },
+        {
+          "id": "q_mxj6vw0d_mj4dn0",
+          "left": 56,
+          "op": "-",
+          "right": 1,
+          "answer": 1,
+          "text": "56-□=55",
+          "mode": "unknown",
+          "blank": "right"
+        },
+        {
+          "id": "q_mxj6vw0d_k2oyak",
+          "left": 25,
+          "op": "-",
+          "right": 7,
+          "answer": 25,
+          "text": "□-7=18",
+          "mode": "unknown",
+          "blank": "left"
+        }
+      ]
+    },
+    {
+      "id": "custom_mxj6vw0e_mhmoy7",
+      "type": "custom",
+      "title": "认真读题，准确填写",
+      "stem": "",
+      "score": 41,
+      "items": [
+        {
+          "id": "ci_mxj6vw0e_c0enk3",
+          "stem": "看图写数：下面有（　　）个圆片。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_b65acg",
+          "stem": "用小棒表示：3 捆又 5 根是（　　）。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_zv306x",
+          "stem": "数的组成：87 =（　　）个十和（　　）个一。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_uup784",
+          "stem": "在○里填＞＜＝：45○54　　70○69　　38○38",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_1hyrx4",
+          "stem": "数一数：图中有（　　）个三角形，（　　）个长方形。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_k2llbh",
+          "stem": "填表：原有____个，卖出____个，还剩____个。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_tvt2ef",
+          "stem": "找规律填数：2、4、6、____、____、____",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_7vw8gd",
+          "stem": "从正面、侧面、上面观察物体，写出看到的形状。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "custom_mxj6vw0e_3axcf9",
+      "type": "custom",
+      "title": "认真辨析，慎重选择",
+      "stem": "",
+      "score": 8,
+      "items": [
+        {
+          "id": "ci_mxj6vw0e_f64dua",
+          "stem": "下面哪个算式的得数最大？　　A. 28＋7　　B. 35－9　　C. 40－6　　D. 19＋18",
+          "options": [],
+          "answer": "D",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_yvs80v",
+          "stem": "估一估：39＋28 大约等于（　　）。　　A. 50　　B. 60　　C. 70　　D. 80",
+          "options": [],
+          "answer": "C",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_vepzo2",
+          "stem": "哪个数最接近 50？　　A. 39　　B. 48　　C. 61　　D. 45",
+          "options": [],
+          "answer": "B",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_5bcspm",
+          "stem": "下面哪个是退位减法？　　A. 48－5　　B. 36－12　　C. 50－30　　D. 27－4",
+          "options": [],
+          "answer": "B",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "custom_mxj6vw0e_sjzf5e",
+      "type": "custom",
+      "title": "解决问题",
+      "stem": "",
+      "score": 31,
+      "items": [
+        {
+          "id": "ci_mxj6vw0e_42drt2",
+          "stem": "小明有 45 支铅笔，送给同学 18 支，还剩多少支？列式并计算。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_2vrupp",
+          "stem": "一筐苹果有 36 个，又放进 28 个，现在一共有多少个？",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_86fqfc",
+          "stem": "看图列式：左边有 ____，右边有 ____，一共有 ____。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj6vw0e_e53gm9",
+          "stem": "书店原有故事书 60 本，卖出一些后还剩 35 本，卖出了多少本？",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec_mxj6vw0e_gozngc",
+      "title": "看清算式，细心计算",
+      "score": 20,
+      "blockIds": [
+        "mental_mxj6vw0c_grzsyn",
+        "mental_mxj6vw0d_i1a7hn"
+      ]
+    },
+    {
+      "id": "sec_mxj6vw0e_5nahvg",
+      "title": "认真读题，准确填写",
+      "score": 41,
+      "blockIds": [
+        "custom_mxj6vw0e_mhmoy7"
+      ]
+    },
+    {
+      "id": "sec_mxj6vw0e_0ih1vj",
+      "title": "认真辨析，慎重选择",
+      "score": 8,
+      "blockIds": [
+        "custom_mxj6vw0e_3axcf9"
+      ]
+    },
+    {
+      "id": "sec_mxj6vw0e_30cm87",
+      "title": "解决问题",
+      "score": 31,
+      "blockIds": [
+        "custom_mxj6vw0e_sjzf5e"
+      ]
+    }
+  ]
+}

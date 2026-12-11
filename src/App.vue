@@ -1,9 +1,9 @@
 <template>
   <div class="app">
     <header class="topbar">
-      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.2.1</span></div>
+      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.3.0</span></div>
       <div class="actions">
-        <button type="button" @click="loadSample">载入一年级参考卷</button>
+        <button type="button" @click="loadGrade1Lower">载入一年级下册期末</button>
         <button type="button" @click="newPaper">新建</button>
         <button type="button" @click="openPaper">打开</button>
         <button type="button" @click="savePaper">保存</button>
@@ -14,9 +14,39 @@
       </div>
       <div v-if="status" class="status">{{ status }}</div>
     </header>
+    <div class="wordbar no-print">
+      <label>字体
+        <select v-model="paper.meta.fontFamily">
+          <option v-for="f in fontOptions" :key="f" :value="f">{{ f }}</option>
+        </select>
+      </label>
+      <label>字号 <input v-model.number="paper.meta.fontSize" type="number" min="10" max="28" style="width:3.5em" /></label>
+      <button type="button" @click="store.addSection()">＋ 大题</button>
+      <button type="button" @click="add('custom')">＋ 自定义题</button>
+      <button type="button" @click="add('mental')">＋ 口算</button>
+      <span class="hint">点预览区文字可直接改；大题可在右侧管理</span>
+    </div>
     <div class="layout">
       <aside class="left panel">
-        <h3>参考卷题型</h3>
+        <h3>年级 · 册 · 卷</h3>
+        <details v-for="g in gradeTree" :key="g.grade" class="gen-card" :open="g.grade === 1">
+          <summary>{{ g.label }}</summary>
+          <details v-for="sem in g.semesters" :key="sem.id" class="nested" :open="g.grade === 1 && sem.id === '下册'">
+            <summary>{{ sem.id }}</summary>
+            <p v-if="sem.note" class="hint">{{ sem.note }}</p>
+            <div v-for="tpl in sem.finals" :key="tpl.id" class="tpl-row">
+              <button type="button" class="add-btn" @click="applyTemplate(tpl)">{{ tpl.name }}</button>
+            </div>
+            <details class="units">
+              <summary>单元练习（{{ sem.units.length }}）</summary>
+              <div v-for="tpl in sem.units" :key="tpl.id" class="tpl-row">
+                <button type="button" class="add-btn unit" @click="applyTemplate(tpl)">{{ tpl.name.split('·').slice(-1)[0] }}</button>
+              </div>
+            </details>
+          </details>
+        </details>
+
+        <h3 class="mt">添加题型</h3>
         <button class="add-btn" type="button" @click="add('mental')">口算·直接写出得数</button>
         <button class="add-btn" type="button" @click="add('train')">火车算式</button>
         <button class="add-btn" type="button" @click="add('connect')">算式连一连</button>
@@ -30,15 +60,42 @@
         <button class="add-btn" type="button" @click="add('blocks')">数小正方体</button>
         <button class="add-btn" type="button" @click="add('add')">补积木</button>
         <button class="add-btn custom" type="button" @click="add('custom')">＋ 自定义题目</button>
+
         <details class="gen-card" open>
           <summary>口算参数</summary>
           <div class="row2">
+            <label>最小 <input v-model.number="mental.min" type="number" /></label>
             <label>最大 <input v-model.number="mental.max" type="number" /></label>
-            <label>题量 <input v-model.number="mental.count" type="number" /></label>
           </div>
           <div class="row2">
+            <label>题量 <input v-model.number="mental.count" type="number" /></label>
             <label>列数 <input v-model.number="mental.columns" type="number" /></label>
+          </div>
+          <div class="ops">
+            <label v-for="op in opChoices" :key="op" class="field check tiny">
+              <input type="checkbox" :checked="mental.ops.includes(op)" @change="toggleOp(op, ($event.target as HTMLInputElement).checked)" />
+              {{ op }}
+            </label>
+          </div>
+          <div class="row2">
+            <label>进位
+              <select v-model="mental.requireCarry">
+                <option :value="null">不限</option>
+                <option :value="true">要进位</option>
+                <option :value="false">不进位</option>
+              </select>
+            </label>
+            <label>退位
+              <select v-model="mental.requireBorrow">
+                <option :value="null">不限</option>
+                <option :value="true">要退位</option>
+                <option :value="false">不退位</option>
+              </select>
+            </label>
+          </div>
+          <div class="row2">
             <label>连加连减比 <input v-model.number="mental.chainRatio" type="number" min="0" max="1" step="0.1" /></label>
+            <label>乘除上限 <input v-model.number="mental.mulMax" type="number" min="1" max="99" /></label>
           </div>
           <label class="field">模式
             <select v-model="mental.mode">
@@ -49,8 +106,9 @@
             </select>
           </label>
         </details>
-        <h3 class="mt">按课程内容 · 考卷模型</h3>
-        <details v-for="g in templateGroups" :key="g" class="gen-card" :open="g === '综合卷' || g === '计算'">
+
+        <h3 class="mt">题型库（次级）</h3>
+        <details v-for="g in templateGroups" :key="g" class="gen-card">
           <summary>{{ g }}（{{ grouped[g]?.length || 0 }}）</summary>
           <div v-for="tpl in grouped[g]" :key="tpl.id" class="tpl-row">
             <button type="button" class="add-btn" @click="applyTemplate(tpl)">{{ tpl.name }}</button>
@@ -67,6 +125,7 @@
           @regen="regen"
           @remove="remove"
           @reorder="onReorder"
+          @add-custom="addCustomToSection"
         />
       </main>
       <aside class="right panel">
@@ -93,6 +152,20 @@
         </div>
         <label class="field check"><input v-model="paper.meta.teacherEdition" type="checkbox" /> 教师卷（行内答案）</label>
         <label class="field check"><input v-model="paper.meta.showAnswerPage" type="checkbox" /> 附答案页</label>
+
+        <details class="gen-card" open>
+          <summary>大题分组</summary>
+          <div v-if="!(paper.sections && paper.sections.length)" class="hint">暂无大题。可点「＋ 大题」或从年级模板载入。</div>
+          <div v-for="(sec, si) in paper.sections || []" :key="sec.id" class="sec-row">
+            <input v-model="sec.title" class="sec-title" />
+            <input v-model.number="sec.score" type="number" class="sec-score" title="分值" />
+            <button type="button" class="tiny" @click="store.moveSection(sec.id, -1)" :disabled="si === 0">↑</button>
+            <button type="button" class="tiny" @click="store.moveSection(sec.id, 1)" :disabled="si === (paper.sections!.length - 1)">↓</button>
+            <button type="button" class="tiny" @click="addCustomToSection(sec.id)">＋题</button>
+            <button type="button" class="danger tiny" @click="removeSec(sec.id)">删</button>
+          </div>
+          <button type="button" @click="store.addSection()">＋ 新建大题</button>
+        </details>
 
         <details class="gen-card" open>
           <summary>页眉页脚</summary>
@@ -131,6 +204,12 @@
           <label class="field">拼音备注 <input v-model="selected.pinyin" :disabled="!paper.meta.showPinyin" placeholder="可选备注，渲染以自动声调为准" /></label>
           <label class="field">分值 <input v-model.number="selected.score" type="number" /></label>
           <label class="field">题干 <textarea v-model="selected.stem" rows="2" /></label>
+          <label v-if="paper.sections?.length" class="field">所属大题
+            <select :value="sectionIdOf(selected.id)" @change="onMoveToSection(selected.id, ($event.target as HTMLSelectElement).value)">
+              <option value="">（不归属）</option>
+              <option v-for="sec in paper.sections" :key="sec.id" :value="sec.id">{{ sec.title }}</option>
+            </select>
+          </label>
           <template v-if="paper.meta.showPinyin">
             <label class="field">标题拼音区间
               <input
@@ -169,8 +248,8 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import PaperPreview from './components/PaperPreview.vue'
 import BlockEditor from './components/BlockEditor.vue'
-import type { PaperBlock, MentalMode, PaperChrome, PinyinTarget } from './types/paper'
-import { createEmptyPaper, FALLBACK_FONTS, createDefaultChrome, ensureChrome } from './types/paper'
+import type { PaperBlock, MentalMode, PaperChrome, PinyinTarget, Operator } from './types/paper'
+import { createEmptyPaper, FALLBACK_FONTS, createDefaultChrome } from './types/paper'
 import { createMentalBlock, regenerateMentalBlock } from './generators/mental-math'
 import { createTrainBlock, regenerateTrainBlock } from './generators/train'
 import { createConnectBlock, regenerateConnectBlock } from './generators/connect'
@@ -186,7 +265,7 @@ import {
   generatePackagingBlock,
   generatePatternBlock,
 } from './generators/grade1-visual'
-import { buildReferenceSamplePaper } from './generators/sample-paper'
+import { buildGrade1LowerFinal } from './generators/grade-papers'
 import { exportPaperToDocxBlob } from './utils/export-word'
 import {
   PINYIN_TARGET_OPTIONS,
@@ -202,6 +281,7 @@ import {
   savePaperAsTemplate,
   deleteUserTemplate,
   templatesByGroup,
+  gradeTreeTemplates,
   TEMPLATE_GROUPS,
   type PaperTemplate,
   type TemplateGroup,
@@ -211,15 +291,33 @@ const store = usePaperStore()
 const { paper, selected } = storeToRefs(store)
 const editorOpen = ref(false)
 const status = ref('')
-const mental = reactive<{ max: number; count: number; columns: number; chainRatio: number; mode: MentalMode }>({
-  max: 10,
+const opChoices: Operator[] = ['+', '-', '×', '÷']
+const mental = reactive<{
+  min: number
+  max: number
+  count: number
+  columns: number
+  chainRatio: number
+  mode: MentalMode
+  ops: Operator[]
+  requireCarry: boolean | null
+  requireBorrow: boolean | null
+  mulMax: number
+}>({
+  min: 0,
+  max: 20,
   count: 12,
   columns: 4,
   chainRatio: 0.4,
   mode: 'fill',
+  ops: ['+', '-'],
+  requireCarry: null,
+  requireBorrow: null,
+  mulMax: 9,
 })
 const fontOptions = ref<string[]>([...FALLBACK_FONTS])
 const grouped = ref(templatesByGroup())
+const gradeTree = ref(gradeTreeTemplates())
 const templateGroups = TEMPLATE_GROUPS
 
 function ensurePaperChrome() {
@@ -268,6 +366,12 @@ function togglePinyinTarget(id: PinyinTarget, on: boolean) {
   paper.value.meta.pinyinTargets = t
 }
 
+function toggleOp(op: Operator, on: boolean) {
+  if (on && !mental.ops.includes(op)) mental.ops.push(op)
+  if (!on) mental.ops = mental.ops.filter((x) => x !== op)
+  if (!mental.ops.length) mental.ops = ['+']
+}
+
 const selectedTitleKey = computed(() =>
   selected.value ? fieldRangeKey('block', selected.value.id, 'title') : '',
 )
@@ -312,11 +416,14 @@ watch(
 
 function flash(m: string) {
   status.value = m
-  setTimeout(() => { if (status.value === m) status.value = '' }, 3200)
+  setTimeout(() => {
+    if (status.value === m) status.value = ''
+  }, 3200)
 }
 
 function refreshTemplates() {
   grouped.value = templatesByGroup()
+  gradeTree.value = gradeTreeTemplates()
 }
 
 async function loadFonts() {
@@ -341,13 +448,16 @@ function add(kind: string) {
   switch (kind) {
     case 'mental':
       b = createMentalBlock({
+        min: mental.min,
         max: mental.max,
         count: mental.count,
         columns: mental.columns,
         chainRatio: mental.mode === 'fill' ? mental.chainRatio : 0,
         mode: mental.mode,
-        ops: ['+', '-'],
-        min: 0,
+        ops: [...mental.ops],
+        requireCarry: mental.requireCarry,
+        requireBorrow: mental.requireBorrow,
+        mulMax: mental.mulMax,
         seed,
         dedupe: true,
       })
@@ -403,6 +513,37 @@ function add(kind: string) {
   }
 }
 
+function addCustomToSection(sectionId: string) {
+  const b = createCustomBlock({
+    title: '自定义题目',
+    stem: '',
+    score: 5,
+  })
+  store.pushBlock(b, sectionId)
+  store.selectedId = b.id
+  editorOpen.value = true
+  flash('已在大题中加入自定义题')
+}
+
+function removeSec(id: string) {
+  if (!confirm('删除该大题分组？题块仍会保留在试卷中。')) return
+  store.removeSection(id, false)
+}
+
+function sectionIdOf(blockId: string): string {
+  return paper.value.sections?.find((s) => s.blockIds.includes(blockId))?.id || ''
+}
+
+function onMoveToSection(blockId: string, sectionId: string) {
+  if (!sectionId) {
+    if (paper.value.sections) {
+      for (const s of paper.value.sections) s.blockIds = s.blockIds.filter((x) => x !== blockId)
+    }
+    return
+  }
+  store.attachBlockToSection(blockId, sectionId)
+}
+
 function remove(id: string) {
   store.removeBlock(id)
 }
@@ -429,20 +570,44 @@ function regen(id: string) {
   const seed = Date.now()
   let next: PaperBlock | null = null
   switch (b.type) {
-    case 'mental': next = regenerateMentalBlock(b, seed); break
-    case 'train': next = regenerateTrainBlock(b, seed); break
-    case 'connect': next = regenerateConnectBlock(b, seed); break
-    case 'solids': next = { ...generateSolidsBlock({ seed, title: b.title, score: b.score, pinyin: b.pinyin }), id: b.id }; break
-    case 'blocks-match': next = { ...generateBlocksMatchBlock({ seed, title: b.title, score: b.score, mode: b.config.mode }), id: b.id }; break
-    case 'compose': next = { ...generateComposeBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
-    case 'packaging': next = { ...generatePackagingBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
-    case 'pattern': next = { ...generatePatternBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
-    case 'blocks-layers': next = { ...generateBlocksLayersBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
-    case 'blocks-connect': next = { ...generateBlocksConnectBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
-    case 'blocks': next = regenerateBlocksBlock(b, seed); break
-    case 'blocks-add': next = { ...generateBlocksAddBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
+    case 'mental':
+      next = regenerateMentalBlock(b, seed)
+      break
+    case 'train':
+      next = regenerateTrainBlock(b, seed)
+      break
+    case 'connect':
+      next = regenerateConnectBlock(b, seed)
+      break
+    case 'solids':
+      next = { ...generateSolidsBlock({ seed, title: b.title, score: b.score, pinyin: b.pinyin }), id: b.id }
+      break
+    case 'blocks-match':
+      next = { ...generateBlocksMatchBlock({ seed, title: b.title, score: b.score, mode: b.config.mode }), id: b.id }
+      break
+    case 'compose':
+      next = { ...generateComposeBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
+    case 'packaging':
+      next = { ...generatePackagingBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
+    case 'pattern':
+      next = { ...generatePatternBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
+    case 'blocks-layers':
+      next = { ...generateBlocksLayersBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
+    case 'blocks-connect':
+      next = { ...generateBlocksConnectBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
+    case 'blocks':
+      next = regenerateBlocksBlock(b, seed)
+      break
+    case 'blocks-add':
+      next = { ...generateBlocksAddBlock({ seed, title: b.title, score: b.score }), id: b.id }
+      break
     case 'custom':
-      flash('自定义题请用编辑面板修改')
+      flash('自定义题请用编辑面板或页面内输入框修改')
       return
   }
   if (next) {
@@ -453,12 +618,11 @@ function regen(id: string) {
   }
 }
 
-function loadSample() {
+function loadGrade1Lower() {
   if (paper.value.blocks.length && !confirm('将替换当前试卷，继续？')) return
-  const doc = buildReferenceSamplePaper()
-  doc.meta.chrome = createDefaultChrome()
+  const doc = buildGrade1LowerFinal()
   store.setPaper(doc)
-  flash('已载入一年级参考卷')
+  flash('已载入一年级下册期末练习（一）')
 }
 function newPaper() {
   if (paper.value.blocks.length && !confirm('清空当前试卷？')) return
@@ -472,7 +636,8 @@ function applyTemplate(tpl: PaperTemplate) {
 function saveCurrentAsTemplate() {
   const name = prompt('模板名称', paper.value.meta.title || '我的模板')
   if (!name) return
-  const group = (prompt('分组：计算 / 图形与几何 / 观察物体/积木 / 找规律 / 综合卷', '综合卷') || '综合卷') as TemplateGroup
+  const group = (prompt('分组：计算 / 图形与几何 / 观察物体/积木 / 找规律 / 综合卷', '综合卷') ||
+    '综合卷') as TemplateGroup
   savePaperAsTemplate(name, '用户保存', paper.value, TEMPLATE_GROUPS.includes(group) ? group : '综合卷')
   refreshTemplates()
   flash('模板已保存')
@@ -514,10 +679,12 @@ async function openPaper() {
       const doc = JSON.parse(await f.text())
       if (!doc.meta.chrome) doc.meta.chrome = createDefaultChrome()
       store.setPaper(doc)
+      flash(`已打开：${f.name}`)
     }
   }
   input.click()
 }
+
 async function exportPdf() {
   if (window.electronAPI?.exportPdf) {
     const res = await window.electronAPI.exportPdf(`${paper.value.meta.title || '试卷'}.pdf`)
@@ -526,6 +693,7 @@ async function exportPdf() {
   }
   window.print()
 }
+
 async function exportWord() {
   try {
     const blob = await exportPaperToDocxBlob(paper.value)
@@ -548,56 +716,67 @@ async function exportWord() {
 }
 
 function onKey(e: KeyboardEvent) {
-  const mod = e.ctrlKey || e.metaKey
-  if (!mod) return
-  const key = e.key.toLowerCase()
-  if (key === 'z' && !e.shiftKey) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
     e.preventDefault()
-    if (store.canUndo) store.undo()
-  } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+    if (e.shiftKey) store.redo()
+    else store.undo()
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
     e.preventDefault()
-    if (store.canRedo) store.redo()
+    store.redo()
   }
 }
 
 onMounted(() => {
   loadFonts()
-  ensureChrome(paper.value.meta)
-  ensurePaperChrome()
+  refreshTemplates()
   window.addEventListener('keydown', onKey)
+  if (!paper.value.blocks.length) {
+    store.setPaper(buildGrade1LowerFinal(20261212))
+  }
 })
 onUnmounted(() => window.removeEventListener('keydown', onKey))
-
 </script>
 
 <style scoped>
-.app{height:100vh;display:flex;flex-direction:column;background:#eceff1}
-.topbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
-.brand{display:flex;gap:8px;align-items:baseline}.ver{color:#888;font-size:12px}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
-.actions button,.panel button{padding:6px 10px;border:1px solid #c5c5c5;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
-.actions button.primary,.panel button.primary{background:#2e7d32;color:#fff;border-color:#2e7d32}
-.actions button:disabled{opacity:.45;cursor:not-allowed}
-.status{margin-left:auto;font-size:13px;color:#1565c0}
-.layout{flex:1;display:flex;min-height:0}
-.panel{width:270px;padding:10px;background:#fafafa;overflow:auto;border-right:1px solid #e0e0e0}
-.right{border-right:none;border-left:1px solid #e0e0e0;width:280px}
-.center{flex:1;overflow:auto;background:#cfd8dc}
-.panel h3{margin:8px 0;font-size:14px}.mt{margin-top:16px!important}
-.panel h4{margin:8px 0 4px;font-size:12px;color:#555}
-.add-btn{width:100%;margin:3px 0;background:#e8f5e9!important;border-color:#a5d6a7!important;text-align:left}
-.add-btn.custom{background:#e3f2fd!important;border-color:#90caf9!important;font-weight:600}
-.gen-card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:8px;margin:8px 0}
-.field{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:13px}
-.field.check{flex-direction:row;align-items:center;gap:8px}
-.field input,.field select,.field textarea{padding:4px 6px;border:1px solid #ccc;border-radius:4px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
-.row2 input,.row3 input{width:100%;box-sizing:border-box;padding:4px;border:1px solid #ccc;border-radius:4px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:6px}
-.hint{font-size:12px;color:#777}.danger{color:#c62828!important}
-.tiny{padding:2px 6px!important;font-size:12px!important}
-.tpl-row{display:flex;gap:4px;align-items:center}
-.tpl-row .add-btn{flex:1}
+.app { display:flex; flex-direction:column; height:100vh; font-family: "Microsoft YaHei", sans-serif; }
+.topbar { display:flex; align-items:center; gap:12px; padding:8px 12px; background:#1b5e20; color:#fff; flex-wrap:wrap; }
+.brand .ver { margin-left:8px; opacity:.85; font-size:12px; }
+.actions { display:flex; gap:6px; flex-wrap:wrap; }
+.actions button, .panel button, .wordbar button { padding:6px 10px; border:1px solid #c5c5c5; background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+.actions button.primary, .panel button.primary { background:#2e7d32; color:#fff; border-color:#2e7d32; }
+.actions button:disabled { opacity:.45; cursor:not-allowed; }
+.status { margin-left:auto; font-size:13px; color:#c8e6c9; }
+.wordbar { display:flex; gap:10px; align-items:center; padding:6px 12px; background:#f1f8e9; border-bottom:1px solid #c5e1a5; flex-wrap:wrap; font-size:13px; }
+.wordbar select, .wordbar input { padding:2px 4px; }
+.layout { flex:1; display:flex; min-height:0; }
+.panel { width:280px; padding:10px; background:#fafafa; overflow:auto; border-right:1px solid #e0e0e0; }
+.right { border-right:none; border-left:1px solid #e0e0e0; width:300px; }
+.center { flex:1; overflow:auto; background:#cfd8dc; }
+.panel h3 { margin:8px 0; font-size:14px; }
+.mt { margin-top:16px!important; }
+.panel h4 { margin:8px 0 4px; font-size:12px; color:#555; }
+.add-btn { width:100%; margin:3px 0; background:#e8f5e9!important; border-color:#a5d6a7!important; text-align:left; }
+.add-btn.unit { background:#fff8e1!important; border-color:#ffe082!important; font-size:12px; }
+.add-btn.custom { background:#e3f2fd!important; border-color:#90caf9!important; font-weight:600; }
+.gen-card { background:#fff; border:1px solid #e0e0e0; border-radius:8px; padding:8px; margin:8px 0; }
+.nested { margin:4px 0 4px 6px; }
+.units { margin-top:4px; }
+.field { display:flex; flex-direction:column; gap:4px; margin:6px 0; font-size:13px; }
+.field.check { flex-direction:row; align-items:center; gap:8px; }
+.field input, .field select, .field textarea { padding:4px 6px; border:1px solid #ccc; border-radius:4px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:13px; }
+.row2 input, .row3 input, .row2 select { width:100%; box-sizing:border-box; padding:4px; border:1px solid #ccc; border-radius:4px; }
+.row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-bottom:6px; }
+.ops { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
+.hint { font-size:12px; color:#777; }
+.danger { color:#c62828!important; }
+.tiny { padding:2px 6px!important; font-size:12px!important; }
+.tpl-row { display:flex; gap:4px; align-items:center; }
+.tpl-row .add-btn { flex:1; }
 .pinyin-targets { display:flex; flex-direction:column; gap:2px; margin:4px 0 8px; padding:6px 8px; background:#f7f7f7; border-radius:6px; }
 .pinyin-targets .tiny { font-size:12px; margin:0; }
+.sec-row { display:grid; grid-template-columns:1fr 48px auto auto auto auto; gap:4px; align-items:center; margin:4px 0; }
+.sec-title { width:100%; padding:3px 4px; border:1px solid #ccc; border-radius:4px; font-size:12px; }
+.sec-score { width:100%; padding:3px 4px; border:1px solid #ccc; border-radius:4px; font-size:12px; }
 </style>
