@@ -79,3 +79,76 @@ export function dataUrlToBytes(dataUrl: string): Uint8Array | null {
     return null
   }
 }
+
+/**
+ * 非自定义题型里的图：列出「图键 → SVG」，预览与 Word 导出共用同一套键，
+ * 单张图的宽度保存在 block.figureWidths[key]。
+ */
+export function blockFigureEntries(block: import('../types/paper').PaperBlock): { key: string; svg: string }[] {
+  const out: { key: string; svg: string }[] = []
+  const push = (key: string, svg: string | undefined) => {
+    if (svg) out.push({ key, svg })
+  }
+  switch (block.type) {
+    case 'train':
+      block.items.forEach((i) => push(`item.${i.id}`, i.svg))
+      break
+    case 'connect':
+      push('item', block.item.svg)
+      break
+    case 'solids':
+      push('svg', block.svg)
+      break
+    case 'blocks-match':
+      push('target', block.targetSvg)
+      block.candidateSvgs.forEach((s, i) => push(`cand.${i}`, s))
+      break
+    case 'compose':
+      block.targetSvgs.forEach((s, i) => push(`target.${i}`, s))
+      block.optionSvgs.forEach((s, i) => push(`option.${i}`, s))
+      break
+    case 'packaging':
+      block.itemSvgs.forEach((s, i) => push(`item.${i}`, s))
+      block.boxSvgs.forEach((s, i) => push(`box.${i}`, s))
+      break
+    case 'pattern':
+      block.items.forEach((it) => {
+        push(`item.${it.id}.seq`, it.sequenceSvg)
+        it.choiceSvgs.forEach((s, ci) => push(`item.${it.id}.choice.${ci}`, s))
+      })
+      break
+    case 'blocks-layers':
+      push('source', block.sourceSvg)
+      block.candidateSvgs.forEach((s, i) => push(`cand.${i}`, s))
+      break
+    case 'blocks-connect':
+      block.topSvgs.forEach((s, i) => push(`top.${i}`, s))
+      block.bottomSvgs.forEach((s, i) => push(`bottom.${i}`, s))
+      break
+    case 'blocks':
+      block.items.forEach((i) => push(`item.${i.id}`, i.svg))
+      break
+    case 'blocks-add':
+      push('target', block.targetSvg)
+      block.items.forEach((i) => push(`item.${i.id}`, i.partialSvg))
+      break
+    case 'shapes':
+      block.items.forEach((i) => push(`item.${i.id}`, i.svg))
+      break
+    case 'graphics':
+      push('svg', block.svg)
+      break
+    default:
+      break
+  }
+  return out
+}
+
+/** 读取非自定义题型中某张图保存的宽度 */
+export function blockFigureWidth(
+  block: { figureWidths?: Record<string, number> },
+  key: string,
+): number | undefined {
+  const w = block.figureWidths?.[key]
+  return w != null && w > 0 ? w : undefined
+}

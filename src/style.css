@@ -130,3 +130,18 @@ body.printing .fig-handle {
 body.printing .section-tools {
   display: none !important;
 }
+
+/* 图片/矢量图选中与拖角手柄：图由 BlockBody（render 函数组件）渲染，拿不到 PaperPreview 的 scoped 属性，
+   所以放在全局样式里，否则手柄尺寸为 0，拖不动 */
+.fig-selected { outline: 2px solid #1976d2; outline-offset: 2px; }
+.fig-handle {
+  position: absolute; right: -6px; bottom: -6px;
+  width: 12px; height: 12px; border-radius: 2px;
+  background: #1976d2; border: 1px solid #fff;
+  cursor: nwse-resize; box-shadow: 0 0 2px rgba(0,0,0,.35);
+  z-index: 3;
+}
+@media print {
+  .fig-handle { display: none !important; }
+  .fig-selected { outline: none !important; }
+}

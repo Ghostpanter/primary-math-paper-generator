@@ -98,3 +98,91 @@ describe('Word export layout', () => {
     expect(xml).not.toContain('A. 红')
   })
 })
+
+describe('Word 页眉页脚', () => {
+  async function parts(paper: Parameters<typeof exportPaperToDocxBlob>[0]) {
+    const blob = await exportPaperToDocxBlob(paper)
+    const JSZip = (await import('jszip')).default
+    const zip = await JSZip.loadAsync(Buffer.from(await blob.arrayBuffer()))
+    const read = async (name: string) => (zip.file(name) ? zip.file(name)!.async('string') : '')
+    const rels = await read('word/_rels/document.xml.rels')
+    const doc = await read('word/document.xml')
+    const sect = doc.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/)?.[0] || ''
+    const target = (kind: 'header' | 'footer', type: 'first' | 'default') => {
+      const id = sect.match(new RegExp(`<w:${kind}Reference w:type="${type}" r:id="([^"]+)"`))?.[1]
+      const t = id && rels.match(new RegExp(`Id="${id}"[^>]*Target="([^"]+)"|Target="([^"]+)"[^>]*Id="${id}"`))
+      const file = t ? (t[1] || t[2]) : ''
+      return file ? read(`word/${file.replace(/^\/?word\//, '')}`) : Promise.resolve('')
+    }
+    return {
+      sect,
+      firstHeader: await target('header', 'first'),
+      contHeader: await target('header', 'default'),
+      firstFooter: await target('footer', 'first'),
+      contFooter: await target('footer', 'default'),
+    }
+  }
+
+  it('首页用首页页眉（空则不出现「（续）」），续页用续页页眉', async () => {
+    const paper = buildGrade2UpperFinal(20261212)
+    const r = await parts(paper)
+    expect(r.sect).toContain('<w:titlePg/>')
+    expect(r.firstHeader).not.toContain('（续）')
+    expect(r.contHeader).toContain('（续）')
+  })
+
+  it('页脚页码使用 PAGE 域', async () => {
+    const paper = buildGrade2UpperFinal(20261212)
+    const r = await parts(paper)
+    for (const xml of [r.firstFooter, r.contFooter]) {
+      expect(xml).toMatch(/PAGE/)
+      expect(xml).toContain('fldChar')
+      expect(xml).not.toMatch(/<w:t[^>]*>1<\/w:t>/)
+    }
+  })
+})
+
+describe('非自定义题型单图宽度', () => {
+  it('shapes 图保存的 figureWidths 出现在 Word 导出尺寸里', async () => {
+    const { createShapesBlock } = await import('../src/generators/shapes')
+    const shapes = createShapesBlock({ title: '图形认识', count: 3, seed: 7 })
+    shapes.items = shapes.items.slice(0, 2)
+    shapes.figureWidths = { [`item.${shapes.items[0].id}`]: 180 }
+    const paper = {
+      version: 1 as const,
+      meta: createDefaultMeta(),
+      blocks: [shapes],
+    }
+    const xml = await docXml(paper)
+    expect(xml).not.toContain('[图]')
+    // 180px = 1714500 EMU；默认 110px = 1047750 EMU
+    expect(xml).toMatch(/<a:ext [^>]*cx="1714500"/)
+    expect(xml).toMatch(/<a:ext [^>]*cx="1047750"/)
+  })
+
+  it('blockFigureEntries 覆盖所有带图的非自定义题型', async () => {
+    const { blockFigureEntries } = await import('../src/utils/figure-size')
+    const svg = '<svg viewBox="0 0 10 10"></svg>'
+    const base = { id: 'b', title: '', config: {} }
+    const samples: any[] = [
+      { ...base, type: 'train', items: [{ id: 't1', svg }] },
+      { ...base, type: 'connect', item: { svg } },
+      { ...base, type: 'solids', svg, questions: [] },
+      { ...base, type: 'blocks', items: [{ id: 'k1', svg }] },
+      { ...base, type: 'blocks-match', targetSvg: svg, candidateSvgs: [svg] },
+      { ...base, type: 'blocks-layers', sourceSvg: svg, candidateSvgs: [svg] },
+      { ...base, type: 'blocks-add', targetSvg: svg, items: [{ id: 'a1', partialSvg: svg }] },
+      { ...base, type: 'blocks-connect', topSvgs: [svg], bottomSvgs: [svg] },
+      { ...base, type: 'compose', targetSvgs: [svg], optionSvgs: [svg] },
+      { ...base, type: 'packaging', itemSvgs: [svg], boxSvgs: [svg] },
+      { ...base, type: 'pattern', items: [{ id: 'p1', sequenceSvg: svg, choiceSvgs: [svg] }] },
+      { ...base, type: 'shapes', items: [{ id: 's1', svg }] },
+      { ...base, type: 'graphics', svg },
+    ]
+    for (const s of samples) {
+      const entries = blockFigureEntries(s)
+      expect(entries.length, s.type).toBeGreaterThan(0)
+      expect(new Set(entries.map((e) => e.key)).size).toBe(entries.length)
+    }
+  })
+})

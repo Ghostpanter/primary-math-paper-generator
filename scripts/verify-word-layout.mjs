@@ -29,7 +29,8 @@ import { paginateBlocks, heightsForPaper, A4_CONTENT_HEIGHT_MM } from '../../../
 import { displayFigureHtml, prefersRasterDisplay } from '../../../src/utils/image-insert'
 import { headerForPage, footerForPage } from '../../../src/utils/chrome'
 import { blockLayout } from '../../../src/utils/layout'
-import { resolveFigureWidth } from '../../../src/utils/figure-size'
+import { resolveFigureWidth, blockFigureEntries, blockFigureWidth } from '../../../src/utils/figure-size'
+import { createShapesBlock } from '../../../src/generators/shapes'
 import { createCustomItem } from '../../../src/generators/custom'
 
 const outDir = ${JSON.stringify(outDir)}
@@ -47,6 +48,15 @@ if (fill && fill.type === 'custom' && fill.items[0]) {
   fill.items[0].figureWidthPx = 120
   fill.items[0].stem = '1 米 =（　　）厘米。（下图）'
 }
+
+// 追加一个非自定义题型（图形认识），第 1 张图单独保存宽度 180px，验证非自定义题的单图缩放
+const shapes = createShapesBlock({ title: '图形认识', count: 3, seed: 7 })
+shapes.items = shapes.items.slice(0, 3)
+if (shapes.items[0]) {
+  shapes.figureWidths = { [\`item.\${shapes.items[0].id}\`]: 180 }
+}
+paper.blocks.push(shapes)
+paper.sections?.push({ id: 'sec_shapes_sample', title: '图形认识', score: 20, blockIds: [shapes.id] })
 
 function sectionInfo(blockId: string) {
   if (!paper.sections?.length) return null
@@ -98,6 +108,14 @@ function bodyOf(block: PaperBlock): string {
       .join('')
     return \`<div class="custom-block" style="display:grid;grid-template-columns:repeat(\${cols},1fr);gap:8px">\${items}</div>\`
   }
+  if (block.type === 'shapes') {
+    const items = blockFigureEntries(block).map(({ key, svg }, i) => {
+      const w = resolveFigureWidth({ figureScale: scale, figureWidthPx: blockFigureWidth(block, key), kind: 'svg' })
+      const it = block.items[i]
+      return \`<div class="media"><div>\${i + 1}. \${it?.prompt ?? ''}</div><div class="fig" style="width:\${w}px" data-fig-key="\${key}" data-fig-width="\${w}">\${svg}</div></div>\`
+    })
+    return \`<div class="shapes" style="display:grid;grid-template-columns:repeat(\${lay.columns || 2},1fr);gap:8px">\${items.join('')}</div>\`
+  }
   return ''
 }
 
@@ -147,6 +165,7 @@ const html = \`<!doctype html><html><head><meta charset="utf-8"/>
   .sub { font-size:1.02em; margin:6px 0 8px; }
   .mental { display:grid; gap:8px 10px; }
   .fig img, .fig svg { width:100%; height:auto; display:block; }
+  .fig { margin:4px auto; }
   .footer { position:absolute; bottom:8mm; left:14mm; right:14mm; text-align:center; font-size:13px; }
   .chrome { display:grid; grid-template-columns:1fr 2fr 1fr; font-size:.92em; margin-bottom:8px; }
   .chrome span { text-align:center; }

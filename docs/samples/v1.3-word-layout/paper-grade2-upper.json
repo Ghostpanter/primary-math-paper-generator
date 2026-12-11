@@ -1,0 +1,483 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "小学数学二年级上册期末练习（结构借用下册）",
+    "school": "",
+    "className": "",
+    "studentName": "",
+    "date": "2026-12-12",
+    "totalScore": "100",
+    "fontFamily": "宋体",
+    "fontSize": 14,
+    "showPinyin": false,
+    "teacherEdition": false,
+    "showAnswerPage": false,
+    "chrome": {
+      "firstHeader": {
+        "left": "",
+        "center": "",
+        "right": ""
+      },
+      "continueHeader": {
+        "left": "",
+        "center": "{{continue}}",
+        "right": ""
+      },
+      "firstFooter": {
+        "left": "",
+        "center": "{{page}}",
+        "right": ""
+      },
+      "continueFooter": {
+        "left": "",
+        "center": "{{page}}",
+        "right": ""
+      },
+      "showMetaRow": true,
+      "continuePrefix": "（续）"
+    }
+  },
+  "blocks": [
+    {
+      "id": "custom_mxj8u2tb_8ghqq2",
+      "type": "custom",
+      "title": "填一填",
+      "stem": "",
+      "score": 20,
+      "items": [
+        {
+          "id": "ci_mxj8u2tc_251wmh",
+          "stem": "1 米 =（　　）厘米。（下图）",
+          "options": [],
+          "answer": "",
+          "parts": [],
+          "imageDataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAJUlEQVR42mPQ26L3n5aYYdSCUQtGLRi1YNSCUQtGLRi1YGhYAACPSqH9G/fCtQAAAABJRU5ErkJggg==",
+          "preferVector": false,
+          "figureWidthPx": 120
+        },
+        {
+          "id": "ci_mxj8u2tc_m6afig",
+          "stem": "6×7＝（　　），42÷6＝（　　）。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tc_csk4yw",
+          "stem": "分类：把下面图形按形状分一分（文字说明即可）。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tc_i4zucw",
+          "stem": "量一量：一支铅笔大约长（　　）厘米。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "custom_mxj8u2tb_jlfm93",
+      "type": "custom",
+      "title": "选一选",
+      "stem": "",
+      "score": 10,
+      "items": [
+        {
+          "id": "ci_mxj8u2tb_r93an8",
+          "stem": "下面哪个算式有余数？　　A. 16÷4　　B. 17÷4　　C. 20÷5",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tb_7hdtbm",
+          "stem": "最接近 1000 的数是？　　A. 989　　B. 1002　　C. 910",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "mental_mxj8u2tc_4e6r5i",
+      "type": "mental",
+      "title": "表内乘除口算",
+      "score": 30,
+      "config": {
+        "ops": [
+          "×",
+          "÷"
+        ],
+        "min": 0,
+        "max": 81,
+        "count": 16,
+        "columns": 4,
+        "requireCarry": null,
+        "requireBorrow": null,
+        "mulMax": 9,
+        "divExact": true,
+        "chainRatio": 0.1,
+        "mode": "fill",
+        "dedupe": true,
+        "title": "算一算",
+        "score": 30,
+        "seed": 20261313
+      },
+      "items": [
+        {
+          "id": "q_mxj8u2tc_s9qwjj",
+          "left": 28,
+          "op": "÷",
+          "right": 8,
+          "answer": "3……4",
+          "text": "28÷8=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_3bnfg4",
+          "left": 7,
+          "op": "×",
+          "right": 9,
+          "answer": 63,
+          "text": "7×9=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_7kdxxu",
+          "left": 84,
+          "op": "+",
+          "right": 2,
+          "answer": 88,
+          "text": "84+2+2=______",
+          "tokens": [
+            "84",
+            "+",
+            "2",
+            "+",
+            "2"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_x0nkg3",
+          "left": 86,
+          "op": "÷",
+          "right": 9,
+          "answer": "9……5",
+          "text": "86÷9=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_58cmwv",
+          "left": 38,
+          "op": "-",
+          "right": 3,
+          "answer": 26,
+          "text": "38-3-9=______",
+          "tokens": [
+            "38",
+            "-",
+            "3",
+            "-",
+            "9"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_8mvclj",
+          "left": 13,
+          "op": "+",
+          "right": 6,
+          "answer": 19,
+          "text": "13+6=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_f6a3sy",
+          "left": 23,
+          "op": "÷",
+          "right": 4,
+          "answer": "5……3",
+          "text": "23÷4=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_gd3lqc",
+          "left": 77,
+          "op": "+",
+          "right": 99,
+          "answer": 176,
+          "text": "77+99=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_j7833m",
+          "left": 66,
+          "op": "+",
+          "right": 93,
+          "answer": 159,
+          "text": "66+93=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_anfm7w",
+          "left": 8,
+          "op": "×",
+          "right": 7,
+          "answer": 56,
+          "text": "8×7=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_7rga2n",
+          "left": 72,
+          "op": "+",
+          "right": 7,
+          "answer": 79,
+          "text": "72+7=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_bc8ere",
+          "left": 2,
+          "op": "×",
+          "right": 8,
+          "answer": 16,
+          "text": "2×8=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_t035az",
+          "left": 11,
+          "op": "÷",
+          "right": 5,
+          "answer": "2……1",
+          "text": "11÷5=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_hhqk2z",
+          "left": 96,
+          "op": "-",
+          "right": 72,
+          "answer": 24,
+          "text": "96-72=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_pje13q",
+          "left": 71,
+          "op": "+",
+          "right": 57,
+          "answer": 128,
+          "text": "71+57=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj8u2tc_lzkuqo",
+          "left": 8,
+          "op": "+",
+          "right": 88,
+          "answer": 96,
+          "text": "8+88=______",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "custom_mxj8u2tc_gcewvq",
+      "type": "custom",
+      "title": "按要求做一做",
+      "stem": "",
+      "score": 15,
+      "items": [
+        {
+          "id": "ci_mxj8u2tc_32f41t",
+          "stem": "画出指针指向 3 时 30 分的钟面（可插入图片或手绘说明）。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tc_j3dyzh",
+          "stem": "把 23 个○平均分成每组 5 个，可以分成____组，还剩____个。",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "custom_mxj8u2tc_sbj7xr",
+      "type": "custom",
+      "title": "解决问题",
+      "stem": "",
+      "score": 25,
+      "items": [
+        {
+          "id": "ci_mxj8u2tc_8yrlyg",
+          "stem": "一本故事书 28 元，买 3 本要多少元？",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tc_lovge0",
+          "stem": "学校买了 240 本练习本，每班分 30 本，可以分给几个班？",
+          "options": [],
+          "answer": "",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj8u2tc_3udeet",
+          "stem": "停车场上午停了 186 辆车，又开来 75 辆，现在一共多少辆？",
+          "options": [],
+          "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    },
+    {
+      "id": "shapes_mxj8u2tc_cqzomc",
+      "type": "shapes",
+      "title": "图形认识",
+      "score": 20,
+      "config": {
+        "count": 3,
+        "kinds": [
+          "circle",
+          "square",
+          "triangle",
+          "rectangle",
+          "pentagon",
+          "hexagon"
+        ],
+        "mode": "name",
+        "seed": 7,
+        "title": "图形认识"
+      },
+      "items": [
+        {
+          "id": "shp_mxj8u2tc_ic72p3",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"28\" fill=\"#ef5350\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+          "prompt": "这个图形是什么形状？",
+          "answer": "圆形",
+          "choices": [
+            "星形",
+            "圆形",
+            "五边形",
+            "正方形"
+          ]
+        },
+        {
+          "id": "shp_mxj8u2td_nwnpql",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"28\" fill=\"#ab47bc\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+          "prompt": "这个图形是什么形状？",
+          "answer": "圆形",
+          "choices": [
+            "正方形",
+            "长方形",
+            "圆形",
+            "椭圆形"
+          ]
+        },
+        {
+          "id": "shp_mxj8u2td_p0uhih",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect x=\"16\" y=\"16\" width=\"48\" height=\"48\" fill=\"#ef5350\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+          "prompt": "这个图形是什么形状？",
+          "answer": "正方形",
+          "choices": [
+            "正方形",
+            "圆形",
+            "六边形",
+            "星形"
+          ]
+        }
+      ],
+      "figureWidths": {
+        "item.shp_mxj8u2tc_ic72p3": 180
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec_mxj8u2tc_iq5fw6",
+      "title": "填一填",
+      "score": 20,
+      "blockIds": [
+        "custom_mxj8u2tb_8ghqq2"
+      ]
+    },
+    {
+      "id": "sec_mxj8u2tc_vye8wi",
+      "title": "选一选",
+      "score": 10,
+      "blockIds": [
+        "custom_mxj8u2tb_jlfm93"
+      ]
+    },
+    {
+      "id": "sec_mxj8u2tc_du6otd",
+      "title": "算一算",
+      "score": 30,
+      "blockIds": [
+        "mental_mxj8u2tc_4e6r5i"
+      ]
+    },
+    {
+      "id": "sec_mxj8u2tc_9hv82h",
+      "title": "按要求做一做",
+      "score": 15,
+      "blockIds": [
+        "custom_mxj8u2tc_gcewvq"
+      ]
+    },
+    {
+      "id": "sec_mxj8u2tc_pfqho8",
+      "title": "解决问题",
+      "score": 25,
+      "blockIds": [
+        "custom_mxj8u2tc_sbj7xr"
+      ]
+    },
+    {
+      "id": "sec_shapes_sample",
+      "title": "图形认识",
+      "score": 20,
+      "blockIds": [
+        "shapes_mxj8u2tc_cqzomc"
+      ]
+    }
+  ]
+}

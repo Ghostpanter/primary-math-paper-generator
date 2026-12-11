@@ -127,6 +127,11 @@ export interface BaseBlock {
   stem?: string
   /** 布局：列数、图大小、间距、对齐、选项排列 */
   layout?: BlockLayout
+  /**
+   * 非自定义题型中单张图的显示宽度（px），键由 utils/figure-size 的 blockFigureEntries 给出。
+   * 自定义题用 item/part 上的 figureWidthPx。
+   */
+  figureWidths?: Record<string, number>
 }
 
 export interface MentalItem {

@@ -99,6 +99,7 @@
               :element="element"
               :show-answers="!!paper.meta.teacherEdition"
               @patch-item="onPatchItem"
+              @patch-figure="onPatchFigure"
             />
           </section>
         </template>
@@ -135,7 +136,7 @@ import { collectPaperAnswers, type AnswerEntry } from '../utils/answers'
 import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
 import { blockLayout, layoutStyle } from '../utils/layout'
 import { displayFigureHtml, prefersRasterDisplay } from '../utils/image-insert'
-import { resolveFigureWidth } from '../utils/figure-size'
+import { blockFigureWidth, resolveFigureWidth } from '../utils/figure-size'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -388,6 +389,14 @@ function onPatchItem(payload: {
   }
 }
 
+function onPatchFigure(payload: { blockId: string; key: string; width: number }) {
+  const block = props.paper.blocks.find((b) => b.id === payload.blockId)
+  if (!block) return
+  const w = Number(payload.width)
+  if (!Number.isFinite(w) || w <= 0) return
+  block.figureWidths = { ...(block.figureWidths || {}), [payload.key]: Math.round(w) }
+}
+
 const selectedFigKey = ref<string | null>(null)
 function clearFigSelection() {
   selectedFigKey.value = null
@@ -473,7 +482,7 @@ const BlockBody = defineComponent({
     element: { type: Object as PropType<PaperBlock>, required: true },
     showAnswers: { type: Boolean, default: false },
   },
-  emits: ['patch-item'],
+  emits: ['patch-item', 'patch-figure'],
   setup(p, { emit: bbEmit }) {
     const qHtml = (text: string, itemKey: string) =>
       annotateHtml(text, p.paper.meta, 'questionText', fieldRangeKey('block', p.element.id, itemKey)).html
@@ -485,6 +494,14 @@ const BlockBody = defineComponent({
       const lay = blockLayout(el)
       const scale = lay.figureScale ?? 1
       const style = layoutStyle(lay)
+      /** 非自定义题型中的单张图：可点选拖角缩放，宽度写入 el.figureWidths[key] */
+      const fig = (svg: string, key: string) =>
+        figWrap(svg, scale, {
+          widthPx: blockFigureWidth(el, key),
+          figKey: `${el.id}:fig:${key}`,
+          kind: 'svg',
+          onResizeWidth: (w: number) => bbEmit('patch-figure', { blockId: el.id, key, width: w }),
+        })
 
       if (el.type === 'mental') {
         const vertical = el.config.mode === 'vertical'
@@ -662,15 +679,15 @@ const BlockBody = defineComponent({
         return h(
           'div',
           { class: 'stack', style },
-          el.items.map((it) => h('div', { key: it.id }, [figWrap(it.svg, scale)])),
+          el.items.map((it) => h('div', { key: it.id }, [fig(it.svg, `item.${it.id}`)])),
         )
       }
       if (el.type === 'connect') {
-        return h('div', { class: 'connect', style }, [figWrap(el.item.svg, scale)])
+        return h('div', { class: 'connect', style }, [fig(el.item.svg, 'item')])
       }
       if (el.type === 'solids') {
         return h('div', { class: 'solids', style }, [
-          figWrap(el.svg, scale),
+          fig(el.svg, 'svg'),
           ...el.questions.map((q) =>
             h('p', { key: q.id }, [
               qNode(q.text, `question.${q.id}.text`),
@@ -681,12 +698,12 @@ const BlockBody = defineComponent({
       }
       if (el.type === 'blocks-match') {
         return h('div', { class: 'match', style }, [
-          h('div', { class: 'target' }, [figWrap(el.targetSvg, scale)]),
+          h('div', { class: 'target' }, [fig(el.targetSvg, 'target')]),
           h(
             'div',
             { class: lay.optionLayout === 'column' ? 'col' : 'row' },
             el.candidateSvgs.map((s, i) =>
-              h('div', { class: 'cand', key: i }, [h('b', el.labels[i] || i + 1), figWrap(s, scale)]),
+              h('div', { class: 'cand', key: i }, [h('b', el.labels[i] || i + 1), fig(s, `cand.${i}`)]),
             ),
           ),
           p.showAnswers
@@ -700,7 +717,7 @@ const BlockBody = defineComponent({
             'div',
             { class: 'row' },
             el.targetSvgs.map((s, i) =>
-              h('div', { class: 'cand', key: 't' + i }, [h('b', `${i + 1}.`), figWrap(s, scale)]),
+              h('div', { class: 'cand', key: 't' + i }, [h('b', `${i + 1}.`), fig(s, `target.${i}`)]),
             ),
           ),
           h(
@@ -708,7 +725,7 @@ const BlockBody = defineComponent({
             { class: 'row' },
             el.optionSvgs.map((s, i) =>
               h('div', { class: 'opt', key: 'o' + i }, [
-                figWrap(s, scale),
+                fig(s, `option.${i}`),
                 h('div', { class: 'lbl' }, el.optionLabels[i]),
               ]),
             ),
@@ -721,14 +738,14 @@ const BlockBody = defineComponent({
             'div',
             { class: 'pack-row' },
             el.itemSvgs.map((s, i) =>
-              h('div', { class: 'pack-item', key: 'i' + i }, [figWrap(s, scale), h('div', el.itemLabels[i])]),
+              h('div', { class: 'pack-item', key: 'i' + i }, [fig(s, `item.${i}`), h('div', el.itemLabels[i])]),
             ),
           ),
           h(
             'div',
             { class: 'pack-row' },
             el.boxSvgs.map((s, i) =>
-              h('div', { class: 'pack-item', key: 'b' + i }, [figWrap(s, scale), h('div', el.boxLabels[i])]),
+              h('div', { class: 'pack-item', key: 'b' + i }, [fig(s, `box.${i}`), h('div', el.boxLabels[i])]),
             ),
           ),
         ])
@@ -740,9 +757,9 @@ const BlockBody = defineComponent({
           el.items.map((it, idx) =>
             h('div', { class: 'pattern-row', key: it.id }, [
               h('span', `${idx + 1}.`),
-              figWrap(it.sequenceSvg, scale),
+              fig(it.sequenceSvg, `item.${it.id}.seq`),
               h('span', '（　　）'),
-              ...it.choiceSvgs.map((c, ci) => h('div', { class: 'choice', key: ci }, [figWrap(c, scale)])),
+              ...it.choiceSvgs.map((c, ci) => h('div', { class: 'choice', key: ci }, [fig(c, `item.${it.id}.choice.${ci}`)])),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${String.fromCharCode(65 + it.answerIndex)}〕`) : null,
             ]),
           ),
@@ -751,14 +768,14 @@ const BlockBody = defineComponent({
       if (el.type === 'blocks-layers') {
         return h('div', { class: 'layers', style }, [
           h('div', { class: 'row' }, [
-            figWrap(el.sourceSvg, scale),
+            fig(el.sourceSvg, 'source'),
             h(
               'div',
               { class: 'col' },
               el.candidateSvgs.map((s, i) =>
                 h('div', { class: 'cand', key: i }, [
                   h('b', `${String.fromCharCode(65 + i)}.`),
-                  figWrap(s, scale),
+                  fig(s, `cand.${i}`),
                 ]),
               ),
             ),
@@ -770,12 +787,12 @@ const BlockBody = defineComponent({
           h(
             'div',
             { class: 'row' },
-            el.topSvgs.map((s, i) => h('div', { class: 'opt', key: 't' + i }, [figWrap(s, scale)])),
+            el.topSvgs.map((s, i) => h('div', { class: 'opt', key: 't' + i }, [fig(s, `top.${i}`)])),
           ),
           h(
             'div',
             { class: 'row' },
-            el.bottomSvgs.map((s, i) => h('div', { class: 'opt', key: 'b' + i }, [figWrap(s, scale)])),
+            el.bottomSvgs.map((s, i) => h('div', { class: 'opt', key: 'b' + i }, [fig(s, `bottom.${i}`)])),
           ),
         ])
       }
@@ -787,7 +804,7 @@ const BlockBody = defineComponent({
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
               h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
-              figWrap(it.svg, scale),
+              fig(it.svg, `item.${it.id}`),
               h('div', p.showAnswers ? `（ ${it.answer} ）个` : '（　　）个'),
             ]),
           ),
@@ -796,14 +813,14 @@ const BlockBody = defineComponent({
       if (el.type === 'blocks-add') {
         return h('div', { class: 'blocks-add', style }, [
           h('div', { class: 'row' }, [
-            figWrap(el.targetSvg, scale),
+            fig(el.targetSvg, 'target'),
             h(
               'div',
               { class: 'media-grid' },
               el.items.map((it, idx) =>
                 h('div', { class: 'media', key: it.id }, [
                   h('div', `${idx + 1}.`),
-                  figWrap(it.partialSvg, scale),
+                  fig(it.partialSvg, `item.${it.id}`),
                   h('div', p.showAnswers ? `（ ${it.need} ）个` : '（　　）个'),
                 ]),
               ),
@@ -819,7 +836,7 @@ const BlockBody = defineComponent({
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
               h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
-              figWrap(it.svg, scale),
+              fig(it.svg, `item.${it.id}`),
               p.showAnswers ? h('div', { class: 'ans-inline' }, `〔${it.answer}〕`) : null,
             ]),
           ),
@@ -828,7 +845,7 @@ const BlockBody = defineComponent({
       if (el.type === 'graphics') {
         return h('div', { style }, [
           el.prompt ? h('div', { innerHTML: qHtml(el.prompt, 'prompt') }) : null,
-          figWrap(el.svg, scale),
+          fig(el.svg, 'svg'),
         ])
       }
       return null

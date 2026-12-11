@@ -1,7 +1,9 @@
 import {
   Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer,
-  Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, type IBorderOptions,
+  Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, PageNumber, Tab, TabStopType,
+  type IBorderOptions, type ParagraphChild,
 } from 'docx'
+import type { ChromeLine } from '../types/paper'
 import type { PaperDocument, PaperBlock, CustomItem, CustomPart } from '../types/paper'
 import { sectionTitle, majorSectionTitle, subQuestionTitle, ensureChrome } from '../types/paper'
 import { annotateWordLines, fieldRangeKey } from './pinyin-scope'
@@ -16,6 +18,8 @@ import {
   dataUrlImageType,
   dataUrlToBytes,
   resolveFigureSize,
+  blockFigureEntries,
+  blockFigureWidth,
 } from './figure-size'
 
 const NO_BORDER: IBorderOptions = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
@@ -32,6 +36,19 @@ async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null>
         for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
         return out
       }
+    }
+  } catch {
+    /* fall through */
+  }
+  try {
+    // Node（测试 / 样卷脚本）：没有 DOM，用 Electron 主进程同款的 resvg 渲染
+    if (typeof document === 'undefined') {
+      // createRequire 以本模块路径解析依赖；浏览器用的是 canvas 路径，不会走到这里
+      const { createRequire } = await import('node:module')
+      const nodeRequire = createRequire(import.meta.url)
+      const { Resvg } = nodeRequire('@resvg/resvg-js')
+      const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 240 }, background: 'white' })
+      return new Uint8Array(resvg.render().asPng())
     }
   } catch {
     /* fall through */
@@ -63,16 +80,28 @@ async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null>
   }
 }
 
-async function imgParaFromPng(png: Uint8Array, w: number, h: number, type: 'png' | 'jpg' = 'png'): Promise<Paragraph> {
+async function imgParaFromPng(
+  png: Uint8Array,
+  w: number,
+  h: number,
+  type: 'png' | 'jpg' = 'png',
+  alignment?: (typeof AlignmentType)[keyof typeof AlignmentType],
+): Promise<Paragraph> {
   return new Paragraph({
+    alignment,
     children: [new ImageRun({ data: png, transformation: { width: w, height: h }, type })],
   })
 }
 
-async function svgPara(svg: string, w: number, h: number): Promise<Paragraph> {
+async function svgPara(
+  svg: string,
+  w: number,
+  h: number,
+  alignment?: (typeof AlignmentType)[keyof typeof AlignmentType],
+): Promise<Paragraph> {
   const png = await svgToPngBytes(svg)
-  if (!png) return new Paragraph({ children: [new TextRun({ text: '[图]', italics: true, size: 18 })] })
-  return imgParaFromPng(png, w, h, 'png')
+  if (!png) return new Paragraph({ alignment, children: [new TextRun({ text: '[图]', italics: true, size: 18 })] })
+  return imgParaFromPng(png, w, h, 'png', alignment)
 }
 
 async function rasterPara(dataUrl: string, w: number, h: number): Promise<Paragraph> {
@@ -84,26 +113,6 @@ async function rasterPara(dataUrl: string, w: number, h: number): Promise<Paragr
   const type = kind === 'jpg' ? 'jpg' : 'png'
   // gif/bmp：docx ImageRun 主要支持 png/jpg；非 jpg 时按 png 试嵌入
   return imgParaFromPng(bytes, w, h, type === 'jpg' ? 'jpg' : 'png')
-}
-
-function collectSvgs(block: PaperBlock): string[] {
-  switch (block.type) {
-    case 'train': return block.items.map((i) => i.svg)
-    case 'connect': return [block.item.svg]
-    case 'solids': return [block.svg]
-    case 'blocks-match': return [block.targetSvg, ...block.candidateSvgs]
-    case 'compose': return [...block.targetSvgs, ...block.optionSvgs]
-    case 'packaging': return [...block.itemSvgs, ...block.boxSvgs]
-    case 'pattern': return block.items.flatMap((it) => [it.sequenceSvg, ...it.choiceSvgs])
-    case 'blocks-layers': return [block.sourceSvg, ...block.candidateSvgs]
-    case 'blocks-connect': return [...block.topSvgs, ...block.bottomSvgs]
-    case 'blocks': return block.items.map((i) => i.svg)
-    case 'blocks-add': return [block.targetSvg, ...block.items.map((i) => i.partialSvg)]
-    case 'shapes': return block.items.map((i) => i.svg)
-    case 'graphics': return [block.svg]
-    case 'custom': return block.items.map((i) => i.svg).filter(Boolean) as string[]
-    default: return []
-  }
 }
 
 function pushAnnotatedText(
@@ -193,6 +202,75 @@ function optionText(options: string[], optionMark: 'letter' | 'box' | undefined)
   return options
     .map((o, oi) => (box ? `${o}□` : `${String.fromCharCode(65 + oi)}. ${o}`))
     .join('　')
+}
+
+type RunStyle = { size: number; font: string; color?: string }
+
+/** 页眉/页脚模板 → Word runs；{{page}} / {{pages}} 用 PAGE / NUMPAGES 域，随页递增 */
+function chromeRuns(
+  template: string,
+  meta: PaperDocument['meta'],
+  ctx: { page: number; pages: number; isFirst: boolean },
+  style: RunStyle,
+): TextRun[] {
+  const src = String(template || '')
+  const re = /\{\{\s*(title|page|pages|school|class|name|date|score|continue)\s*\}\}/g
+  const runs: TextRun[] = []
+  const pushText = (text: string) => {
+    if (text) runs.push(new TextRun({ text, ...style }))
+  }
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(src))) {
+    pushText(src.slice(last, m.index))
+    if (m[1] === 'page') {
+      runs.push(new TextRun({ children: [PageNumber.CURRENT], ...style }))
+    } else if (m[1] === 'pages') {
+      runs.push(new TextRun({ children: [PageNumber.TOTAL_PAGES], ...style }))
+    } else {
+      pushText(resolveChromeText(m[0], meta, ctx))
+    }
+    last = m.index + m[0].length
+  }
+  pushText(src.slice(last))
+  return runs
+}
+
+/** 一行页眉/页脚：左、中、右三段，用居中/右对齐制表位排版 */
+function chromeLineParagraph(
+  line: ChromeLine,
+  meta: PaperDocument['meta'],
+  ctx: { page: number; pages: number; isFirst: boolean },
+  style: RunStyle,
+): Paragraph {
+  const left = chromeRuns(line.left, meta, ctx, style)
+  const center = chromeRuns(line.center, meta, ctx, style)
+  const right = chromeRuns(line.right, meta, ctx, style)
+  const children: ParagraphChild[] = []
+  if (left.length || center.length || right.length) {
+    children.push(...left, new TextRun({ children: [new Tab()], ...style }))
+    children.push(...center, new TextRun({ children: [new Tab()], ...style }))
+    children.push(...right)
+  }
+  return new Paragraph({
+    tabStops: [
+      { type: TabStopType.CENTER, position: Math.round(PAGE_CONTENT_DXA / 2) },
+      { type: TabStopType.RIGHT, position: PAGE_CONTENT_DXA },
+    ],
+    children,
+  })
+}
+
+function chromeHeader(line: ChromeLine, meta: PaperDocument['meta'], isFirst: boolean, font: string): Header {
+  return new Header({
+    children: [chromeLineParagraph(line, meta, { page: isFirst ? 1 : 2, pages: 1, isFirst }, { size: 18, font, color: '666666' })],
+  })
+}
+
+function chromeFooter(line: ChromeLine, meta: PaperDocument['meta'], isFirst: boolean, font: string): Footer {
+  return new Footer({
+    children: [chromeLineParagraph(line, meta, { page: isFirst ? 1 : 2, pages: 1, isFirst }, { size: 18, font })],
+  })
 }
 
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
@@ -430,9 +508,35 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
       continue
     }
 
-    for (const svg of collectSvgs(block).slice(0, 12)) {
+    if (block.type === 'shapes') {
+      // 与预览一致：按列数排成网格，每格「序号. 提示」+ 图
+      const cols = lay.columns || 2
+      const entries = blockFigureEntries(block)
+      const cells: Paragraph[][] = []
+      for (let i = 0; i < entries.length; i++) {
+        const { key, svg } = entries[i]
+        const { width, height } = resolveFigureSize({
+          figureScale,
+          figureWidthPx: blockFigureWidth(block, key),
+          kind: 'svg',
+          aspect: aspectFromSvg(svg),
+        })
+        const fig = await svgPara(svg, width, height, AlignmentType.CENTER)
+        cells.push([
+          new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${block.items[i]?.prompt ?? ''}`, size: 21, font })],
+          }),
+          fig,
+        ])
+      }
+      out.push(gridTable(cells, cols))
+      continue
+    }
+
+    for (const { key, svg } of blockFigureEntries(block).slice(0, 12)) {
       const { width, height } = resolveFigureSize({
         figureScale,
+        figureWidthPx: blockFigureWidth(block, key),
         kind: 'svg',
         aspect: aspectFromSvg(svg),
       })
@@ -466,25 +570,20 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }
   }
 
-  const contHeader = resolveChromeText(chrome.continueHeader.center || '{{continue}}{{title}}', paper.meta, { page: 2, pages: 1, isFirst: false })
+  // 首页用首页页眉/页脚，其余页用续页页眉/页脚（titlePg）；页码用 PAGE 域
   const doc = new Document({
     sections: [{
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
+      properties: {
+        titlePage: true,
+        page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } },
+      },
       headers: {
-        default: new Header({
-          children: [new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: contHeader, size: 18, font, color: '666666' })],
-          })],
-        }),
+        first: chromeHeader(chrome.firstHeader, paper.meta, true, font),
+        default: chromeHeader(chrome.continueHeader, paper.meta, false, font),
       },
       footers: {
-        default: new Footer({
-          children: [new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [new TextRun({ text: resolveChromeText(chrome.continueFooter.center || '{{page}}', paper.meta, { page: 1, pages: 1, isFirst: false }), size: 18, font })],
-          })],
-        }),
+        first: chromeFooter(chrome.firstFooter, paper.meta, true, font),
+        default: chromeFooter(chrome.continueFooter, paper.meta, false, font),
       },
       children: out,
     }],
