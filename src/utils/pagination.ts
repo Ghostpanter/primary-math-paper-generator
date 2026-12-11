@@ -119,9 +119,34 @@ export function estimateBlockHeightMm(block: PaperBlock, fontSize = 14): number 
   }
 }
 
-export function heightsForPaper(blocks: PaperBlock[], fontSize = 14): Record<string, number> {
+export function heightsForPaper(
+  blocks: PaperBlock[],
+  fontSize = 14,
+  sections?: { blockIds: string[] }[] | null,
+): Record<string, number> {
   const map: Record<string, number> = {}
-  for (const b of blocks) map[b.id] = estimateBlockHeightMm(b, fontSize)
+  const majorIds = new Set<string>()
+  const subIds = new Set<string>()
+  if (sections?.length) {
+    for (const sec of sections) {
+      sec.blockIds.forEach((id, pos) => {
+        if (pos === 0) majorIds.add(id)
+        const block = blocks.find((b) => b.id === id)
+        if (block && block.title.trim()) subIds.add(id)
+      })
+    }
+  }
+  for (const b of blocks) {
+    let h = estimateBlockHeightMm(b, fontSize)
+    // 估算路径也计入预览里会渲染的大题/小题标题（实测值会覆盖）
+    if (sections?.length) {
+      if (majorIds.has(b.id)) h += 14
+      if (subIds.has(b.id)) h += 8
+    } else {
+      h += 10
+    }
+    map[b.id] = h
+  }
   return map
 }
 

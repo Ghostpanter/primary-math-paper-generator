@@ -225,3 +225,28 @@ describe('Word 原图比例与图排列', () => {
     expect(xml).not.toContain('</w:tbl><w:tbl>')
   })
 })
+
+
+describe('Word pagination shares preview assignment', () => {
+  it('pageBlockIds forces Word page breaks', async () => {
+    const paper = buildGrade2UpperFinal(20261212)
+    const ids = paper.blocks.map((b) => b.id)
+    expect(ids.length).toBeGreaterThanOrEqual(3)
+    const blob = await exportPaperToDocxBlob(paper, {
+      pageBlockIds: [[ids[0]], ids.slice(1)],
+    })
+    const JSZip = (await import('jszip')).default
+    const zip = await JSZip.loadAsync(Buffer.from(await blob.arrayBuffer()))
+    const doc = await zip.file('word/document.xml')!.async('string')
+    expect(doc).toMatch(/w:type="page"/)
+  })
+
+  it('section-aware estimates include major/sub titles', async () => {
+    const { heightsForPaper } = await import('../src/utils/pagination')
+    const paper = buildGrade2UpperFinal(20261212)
+    const bare = heightsForPaper(paper.blocks, paper.meta.fontSize)
+    const withSec = heightsForPaper(paper.blocks, paper.meta.fontSize, paper.sections)
+    const first = paper.blocks[0].id
+    expect(withSec[first]).toBeGreaterThan(bare[first])
+  })
+})

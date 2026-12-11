@@ -119,6 +119,7 @@
       </aside>
       <main class="center">
         <PaperPreview
+          ref="previewRef"
           :paper="paper"
           @select="store.selectedId = $event"
           @edit="openEditor"
@@ -288,6 +289,7 @@ import {
 } from './utils/templates'
 
 const store = usePaperStore()
+const previewRef = ref<{ getPagination?: () => { measuredPx: Record<string, number>; heightsMm: Record<string, number>; pages: string[][] }; measureHeights?: () => Promise<void> } | null>(null)
 const { paper, selected } = storeToRefs(store)
 const editorOpen = ref(false)
 const status = ref('')
@@ -696,7 +698,12 @@ async function exportPdf() {
 
 async function exportWord() {
   try {
-    const blob = await exportPaperToDocxBlob(paper.value)
+    // 与预览实测分页对齐（含大题/小题标题高度）
+    await previewRef.value?.measureHeights?.()
+    const pag = previewRef.value?.getPagination?.()
+    const blob = await exportPaperToDocxBlob(paper.value, pag
+      ? { measuredHeightsPx: pag.measuredPx, pageBlockIds: pag.pages, heightsMm: pag.heightsMm }
+      : undefined)
     const name = `${paper.value.meta.title || '试卷'}.docx`
     if (window.electronAPI?.saveBinary) {
       const bytes = new Uint8Array(await blob.arrayBuffer())

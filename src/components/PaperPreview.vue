@@ -7,7 +7,21 @@
         :data-measure-id="block.id"
         class="block keep-together measure-block"
       >
-        <p v-if="block.stem" class="stem">{{ block.stem }}</p>
+        <!-- 与正式预览同一套可打印结构（大题/小题/题干/题体），不含编辑工具栏 -->
+        <template v-if="sectionInfo(block.id)">
+          <div v-if="sectionInfo(block.id)!.isStart" class="section-head">
+            <h2 class="major-title" v-html="majorTitleHtml(sectionInfo(block.id)!)"></h2>
+          </div>
+          <h3
+            v-if="sectionInfo(block.id)!.sub"
+            class="sub-title"
+            v-html="subTitleHtml(block, sectionInfo(block.id)!)"
+          ></h3>
+        </template>
+        <template v-else>
+          <h3 class="block-title" v-html="blockTitleHtml(block, globalIndex(block.id))"></h3>
+        </template>
+        <p class="stem measure-stem" v-html="block.stem ? escapeText(block.stem) : ''"></p>
         <BlockBody :paper="paper" :element="block" :show-answers="!!paper.meta.teacherEdition" />
       </section>
     </div>
@@ -242,7 +256,7 @@ function sectionInfo(blockId: string): { section: PaperSection; major: string; s
 }
 
 const pages = computed(() => {
-  const estimates = heightsForPaper(props.paper.blocks, props.paper.meta.fontSize)
+  const estimates = heightsForPaper(props.paper.blocks, props.paper.meta.fontSize, props.paper.sections)
   const heights = mergeMeasuredHeights(estimates, measuredPx.value)
   return paginateBlocks(
     props.paper.blocks.map((b) => b.id),
@@ -279,7 +293,10 @@ async function measureHeights() {
   nodes.forEach((el) => {
     const id = el.getAttribute('data-measure-id')
     if (!id) return
-    next[id] = el.getBoundingClientRect().height + 28
+    // 高度含 padding；再加 block 的 margin-bottom（与预览 .block 一致）
+    const style = getComputedStyle(el)
+    const margin = parseFloat(style.marginBottom || '0') || 0
+    next[id] = el.getBoundingClientRect().height + margin
   })
   const changed =
     Object.keys(next).length !== Object.keys(measuredPx.value).length ||
@@ -311,6 +328,24 @@ watch(pages, syncPages, { immediate: true })
 onMounted(() => {
   measureHeights()
 })
+
+/** 供 Word 导出与预览共用同一套实测分页 */
+function getPagination() {
+  const estimates = heightsForPaper(props.paper.blocks, props.paper.meta.fontSize, props.paper.sections)
+  const heightsMm = mergeMeasuredHeights(estimates, measuredPx.value)
+  const slices = paginateBlocks(
+    props.paper.blocks.map((b) => b.id),
+    heightsMm,
+    A4_CONTENT_HEIGHT_MM,
+  )
+  return {
+    measuredPx: { ...measuredPx.value },
+    heightsMm,
+    pages: slices.map((p) => [...p.blockIds]),
+  }
+}
+
+defineExpose({ getPagination, measureHeights })
 
 function plainFromEditable(ev: Event): string {
   const el = ev.target as HTMLElement
@@ -867,6 +902,8 @@ const BlockBody = defineComponent({
   font-size: var(--paper-font-size);
 }
 .measure-block { padding: 4px; }
+.measure-stem { min-height: 1.2em; }
+.measure-stem:empty { display: block; min-height: 1.2em; margin: 0 0 8px; }
 .paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }
 .chrome-header, .chrome-footer {
   display:grid;
@@ -884,13 +921,25 @@ const BlockBody = defineComponent({
 .paper-title { text-align:center; font-size:1.55em; margin:0 0 8px; }
 .teacher-badge { text-align:center; color:#b71c1c; font-weight:700; margin-bottom:6px; }
 .paper-meta { display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; margin-bottom:12px; border-bottom:1px solid #bbb; padding-bottom:8px; font-size:.92em; }
-.section-head { margin:10px 0 4px; }
+.section-head { position:relative; margin:10px 0 4px; padding-right: 6.5em; }
 .major-title { margin:0 0 6px; font-size:1.12em; }
 .sub-title { margin:6px 0 8px; font-size:1.02em; font-weight:600; }
 .stem { margin: 0 0 8px; color:#333; font-size:0.95em; }
-.block { margin-bottom:10px; padding:4px; border:1px dashed transparent; border-radius:4px; break-inside:avoid; page-break-inside:avoid; }
+.block { position:relative; margin-bottom:10px; padding:4px; border:1px dashed transparent; border-radius:4px; break-inside:avoid; page-break-inside:avoid; }
 .block:hover { border-color:#bbdefb; }
-.block-toolbar { display:flex; gap:6px; align-items:center; }
+.block-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
 .drag-handle { cursor:grab; color:#666; padding:0 4px; }
 .block-toolbar button { font-size:12px; padding:2px 8px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer; }
 .danger { color:#c62828; }
@@ -929,7 +978,12 @@ const BlockBody = defineComponent({
 .inline-input.narrow { max-width: 3.5em; min-width: 2em; }
 .inline-input:focus { background: #fffde7; outline: none; }
 .paper-title { text-align: center; font-size: 1.35em; margin: 0 0 8px; font-weight: 700; }
-.section-tools { margin: 2px 0 6px; }
+.section-tools {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin: 0;
+}
 .stem:empty:before { content: attr(data-placeholder); color: #bbb; }
 .stem.editable { min-height: 1.2em; }
 .opt-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }

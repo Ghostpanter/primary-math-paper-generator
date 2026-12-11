@@ -12,7 +12,7 @@ import type { PinyinTarget } from '../types/paper'
 import { collectPaperAnswers } from './answers'
 import { resolveChromeText } from './chrome'
 import { blockLayout } from './layout'
-import { heightsForPaper, paginateBlocks, A4_CONTENT_HEIGHT_MM } from './pagination'
+import { heightsForPaper, paginateBlocks, mergeMeasuredHeights, A4_CONTENT_HEIGHT_MM } from './pagination'
 import { prefersRasterDisplay } from './image-insert'
 import {
   aspectFromSvg,
@@ -410,7 +410,19 @@ function chromeFooter(line: ChromeLine, meta: PaperDocument['meta'], isFirst: bo
   })
 }
 
-export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
+export interface ExportWordOptions {
+  /** 预览 DOM 实测高度（px）；优先于估算 */
+  measuredHeightsPx?: Record<string, number>
+  /** 已算好的分页（每页 blockId 列表）；若提供则直接使用，不再重算 */
+  pageBlockIds?: string[][]
+  /** 已换算的高度 mm；与 measuredHeightsPx 二选一或组合 */
+  heightsMm?: Record<string, number>
+}
+
+export async function exportPaperToDocxBlob(
+  paper: PaperDocument,
+  options?: ExportWordOptions,
+): Promise<Blob> {
   const font = paper.meta.fontFamily
   const chrome = ensureChrome(paper.meta)
   const ctx = { page: 1, pages: 1, isFirst: true }
@@ -499,14 +511,26 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     })
   })
 
-  // 与预览同一套估算分页：在页起点插入分页符
-  const heightMap = heightsForPaper(paper.blocks, paper.meta.fontSize)
-  const pages = paginateBlocks(
-    paper.blocks.map((b) => b.id),
-    heightMap,
-    A4_CONTENT_HEIGHT_MM,
-  )
-  const pageStartIds = new Set(pages.slice(1).map((p) => p.blockIds[0]).filter(Boolean))
+  // 与预览共用分页：优先用预览实测页分配 / 实测高度，否则带大题标题的估算
+  let pageStartIds: Set<string>
+  if (options?.pageBlockIds?.length) {
+    pageStartIds = new Set(
+      options.pageBlockIds.slice(1).map((ids) => ids[0]).filter(Boolean) as string[],
+    )
+  } else {
+    const estimates = heightsForPaper(paper.blocks, paper.meta.fontSize, paper.sections)
+    const heightMap = options?.heightsMm
+      ? { ...estimates, ...options.heightsMm }
+      : options?.measuredHeightsPx
+        ? mergeMeasuredHeights(estimates, options.measuredHeightsPx)
+        : estimates
+    const pages = paginateBlocks(
+      paper.blocks.map((b) => b.id),
+      heightMap,
+      A4_CONTENT_HEIGHT_MM,
+    )
+    pageStartIds = new Set(pages.slice(1).map((p) => p.blockIds[0]).filter(Boolean))
+  }
 
   for (let index = 0; index < paper.blocks.length; index++) {
     const block = paper.blocks[index]
@@ -945,8 +969,8 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
 }
 
 /** Node / 测试用：导出 Buffer */
-export async function exportPaperToDocxBuffer(paper: PaperDocument): Promise<Buffer> {
-  const blob = await exportPaperToDocxBlob(paper)
+export async function exportPaperToDocxBuffer(paper: PaperDocument, options?: ExportWordOptions): Promise<Buffer> {
+  const blob = await exportPaperToDocxBlob(paper, options)
   if (typeof Buffer !== 'undefined' && typeof (blob as any).arrayBuffer === 'function') {
     return Buffer.from(await blob.arrayBuffer())
   }
