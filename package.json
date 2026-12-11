@@ -33,7 +33,8 @@
     ],
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ],
       "icon": "build/icon.ico"
     },
@@ -53,7 +54,10 @@
     "asarUnpack": [
       "**/node_modules/@resvg/**",
       "**/node_modules/font-list/**"
-    ]
+    ],
+    "portable": {
+      "artifactName": "PrimaryMathPaperGenerator-Portable-${version}.${ext}"
+    }
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
