@@ -43,7 +43,7 @@ npm run dist          # Windows：生成 dist/ 下安装包
 
 ## 安装（正式版）
 
-到 [Releases](https://github.com/Ghostpanter/primary-math-paper-generator/releases) 下载 `小学数学试卷生成器-Setup-x.y.z.exe` 安装即可。
+到 [Releases](https://github.com/Ghostpanter/primary-math-paper-generator/releases) 下载 `PrimaryMathPaperGenerator-Setup-x.y.z.exe` 安装即可（v1.0.0：约 156 MB）。
 
 ## 已知限制
 
