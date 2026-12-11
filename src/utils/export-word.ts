@@ -2,9 +2,26 @@ import {
   Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun,
 } from 'docx'
 import type { PaperDocument, PaperBlock } from '../types/paper'
-import { sectionTitle, majorSectionTitle, subQuestionTitle } from '../types/paper'
+import { sectionTitle, majorSectionTitle, subQuestionTitle, stripSectionPrefix } from '../types/paper'
+import { toWordPinyinLines } from './pinyin'
+import { collectPaperAnswers } from './answers'
 
 async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null> {
+  // 优先主进程 resvg（更稳，可渲染中文 SVG）
+  try {
+    if (typeof window !== 'undefined' && window.electronAPI?.svgToPng) {
+      const res = await window.electronAPI.svgToPng(svg, scale)
+      if (res.ok && res.base64) {
+        const bin = atob(res.base64)
+        const out = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+        return out
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+  // 浏览器/无 Electron 时回退 canvas
   try {
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
     const url = URL.createObjectURL(blob)
@@ -59,6 +76,27 @@ function collectSvgs(block: PaperBlock): string[] {
   }
 }
 
+function pushPinyinTitle(out: Paragraph[], titleText: string, font: string, showPy: boolean, boldSize = 24) {
+  if (showPy) {
+    const plain = stripSectionPrefix(titleText).replace(/（\d+分）\.?/g, '').replace(/[。．.]+$/g, '')
+    // 保留编号部分在 charLine；拼音只标汉字
+    const { pinyinLine, charLine } = toWordPinyinLines(titleText)
+    out.push(new Paragraph({
+      children: [new TextRun({ text: pinyinLine, size: 14, font, color: '555555' })],
+      spacing: { before: 120, after: 0 },
+    }))
+    out.push(new Paragraph({
+      children: [new TextRun({ text: charLine || titleText, bold: true, size: boldSize, font })],
+      spacing: { before: 0, after: 80 },
+    }))
+    return
+  }
+  out.push(new Paragraph({
+    children: [new TextRun({ text: titleText, bold: true, size: boldSize, font })],
+    spacing: { before: 160, after: 100 },
+  }))
+}
+
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
   const font = paper.meta.fontFamily
   const out: Paragraph[] = [
@@ -80,6 +118,14 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }),
   ]
 
+  if (paper.meta.teacherEdition) {
+    out.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: '【教师卷】', bold: true, size: 22, font, color: 'B71C1C' })],
+      spacing: { after: 120 },
+    }))
+  }
+
   const showPy = !!paper.meta.showPinyin
   const sectionOf = new Map<string, { si: number; pos: number; multi: boolean; title: string; score?: number; pinyin?: string }>()
   paper.sections?.forEach((sec, si) => {
@@ -100,37 +146,27 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     const info = sectionOf.get(block.id)
     if (info) {
       if (info.pos === 0) {
-        if (showPy && info.pinyin) {
-          out.push(new Paragraph({ children: [new TextRun({ text: info.pinyin, size: 16, font, color: '555555' })] }))
-        }
-        out.push(
-          new Paragraph({
-            children: [new TextRun({ text: majorSectionTitle(info.si, info.title, info.score), bold: true, size: 24, font })],
-            spacing: { before: 160, after: 80 },
-          }),
-        )
+        pushPinyinTitle(out, majorSectionTitle(info.si, info.title, info.score), font, showPy, 24)
       }
       if (info.multi) {
-        out.push(
-          new Paragraph({
-            children: [new TextRun({ text: subQuestionTitle(info.pos + 1, block.title, block.score), bold: true, size: 22, font })],
-            spacing: { before: 100, after: 80 },
-          }),
-        )
+        pushPinyinTitle(out, subQuestionTitle(info.pos + 1, block.title, block.score), font, false, 22)
       }
     } else {
-      if (showPy && block.pinyin) {
-        out.push(new Paragraph({ children: [new TextRun({ text: block.pinyin, size: 16, font, color: '555555' })] }))
-      }
       const title = /^[一二三四五六七八九十]+、/.test(block.title)
         ? (block.score != null && !/（\d+分）/.test(block.title) ? `${block.title}（${block.score}分）` : block.title)
         : sectionTitle(index, block.title, block.score)
-      out.push(new Paragraph({ children: [new TextRun({ text: title, bold: true, size: 24, font })], spacing: { before: 160, after: 100 } }))
+      pushPinyinTitle(out, title, font, showPy, 24)
     }
 
     if (block.type === 'mental') {
       for (let i = 0; i < block.items.length; i++) {
-        out.push(new Paragraph({ children: [new TextRun({ text: `${i + 1}. ${block.items[i].text}`, size: 22, font })] }))
+        const ans =
+          paper.meta.teacherEdition
+            ? `  〔${block.items[i].answer}〕`
+            : ''
+        out.push(new Paragraph({
+          children: [new TextRun({ text: `${i + 1}. ${block.items[i].text}${ans}`, size: 22, font })],
+        }))
       }
       continue
     }
@@ -139,11 +175,29 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }
     if (block.type === 'solids') {
       for (const q of block.questions) {
-        out.push(new Paragraph({ children: [new TextRun({ text: q.text, size: 21, font })] }))
+        const ans = paper.meta.teacherEdition ? `  〔${q.answer}〕` : ''
+        out.push(new Paragraph({ children: [new TextRun({ text: q.text + ans, size: 21, font })] }))
       }
     }
     if (block.type === 'blocks' || block.type === 'blocks-add') {
       out.push(new Paragraph({ children: [new TextRun({ text: '（　　）个', size: 21, font })] }))
+    }
+  }
+
+  if (paper.meta.teacherEdition || paper.meta.showAnswerPage) {
+    out.push(new Paragraph({
+      children: [new TextRun({ text: '参考答案', bold: true, size: 28, font })],
+      spacing: { before: 400, after: 160 },
+    }))
+    for (const entry of collectPaperAnswers(paper)) {
+      out.push(new Paragraph({
+        children: [new TextRun({ text: entry.label, bold: true, size: 20, font })],
+        spacing: { before: 120, after: 40 },
+      }))
+      out.push(new Paragraph({
+        children: [new TextRun({ text: entry.answers.join('；') || '（略）', size: 20, font })],
+        spacing: { after: 80 },
+      }))
     }
   }
 
