@@ -1,6 +1,5 @@
 <template>
   <div class="preview-scroll" :style="previewVars">
-    <!-- 离屏测量层：渲染全部题块以取得真实高度 -->
     <div ref="measureRoot" class="measure-root" aria-hidden="true">
       <section
         v-for="block in paper.blocks"
@@ -8,15 +7,21 @@
         :data-measure-id="block.id"
         class="block keep-together measure-block"
       >
+        <p v-if="block.stem" class="stem">{{ block.stem }}</p>
         <BlockBody :paper="paper" :element="block" :show-answers="!!paper.meta.teacherEdition" />
       </section>
     </div>
 
     <div v-for="(page, pi) in pages" :key="pi" class="paper-page">
+      <div class="chrome-header" :class="{ empty: headerEmpty(pi) }">
+        <span class="ch-left" v-html="chromeHtml(headerLine(pi).left, 'chrome.firstHeader.left', pi === 0)"></span>
+        <span class="ch-center" v-html="chromeHtml(headerLine(pi).center, pi === 0 ? 'chrome.firstHeader.center' : 'chrome.continueHeader.center', pi === 0)"></span>
+        <span class="ch-right" v-html="chromeHtml(headerLine(pi).right, pi === 0 ? 'chrome.firstHeader.right' : 'chrome.continueHeader.right', pi === 0)"></span>
+      </div>
+
       <div v-if="pi === 0" class="paper-header">
-        <h1 class="paper-title">{{ paper.meta.title }}</h1>
         <div v-if="paper.meta.teacherEdition" class="teacher-badge">【教师卷】</div>
-        <div class="paper-meta">
+        <div v-if="chrome.showMetaRow" class="paper-meta">
           <span>学校：{{ paper.meta.school || '________' }}</span>
           <span>班级：{{ paper.meta.className || '________' }}</span>
           <span>姓名：{{ paper.meta.studentName || '________' }}</span>
@@ -24,7 +29,6 @@
           <span>满分：{{ paper.meta.totalScore }}</span>
         </div>
       </div>
-      <div v-else class="paper-continued">（续）{{ paper.meta.title }}</div>
 
       <draggable
         v-model="pageBlocks[pi]"
@@ -47,33 +51,37 @@
             <template v-if="sectionInfo(element.id)">
               <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
                 <h2
-                  v-if="paper.meta.showPinyin"
                   class="major-title"
-                  v-html="rubyTitle(sectionInfo(element.id)!.major)"
+                  v-html="majorTitleHtml(sectionInfo(element.id)!)"
                 ></h2>
-                <h2 v-else class="major-title">{{ sectionInfo(element.id)!.major }}</h2>
               </div>
-              <h3 v-if="sectionInfo(element.id)!.sub" class="sub-title">{{ sectionInfo(element.id)!.sub }}</h3>
+              <h3
+                v-if="sectionInfo(element.id)!.sub"
+                class="sub-title"
+                v-html="subTitleHtml(element, sectionInfo(element.id)!)"
+              ></h3>
             </template>
             <template v-else>
               <h3
-                v-if="paper.meta.showPinyin"
                 class="block-title"
-                v-html="rubyTitle(titled(element, globalIndex(element.id)))"
+                v-html="blockTitleHtml(element, globalIndex(element.id))"
               ></h3>
-              <h3 v-else class="block-title">{{ titled(element, globalIndex(element.id)) }}</h3>
             </template>
 
+            <p v-if="element.stem" class="stem" v-html="stemHtml(element)"></p>
             <BlockBody :paper="paper" :element="element" :show-answers="!!paper.meta.teacherEdition" />
           </section>
         </template>
       </draggable>
 
       <div v-if="!pageBlocks[pi]?.length && pi === 0" class="empty no-print">从左侧生成题目，或点「载入一年级参考卷」</div>
-      <div class="page-footer">{{ pi + 1 }}</div>
+      <div class="page-footer chrome-footer">
+        <span class="ch-left" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
+        <span class="ch-center" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
+        <span class="ch-right" v-html="chromeHtml(footerLine(pi).right, pi === 0 ? 'chrome.firstFooter.right' : 'chrome.continueFooter.right', pi === 0)"></span>
+      </div>
     </div>
 
-    <!-- 答案页 -->
     <div v-if="showAnswersPage && answerEntries.length" class="paper-page answer-page">
       <h1 class="paper-title">参考答案</h1>
       <div class="paper-meta">{{ paper.meta.title }}</div>
@@ -90,10 +98,12 @@
 import { computed, ref, watch, nextTick, onMounted, defineComponent, h, type PropType } from 'vue'
 import draggable from 'vuedraggable'
 import type { PaperDocument, PaperBlock, PaperSection } from '../types/paper'
-import { fontCssFor, sectionTitle, majorSectionTitle, subQuestionTitle } from '../types/paper'
+import { fontCssFor, sectionTitle, majorSectionTitle, subQuestionTitle, ensureChrome } from '../types/paper'
 import { paginateBlocks, heightsForPaper, mergeMeasuredHeights, A4_CONTENT_HEIGHT_MM } from '../utils/pagination'
-import { toRubyHtml } from '../utils/pinyin'
+import { annotateHtml, fieldRangeKey } from '../utils/pinyin-scope'
 import { collectPaperAnswers, type AnswerEntry } from '../utils/answers'
+import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
+import { blockLayout, layoutStyle } from '../utils/layout'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -107,6 +117,8 @@ const emit = defineEmits<{
 const measureRoot = ref<HTMLElement | null>(null)
 const measuredPx = ref<Record<string, number>>({})
 
+const chrome = computed(() => ensureChrome(props.paper.meta))
+
 const previewVars = computed(() => ({
   '--paper-font': fontCssFor(props.paper.meta.fontFamily),
   '--paper-font-size': `${props.paper.meta.fontSize}px`,
@@ -118,8 +130,50 @@ const showAnswersPage = computed(
 
 const answerEntries = computed<AnswerEntry[]>(() => collectPaperAnswers(props.paper))
 
-function rubyTitle(text: string): string {
-  return toRubyHtml(text)
+function escapeText(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function majorTitleHtml(info: { section: PaperSection; major: string }): string {
+  const key = fieldRangeKey('section', info.section.id, 'title')
+  return annotateHtml(info.major, props.paper.meta, 'majorTitle', key, 'major').html
+}
+
+function subTitleHtml(block: PaperBlock, info: { sub: string | null }): string {
+  const sub = info.sub || ''
+  const key = fieldRangeKey('block', block.id, 'title')
+  return annotateHtml(sub, props.paper.meta, 'subTitle', key, 'sub').html
+}
+
+function blockTitleHtml(block: PaperBlock, index: number): string {
+  const title = titled(block, index)
+  const key = fieldRangeKey('block', block.id, 'title')
+  // 无 sections 时标题相当于大题
+  return annotateHtml(title, props.paper.meta, 'majorTitle', key, 'major').html
+}
+
+function stemHtml(block: PaperBlock): string {
+  const stem = block.stem || ''
+  const key = fieldRangeKey('block', block.id, 'stem')
+  return annotateHtml(stem, props.paper.meta, 'stem', key).html
+}
+
+function chromeHtml(text: string, fieldKey: string, _isFirst: boolean): string {
+  if (!text) return ''
+  // 页眉中的试卷标题：若类别含 paperTitle，也走 chrome 字段键；annotate 时 kind=chrome，
+  // 若用户只开了 paperTitle，对纯标题文本额外尝试 paperTitle。
+  const chrome = annotateHtml(text, props.paper.meta, 'chrome', fieldKey)
+  if (chrome.annotated) return chrome.html
+  const looksLikeTitle =
+    text === props.paper.meta.title ||
+    text.endsWith(props.paper.meta.title) ||
+    fieldKey.endsWith('.center')
+  if (looksLikeTitle) {
+    const titleKey = fieldRangeKey('meta', 'title')
+    const r = annotateHtml(text, props.paper.meta, 'paperTitle', titleKey)
+    if (r.annotated) return r.html
+  }
+  return escapeText(text)
 }
 
 function globalIndex(id: string): number {
@@ -159,6 +213,18 @@ const pages = computed(() => {
   )
 })
 
+const totalPages = computed(() => pages.value.length + (showAnswersPage.value && answerEntries.value.length ? 1 : 0))
+
+function headerLine(pi: number) {
+  return headerForPage(props.paper.meta, { page: pi + 1, pages: totalPages.value, isFirst: pi === 0 })
+}
+function footerLine(pi: number) {
+  return footerForPage(props.paper.meta, { page: pi + 1, pages: totalPages.value, isFirst: pi === 0 })
+}
+function headerEmpty(pi: number) {
+  return chromeLineEmpty(headerLine(pi))
+}
+
 const pageBlocks = ref<PaperBlock[][]>([])
 
 function syncPages() {
@@ -175,7 +241,6 @@ async function measureHeights() {
   nodes.forEach((el) => {
     const id = el.getAttribute('data-measure-id')
     if (!id) return
-    // 含标题区大致高度：测量块自身 + 经验标题余量
     next[id] = el.getBoundingClientRect().height + 28
   })
   const changed =
@@ -185,7 +250,17 @@ async function measureHeights() {
 }
 
 watch(
-  () => [props.paper.blocks, props.paper.meta.fontSize, props.paper.sections, props.paper.meta.showPinyin, props.paper.meta.teacherEdition] as const,
+  () =>
+    [
+      props.paper.blocks,
+      props.paper.meta.fontSize,
+      props.paper.sections,
+      props.paper.meta.showPinyin,
+      props.paper.meta.pinyinTargets,
+      props.paper.meta.pinyinFieldRanges,
+      props.paper.meta.teacherEdition,
+      props.paper.meta.chrome,
+    ] as const,
   async () => {
     await measureHeights()
     syncPages()
@@ -199,7 +274,14 @@ onMounted(() => {
   measureHeights()
 })
 
-/** 题块正文（测量层与正式页共用） */
+function figWrap(svgHtml: string, scale: number) {
+  return h('div', {
+    class: 'fig',
+    style: { transform: `scale(${scale})`, transformOrigin: 'top center' },
+    innerHTML: svgHtml,
+  })
+}
+
 const BlockBody = defineComponent({
   name: 'BlockBody',
   props: {
@@ -208,22 +290,68 @@ const BlockBody = defineComponent({
     showAnswers: { type: Boolean, default: false },
   },
   setup(p) {
+    const qHtml = (text: string, itemKey: string) =>
+      annotateHtml(text, p.paper.meta, 'questionText', fieldRangeKey('block', p.element.id, itemKey)).html
+    const qNode = (text: string, itemKey: string) =>
+      h('span', { innerHTML: qHtml(text, itemKey) })
+
     return () => {
       const el = p.element
+      const lay = blockLayout(el)
+      const scale = lay.figureScale ?? 1
+      const style = layoutStyle(lay)
+
       if (el.type === 'mental') {
         const vertical = el.config.mode === 'vertical'
+        const cols = lay.columns || el.config.columns
         return h(
           'div',
           {
             class: vertical ? 'mental-vertical' : 'mental-grid',
-            style: vertical ? undefined : { gridTemplateColumns: `repeat(${el.config.columns}, 1fr)` },
+            style: vertical ? style : { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` },
           },
           el.items.map((it, idx) =>
             h('div', { class: vertical ? 'vert-item' : undefined, key: it.id }, [
               vertical
-                ? h('pre', { class: 'vert-pre' }, `${idx + 1}.\n${it.text}`)
-                : `${idx + 1}. ${it.text}`,
+                ? h('pre', { class: 'vert-pre', innerHTML: `${idx + 1}.\n${qHtml(it.text, `item.${it.id}.text`)}` })
+                : h('span', [ `${idx + 1}. `, qNode(it.text, `item.${it.id}.text`) ]),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${it.answer}〕`) : null,
+            ]),
+          ),
+        )
+      }
+      if (el.type === 'custom') {
+        const optClass =
+          lay.optionLayout === 'column' ? 'opt-col' : lay.optionLayout === 'grid2' ? 'opt-grid2' : 'opt-row'
+        return h(
+          'div',
+          { class: 'custom-block', style: { ...style, gridTemplateColumns: `repeat(${lay.columns || 1}, 1fr)`, display: 'grid' } },
+          el.items.map((it, idx) =>
+            h('div', { class: 'custom-item', key: it.id }, [
+              h('div', { class: 'custom-stem' }, [
+                `${idx + 1}. `,
+                qNode(it.stem, `item.${it.id}.stem`),
+              ]),
+              it.svg ? figWrap(it.svg, scale) : null,
+              ...(it.parts || []).map((part) => {
+                if (part.kind === 'text') return h('div', { innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
+                if (part.kind === 'blank') return h('div', '（　　）')
+                if (part.svg) return figWrap(part.svg, scale)
+                return null
+              }),
+              it.options?.length
+                ? h(
+                    'div',
+                    { class: optClass },
+                    it.options.map((op, oi) =>
+                      h('span', { class: 'choice-opt', key: oi }, [
+                        `${String.fromCharCode(65 + oi)}. `,
+                        qNode(op, `item.${it.id}.option.${oi}`),
+                      ]),
+                    ),
+                  )
+                : null,
+              p.showAnswers && it.answer ? h('div', { class: 'ans-inline' }, `答案：${it.answer}`) : null,
             ]),
           ),
         )
@@ -231,32 +359,32 @@ const BlockBody = defineComponent({
       if (el.type === 'train') {
         return h(
           'div',
-          { class: 'stack' },
-          el.items.map((it) => h('div', { key: it.id, innerHTML: it.svg })),
+          { class: 'stack', style },
+          el.items.map((it) => h('div', { key: it.id }, [figWrap(it.svg, scale)])),
         )
       }
       if (el.type === 'connect') {
-        return h('div', { class: 'connect', innerHTML: el.item.svg })
+        return h('div', { class: 'connect', style }, [figWrap(el.item.svg, scale)])
       }
       if (el.type === 'solids') {
-        return h('div', { class: 'solids' }, [
-          h('div', { innerHTML: el.svg }),
+        return h('div', { class: 'solids', style }, [
+          figWrap(el.svg, scale),
           ...el.questions.map((q) =>
             h('p', { key: q.id }, [
-              q.text,
+              qNode(q.text, `question.${q.id}.text`),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${q.answer}〕`) : null,
             ]),
           ),
         ])
       }
       if (el.type === 'blocks-match') {
-        return h('div', { class: 'match' }, [
-          h('div', { class: 'target', innerHTML: el.targetSvg }),
+        return h('div', { class: 'match', style }, [
+          h('div', { class: 'target' }, [figWrap(el.targetSvg, scale)]),
           h(
             'div',
-            { class: 'row' },
+            { class: lay.optionLayout === 'column' ? 'col' : 'row' },
             el.candidateSvgs.map((s, i) =>
-              h('div', { class: 'cand', key: i }, [h('b', el.labels[i] || i + 1), h('div', { innerHTML: s })]),
+              h('div', { class: 'cand', key: i }, [h('b', el.labels[i] || i + 1), figWrap(s, scale)]),
             ),
           ),
           p.showAnswers
@@ -265,12 +393,12 @@ const BlockBody = defineComponent({
         ])
       }
       if (el.type === 'compose') {
-        return h('div', { class: 'compose' }, [
+        return h('div', { class: 'compose', style }, [
           h(
             'div',
             { class: 'row' },
             el.targetSvgs.map((s, i) =>
-              h('div', { class: 'cand', key: 't' + i }, [h('b', `${i + 1}.`), h('div', { innerHTML: s })]),
+              h('div', { class: 'cand', key: 't' + i }, [h('b', `${i + 1}.`), figWrap(s, scale)]),
             ),
           ),
           h(
@@ -278,7 +406,7 @@ const BlockBody = defineComponent({
             { class: 'row' },
             el.optionSvgs.map((s, i) =>
               h('div', { class: 'opt', key: 'o' + i }, [
-                h('div', { innerHTML: s }),
+                figWrap(s, scale),
                 h('div', { class: 'lbl' }, el.optionLabels[i]),
               ]),
             ),
@@ -286,19 +414,19 @@ const BlockBody = defineComponent({
         ])
       }
       if (el.type === 'packaging') {
-        return h('div', { class: 'pack' }, [
+        return h('div', { class: 'pack', style }, [
           h(
             'div',
             { class: 'pack-row' },
             el.itemSvgs.map((s, i) =>
-              h('div', { class: 'pack-item', key: 'i' + i }, [h('div', { innerHTML: s }), h('div', el.itemLabels[i])]),
+              h('div', { class: 'pack-item', key: 'i' + i }, [figWrap(s, scale), h('div', el.itemLabels[i])]),
             ),
           ),
           h(
             'div',
             { class: 'pack-row' },
             el.boxSvgs.map((s, i) =>
-              h('div', { class: 'pack-item', key: 'b' + i }, [h('div', { innerHTML: s }), h('div', el.boxLabels[i])]),
+              h('div', { class: 'pack-item', key: 'b' + i }, [figWrap(s, scale), h('div', el.boxLabels[i])]),
             ),
           ),
         ])
@@ -306,29 +434,29 @@ const BlockBody = defineComponent({
       if (el.type === 'pattern') {
         return h(
           'div',
-          { class: 'pattern' },
+          { class: 'pattern', style },
           el.items.map((it, idx) =>
             h('div', { class: 'pattern-row', key: it.id }, [
               h('span', `${idx + 1}.`),
-              h('div', { innerHTML: it.sequenceSvg }),
+              figWrap(it.sequenceSvg, scale),
               h('span', '（　　）'),
-              ...it.choiceSvgs.map((c, ci) => h('div', { class: 'choice', key: ci, innerHTML: c })),
+              ...it.choiceSvgs.map((c, ci) => h('div', { class: 'choice', key: ci }, [figWrap(c, scale)])),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${String.fromCharCode(65 + it.answerIndex)}〕`) : null,
             ]),
           ),
         )
       }
       if (el.type === 'blocks-layers') {
-        return h('div', { class: 'layers' }, [
+        return h('div', { class: 'layers', style }, [
           h('div', { class: 'row' }, [
-            h('div', { innerHTML: el.sourceSvg }),
+            figWrap(el.sourceSvg, scale),
             h(
               'div',
               { class: 'col' },
               el.candidateSvgs.map((s, i) =>
                 h('div', { class: 'cand', key: i }, [
                   h('b', `${String.fromCharCode(65 + i)}.`),
-                  h('div', { innerHTML: s }),
+                  figWrap(s, scale),
                 ]),
               ),
             ),
@@ -336,43 +464,44 @@ const BlockBody = defineComponent({
         ])
       }
       if (el.type === 'blocks-connect') {
-        return h('div', { class: 'bconnect' }, [
+        return h('div', { class: 'bconnect', style }, [
           h(
             'div',
             { class: 'row' },
-            el.topSvgs.map((s, i) => h('div', { class: 'opt', key: 't' + i, innerHTML: s })),
+            el.topSvgs.map((s, i) => h('div', { class: 'opt', key: 't' + i }, [figWrap(s, scale)])),
           ),
           h(
             'div',
             { class: 'row' },
-            el.bottomSvgs.map((s, i) => h('div', { class: 'opt', key: 'b' + i, innerHTML: s })),
+            el.bottomSvgs.map((s, i) => h('div', { class: 'opt', key: 'b' + i }, [figWrap(s, scale)])),
           ),
         ])
       }
       if (el.type === 'blocks') {
+        const cols = lay.columns || 2
         return h(
           'div',
-          { class: 'media-grid' },
+          { class: 'media-grid', style: { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` } },
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
-              h('div', `${idx + 1}. ${it.prompt}`),
-              h('div', { innerHTML: it.svg }),
+              h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
+              figWrap(it.svg, scale),
               h('div', p.showAnswers ? `（ ${it.answer} ）个` : '（　　）个'),
             ]),
           ),
         )
       }
       if (el.type === 'blocks-add') {
-        return h('div', { class: 'blocks-add' }, [
+        return h('div', { class: 'blocks-add', style }, [
           h('div', { class: 'row' }, [
-            h('div', { innerHTML: el.targetSvg }),
+            figWrap(el.targetSvg, scale),
             h(
               'div',
               { class: 'media-grid' },
               el.items.map((it, idx) =>
                 h('div', { class: 'media', key: it.id }, [
                   h('div', `${idx + 1}.`),
-                  h('div', { innerHTML: it.partialSvg }),
+                  figWrap(it.partialSvg, scale),
                   h('div', p.showAnswers ? `（ ${it.need} ）个` : '（　　）个'),
                 ]),
               ),
@@ -381,22 +510,23 @@ const BlockBody = defineComponent({
         ])
       }
       if (el.type === 'shapes') {
+        const cols = lay.columns || 2
         return h(
           'div',
-          { class: 'media-grid' },
+          { class: 'media-grid', style: { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` } },
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
-              h('div', `${idx + 1}. ${it.prompt}`),
-              h('div', { innerHTML: it.svg }),
+              h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
+              figWrap(it.svg, scale),
               p.showAnswers ? h('div', { class: 'ans-inline' }, `〔${it.answer}〕`) : null,
             ]),
           ),
         )
       }
       if (el.type === 'graphics') {
-        return h('div', [
-          el.prompt ? h('div', el.prompt) : null,
-          h('div', { innerHTML: el.svg }),
+        return h('div', { style }, [
+          el.prompt ? h('div', { innerHTML: qHtml(el.prompt, 'prompt') }) : null,
+          figWrap(el.svg, scale),
         ])
       }
       return null
@@ -411,21 +541,34 @@ const BlockBody = defineComponent({
   position: absolute;
   left: -10000px;
   top: 0;
-  width: 182mm; /* 210 - 14*2 */
+  width: 182mm;
   visibility: hidden;
   pointer-events: none;
   font-family: var(--paper-font);
   font-size: var(--paper-font-size);
 }
 .measure-block { padding: 4px; }
-.paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:14mm; box-sizing:border-box; position:relative; page-break-after:always; }
+.paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }
+.chrome-header, .chrome-footer {
+  display:grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 6px;
+  align-items:center;
+  font-size: .92em;
+  min-height: 1.2em;
+}
+.chrome-header { margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+.chrome-header.empty { border-bottom: none; min-height: 0; margin-bottom: 0; padding: 0; }
+.ch-left { text-align:left; }
+.ch-center { text-align:center; }
+.ch-right { text-align:right; }
 .paper-title { text-align:center; font-size:1.55em; margin:0 0 8px; }
 .teacher-badge { text-align:center; color:#b71c1c; font-weight:700; margin-bottom:6px; }
 .paper-meta { display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; margin-bottom:12px; border-bottom:1px solid #bbb; padding-bottom:8px; font-size:.92em; }
-.paper-continued { text-align:center; color:#666; margin-bottom:10px; }
 .section-head { margin:10px 0 4px; }
 .major-title { margin:0 0 6px; font-size:1.12em; }
 .sub-title { margin:6px 0 8px; font-size:1.02em; font-weight:600; }
+.stem { margin: 0 0 8px; color:#333; font-size:0.95em; }
 .block { margin-bottom:10px; padding:4px; border:1px dashed transparent; border-radius:4px; break-inside:avoid; page-break-inside:avoid; }
 .block:hover { border-color:#bbdefb; }
 .block-toolbar { display:flex; gap:6px; align-items:center; }
@@ -448,10 +591,17 @@ const BlockBody = defineComponent({
 .pattern-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
 .choice { border:1px solid #ccc; padding:2px; border-radius:6px; }
 .empty { text-align:center; color:#999; padding:40px; border:2px dashed #ddd; border-radius:8px; }
-.page-footer { position:absolute; bottom:8mm; left:0; right:0; text-align:center; font-size:13px; }
+.page-footer { position:absolute; bottom:8mm; left:14mm; right:14mm; font-size:13px; }
 .target { text-align:center; margin-bottom:6px; }
 .answer-page h3 { margin:10px 0 4px; font-size:1em; }
 .answer-page p { margin:0 0 8px; }
+.custom-item { margin-bottom: 10px; }
+.custom-stem { margin-bottom: 4px; }
+.opt-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+.opt-col { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+.opt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:6px; }
+.choice-opt { margin-right: 8px; }
+.fig :deep(svg) { max-width: 100%; height: auto; display:block; }
 :deep(ruby) { ruby-position: over; }
 :deep(rt) { font-size: 0.55em; color: #444; font-weight: 400; }
 </style>

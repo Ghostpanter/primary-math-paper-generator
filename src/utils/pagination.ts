@@ -104,6 +104,13 @@ export function estimateBlockHeightMm(block: PaperBlock, fontSize = 14): number 
       return estimateItemGridHeightMm(block.items.length, 2, 40, 12)
     case 'graphics':
       return 70
+    case 'custom': {
+      const cols = block.layout?.columns || 1
+      const n = block.items.length
+      const rows = Math.ceil(n / Math.max(1, cols))
+      const fig = (block.layout?.figureScale || 1) * 28
+      return 16 + rows * (22 + fig)
+    }
     default:
       return 70
   }

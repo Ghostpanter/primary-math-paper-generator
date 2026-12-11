@@ -1,10 +1,12 @@
 import {
-  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun,
+  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer,
 } from 'docx'
 import type { PaperDocument, PaperBlock } from '../types/paper'
-import { sectionTitle, majorSectionTitle, subQuestionTitle, stripSectionPrefix } from '../types/paper'
-import { toWordPinyinLines } from './pinyin'
+import { sectionTitle, majorSectionTitle, subQuestionTitle, ensureChrome } from '../types/paper'
+import { annotateWordLines, fieldRangeKey } from './pinyin-scope'
+import type { PinyinTarget } from '../types/paper'
 import { collectPaperAnswers } from './answers'
+import { resolveChromeText } from './chrome'
 
 async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null> {
   // 优先主进程 resvg（更稳，可渲染中文 SVG）
@@ -72,40 +74,83 @@ function collectSvgs(block: PaperBlock): string[] {
     case 'blocks-add': return [block.targetSvg, ...block.items.map((i) => i.partialSvg)]
     case 'shapes': return block.items.map((i) => i.svg)
     case 'graphics': return [block.svg]
+    case 'custom': return block.items.map((i) => i.svg).filter(Boolean) as string[]
     default: return []
   }
 }
 
-function pushPinyinTitle(out: Paragraph[], titleText: string, font: string, showPy: boolean, boldSize = 24) {
-  if (showPy) {
-    const plain = stripSectionPrefix(titleText).replace(/（\d+分）\.?/g, '').replace(/[。．.]+$/g, '')
-    // 保留编号部分在 charLine；拼音只标汉字
-    const { pinyinLine, charLine } = toWordPinyinLines(titleText)
+function pushAnnotatedText(
+  out: Paragraph[],
+  titleText: string,
+  font: string,
+  meta: import('../types/paper').PaperMeta,
+  kind: Exclude<PinyinTarget, 'all'>,
+  fieldKey: string | undefined,
+  skip: 'major' | 'sub' | false,
+  boldSize = 24,
+  bold = true,
+) {
+  const { pinyinLine, charLine, annotated } = annotateWordLines(titleText, meta, kind, fieldKey, skip)
+  if (annotated) {
     out.push(new Paragraph({
       children: [new TextRun({ text: pinyinLine, size: 14, font, color: '555555' })],
       spacing: { before: 120, after: 0 },
     }))
     out.push(new Paragraph({
-      children: [new TextRun({ text: charLine || titleText, bold: true, size: boldSize, font })],
+      children: [new TextRun({ text: charLine || titleText, bold, size: boldSize, font })],
       spacing: { before: 0, after: 80 },
     }))
     return
   }
   out.push(new Paragraph({
-    children: [new TextRun({ text: titleText, bold: true, size: boldSize, font })],
+    children: [new TextRun({ text: titleText, bold, size: boldSize, font })],
     spacing: { before: 160, after: 100 },
   }))
 }
 
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
   const font = paper.meta.fontFamily
-  const out: Paragraph[] = [
-    new Paragraph({
+  const chrome = ensureChrome(paper.meta)
+  const ctx = { page: 1, pages: 1, isFirst: true }
+  const headerCenter = resolveChromeText(chrome.firstHeader.center || '{{title}}', paper.meta, ctx)
+  const titleText = headerCenter || paper.meta.title
+  const titleAnn = annotateWordLines(
+    titleText,
+    paper.meta,
+    'paperTitle',
+    fieldRangeKey('meta', 'title'),
+  )
+  const out: Paragraph[] = []
+  if (titleAnn.annotated) {
+    out.push(new Paragraph({
       alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: paper.meta.title, bold: true, size: 36, font })],
-      spacing: { after: 200 },
-    }),
-    new Paragraph({
+      children: [new TextRun({ text: titleAnn.pinyinLine, size: 16, font, color: '555555' })],
+      spacing: { after: 0 },
+    }))
+    out.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: titleAnn.charLine, bold: true, size: 36, font })],
+      spacing: { after: 120 },
+    }))
+  } else {
+    out.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: titleText, bold: true, size: 36, font })],
+      spacing: { after: 120 },
+    }))
+  }
+  const headerSides = [chrome.firstHeader.left, chrome.firstHeader.right]
+    .map((t) => resolveChromeText(t, paper.meta, ctx))
+    .filter(Boolean)
+  if (headerSides.length) {
+    out.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: headerSides.join('　'), size: 18, font })],
+      spacing: { after: 80 },
+    }))
+  }
+  if (chrome.showMetaRow) {
+    out.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       children: [
         new TextRun({
@@ -115,8 +160,8 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
         }),
       ],
       spacing: { after: 240 },
-    }),
-  ]
+    }))
+  }
 
   if (paper.meta.teacherEdition) {
     out.push(new Paragraph({
@@ -126,7 +171,7 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }))
   }
 
-  const showPy = !!paper.meta.showPinyin
+  const meta = paper.meta
   const sectionOf = new Map<string, { si: number; pos: number; multi: boolean; title: string; score?: number; pinyin?: string }>()
   paper.sections?.forEach((sec, si) => {
     sec.blockIds.forEach((id, pos) => {
@@ -146,16 +191,54 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     const info = sectionOf.get(block.id)
     if (info) {
       if (info.pos === 0) {
-        pushPinyinTitle(out, majorSectionTitle(info.si, info.title, info.score), font, showPy, 24)
+        const section = paper.sections?.[info.si]
+        pushAnnotatedText(
+          out,
+          majorSectionTitle(info.si, info.title, info.score),
+          font,
+          meta,
+          'majorTitle',
+          section ? fieldRangeKey('section', section.id, 'title') : undefined,
+          'major',
+          24,
+        )
       }
       if (info.multi) {
-        pushPinyinTitle(out, subQuestionTitle(info.pos + 1, block.title, block.score), font, false, 22)
+        pushAnnotatedText(
+          out,
+          subQuestionTitle(info.pos + 1, block.title, block.score),
+          font,
+          meta,
+          'subTitle',
+          fieldRangeKey('block', block.id, 'title'),
+          'sub',
+          22,
+        )
       }
     } else {
       const title = /^[一二三四五六七八九十]+、/.test(block.title)
         ? (block.score != null && !/（\d+分）/.test(block.title) ? `${block.title}（${block.score}分）` : block.title)
         : sectionTitle(index, block.title, block.score)
-      pushPinyinTitle(out, title, font, showPy, 24)
+      pushAnnotatedText(out, title, font, meta, 'majorTitle', fieldRangeKey('block', block.id, 'title'), 'major', 24)
+    }
+
+    if (block.stem) {
+      const stemAnn = annotateWordLines(block.stem, meta, 'stem', fieldRangeKey('block', block.id, 'stem'))
+      if (stemAnn.annotated) {
+        out.push(new Paragraph({
+          children: [new TextRun({ text: stemAnn.pinyinLine, size: 14, font, color: '555555' })],
+          spacing: { after: 0 },
+        }))
+        out.push(new Paragraph({
+          children: [new TextRun({ text: stemAnn.charLine, size: 20, font, italics: true })],
+          spacing: { after: 60 },
+        }))
+      } else {
+        out.push(new Paragraph({
+          children: [new TextRun({ text: block.stem, size: 20, font, italics: true })],
+          spacing: { after: 60 },
+        }))
+      }
     }
 
     if (block.type === 'mental') {
@@ -164,9 +247,46 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
           paper.meta.teacherEdition
             ? `  〔${block.items[i].answer}〕`
             : ''
-        out.push(new Paragraph({
-          children: [new TextRun({ text: `${i + 1}. ${block.items[i].text}${ans}`, size: 22, font })],
-        }))
+        const it = block.items[i]
+        const qAnn = annotateWordLines(it.text, meta, 'questionText', fieldRangeKey('block', block.id, 'item', it.id, 'text'))
+        if (qAnn.annotated) {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${qAnn.pinyinLine}`, size: 14, font, color: '555555' })],
+          }))
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${qAnn.charLine}${ans}`, size: 22, font })],
+          }))
+        } else {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${it.text}${ans}`, size: 22, font })],
+          }))
+        }
+      }
+      continue
+    }
+    if (block.type === 'custom') {
+      for (let i = 0; i < block.items.length; i++) {
+        const it = block.items[i]
+        const ans = paper.meta.teacherEdition && it.answer ? `  〔${it.answer}〕` : ''
+        const qAnn = annotateWordLines(it.stem, meta, 'questionText', fieldRangeKey('block', block.id, 'item', it.id, 'stem'))
+        if (qAnn.annotated) {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${qAnn.pinyinLine}`, size: 14, font, color: '555555' })],
+          }))
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${qAnn.charLine}${ans}`, size: 22, font })],
+          }))
+        } else {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: `${i + 1}. ${it.stem}${ans}`, size: 22, font })],
+          }))
+        }
+        if (it.options?.length) {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: it.options.map((o, oi) => `${String.fromCharCode(65 + oi)}. ${o}`).join('　'), size: 20, font })],
+          }))
+        }
+        if (it.svg) out.push(await imgPara(it.svg))
       }
       continue
     }
@@ -201,9 +321,26 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }
   }
 
+  const contHeader = resolveChromeText(chrome.continueHeader.center || '{{continue}}{{title}}', paper.meta, { page: 2, pages: 1, isFirst: false })
   const doc = new Document({
     sections: [{
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
+      headers: {
+        default: new Header({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: contHeader, size: 18, font, color: '666666' })],
+          })],
+        }),
+      },
+      footers: {
+        default: new Footer({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: resolveChromeText(chrome.continueFooter.center || '{{page}}', paper.meta, { page: 1, pages: 1, isFirst: false }), size: 18, font })],
+          })],
+        }),
+      },
       children: out,
     }],
   })

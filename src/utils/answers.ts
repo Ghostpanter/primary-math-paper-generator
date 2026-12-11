@@ -67,6 +67,12 @@ export function answersForBlock(block: PaperBlock, label: string): AnswerEntry {
     case 'graphics':
       answers.push(block.prompt || '见题')
       break
+    case 'custom':
+      if (block.answer) answers.push(block.answer)
+      for (const it of block.items) {
+        answers.push(it.answer || '（略）')
+      }
+      break
     default:
       break
   }
