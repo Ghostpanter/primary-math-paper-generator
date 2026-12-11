@@ -1,6 +1,7 @@
 import {
   Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer,
   Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, PageNumber, Tab, TabStopType,
+  TableLayoutType, VerticalAlignTable,
   type IBorderOptions, type ParagraphChild,
 } from 'docx'
 import type { ChromeLine } from '../types/paper'
@@ -17,6 +18,7 @@ import {
   aspectFromSvg,
   dataUrlImageType,
   dataUrlToBytes,
+  aspectFromRasterDataUrl,
   resolveFigureSize,
   blockFigureEntries,
   blockFigureWidth,
@@ -104,7 +106,12 @@ async function svgPara(
   return imgParaFromPng(png, w, h, 'png', alignment)
 }
 
-async function rasterPara(dataUrl: string, w: number, h: number): Promise<Paragraph> {
+async function rasterPara(
+  dataUrl: string,
+  w: number,
+  h: number,
+  alignment?: (typeof AlignmentType)[keyof typeof AlignmentType],
+): Promise<Paragraph> {
   const bytes = dataUrlToBytes(dataUrl)
   const kind = dataUrlImageType(dataUrl)
   if (!bytes || !kind) {
@@ -112,7 +119,7 @@ async function rasterPara(dataUrl: string, w: number, h: number): Promise<Paragr
   }
   const type = kind === 'jpg' ? 'jpg' : 'png'
   // gif/bmp：docx ImageRun 主要支持 png/jpg；非 jpg 时按 png 试嵌入
-  return imgParaFromPng(bytes, w, h, type === 'jpg' ? 'jpg' : 'png')
+  return imgParaFromPng(bytes, w, h, type === 'jpg' ? 'jpg' : 'png', alignment)
 }
 
 function pushAnnotatedText(
@@ -152,23 +159,150 @@ function cellParas(paras: Paragraph[], widthDxa: number): TableCell {
   })
 }
 
-function gridTable(cells: Paragraph[][], columns: number): Table {
+const TABLE_NO_BORDERS = {
+  top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
+  insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
+}
+
+function gridTable(
+  cells: Paragraph[][],
+  columns: number,
+  opts: { totalDxa?: number; cardBorders?: boolean } = {},
+): Table {
   const cols = Math.max(1, columns)
-  const colW = Math.floor(PAGE_CONTENT_DXA / cols)
+  const colW = Math.floor((opts.totalDxa ?? PAGE_CONTENT_DXA) / cols)
   const widths = Array.from({ length: cols }, () => colW)
   const rows: TableRow[] = []
   for (let i = 0; i < cells.length; i += cols) {
     const slice = cells.slice(i, i + cols)
     while (slice.length < cols) slice.push([new Paragraph({ children: [] })])
     rows.push(new TableRow({
-      children: slice.map((paras) => cellParas(paras, colW)),
+      cantSplit: true,
+      children: slice.map((paras) =>
+        opts.cardBorders
+          ? new TableCell({
+              borders: BOX_BORDERS,
+              margins: { top: 60, bottom: 60, left: 90, right: 90 },
+              width: { size: colW, type: WidthType.DXA },
+              children: paras.length ? paras : [new Paragraph({ children: [] })],
+            })
+          : cellParas(paras, colW),
+      ),
     }))
   }
   return new Table({
     width: { size: colW * cols, type: WidthType.DXA },
     columnWidths: widths,
+    layout: TableLayoutType.FIXED,
+    borders: opts.cardBorders
+      ? { ...TABLE_NO_BORDERS }
+      : undefined,
     rows,
   })
+}
+
+const DXA_PER_PX = 15
+type Align = (typeof AlignmentType)[keyof typeof AlignmentType]
+type CellChild = Paragraph | Table
+
+const BOX_BORDER: IBorderOptions = { style: BorderStyle.SINGLE, size: 4, color: 'DDDDDD' }
+const BOX_BORDERS = { top: BOX_BORDER, bottom: BOX_BORDER, left: BOX_BORDER, right: BOX_BORDER }
+const OPT_BORDER: IBorderOptions = { style: BorderStyle.SINGLE, size: 8, color: '333333' }
+const OPT_BORDERS = { top: OPT_BORDER, bottom: OPT_BORDER, left: OPT_BORDER, right: OPT_BORDER }
+const CHOICE_BORDER: IBorderOptions = { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }
+const CHOICE_BORDERS = { top: CHOICE_BORDER, bottom: CHOICE_BORDER, left: CHOICE_BORDER, right: CHOICE_BORDER }
+
+interface LayoutCell {
+  children: CellChild[]
+  /** 单元格宽度（px）；缺省按内容 */
+  widthPx?: number
+  borders?: typeof NO_BORDERS
+}
+
+/**
+ * 按预览的 flex 行排版：每个单元格按内容宽度，格子之间留 gapPx 间距（预览 gap 约 10px），
+ * 整行靠左/居中/靠右。表格本身不画边框，只画单元格边框。
+ */
+function flexRowTable(
+  cells: LayoutCell[],
+  opts: {
+    align?: Align
+    valign?: (typeof VerticalAlignTable)[keyof typeof VerticalAlignTable]
+    padPx?: number
+    gapPx?: number
+  } = {},
+): Table {
+  const pad = Math.round((opts.padPx ?? 5) * DXA_PER_PX)
+  const gap = Math.round((opts.gapPx ?? 10) * DXA_PER_PX)
+  const widths: number[] = []
+  const tcs: TableCell[] = []
+  cells.forEach((c, i) => {
+    if (i > 0 && gap > 0) {
+      widths.push(gap)
+      tcs.push(new TableCell({
+        borders: NO_BORDERS,
+        width: { size: gap, type: WidthType.DXA },
+        margins: { top: 0, bottom: 0, left: 0, right: 0 },
+        children: [new Paragraph({ children: [] })],
+      }))
+    }
+    const w = Math.max(1, Math.round((c.widthPx ?? 120) * DXA_PER_PX))
+    widths.push(w)
+    tcs.push(new TableCell({
+      borders: c.borders ?? NO_BORDERS,
+      width: { size: w, type: WidthType.DXA },
+      verticalAlign: opts.valign ?? VerticalAlignTable.BOTTOM,
+      children: c.children.length ? c.children : [new Paragraph({ children: [] })],
+    }))
+  })
+  const total = widths.reduce((x, y) => x + y, 0)
+  return new Table({
+    alignment: opts.align ?? AlignmentType.LEFT,
+    layout: TableLayoutType.FIXED,
+    width: { size: total, type: WidthType.DXA },
+    columnWidths: widths,
+    borders: TABLE_NO_BORDERS,
+    margins: { top: 60, bottom: 60, left: pad, right: pad },
+    rows: [new TableRow({ cantSplit: true, children: tcs })],
+  })
+}
+
+/**
+ * 预览里 .fig 是 flex 行的直接子元素时，margin:4px auto 会吃掉剩余空间：
+ * 该图在「左侧到右侧一组图」之间居中，右侧一组被推到右边。
+ * 用铺满整行的两列表格模拟：左格放居中的图，右格放右侧一组。
+ */
+function spreadRowTable(
+  left: CellChild[],
+  right: CellChild[],
+  rightWidthPx: number,
+  valign: (typeof VerticalAlignTable)[keyof typeof VerticalAlignTable] = VerticalAlignTable.BOTTOM,
+): Table {
+  const total = PAGE_CONTENT_DXA
+  const rightW = Math.min(total - 600, Math.max(600, Math.round(rightWidthPx * DXA_PER_PX)))
+  const leftW = total - rightW
+  const cell = (children: CellChild[], w: number) =>
+    new TableCell({
+      borders: NO_BORDERS,
+      width: { size: w, type: WidthType.DXA },
+      verticalAlign: valign,
+      children: children.length ? children : [new Paragraph({ children: [] })],
+    })
+  return new Table({
+    layout: TableLayoutType.FIXED,
+    width: { size: total, type: WidthType.DXA },
+    columnWidths: [leftW, rightW],
+    borders: TABLE_NO_BORDERS,
+    rows: [new TableRow({ cantSplit: true, children: [cell(left, leftW), cell(right, rightW)] })],
+  })
+}
+
+/** 一行里放多行单元格（flex-wrap 不模拟，按一行排） */
+function layoutAlign(align: string | undefined, fallback: Align = AlignmentType.LEFT): Align {
+  if (align === 'center') return AlignmentType.CENTER
+  if (align === 'right') return AlignmentType.RIGHT
+  if (align === 'left') return AlignmentType.LEFT
+  return fallback
 }
 
 async function customFigureParas(
@@ -183,8 +317,11 @@ async function customFigureParas(
       figureScale,
       figureWidthPx: widthOverride,
       kind: 'raster',
+      // 预览里原图 height:auto，按原图自身宽高比显示
+      aspect: aspectFromRasterDataUrl(asItem.imageDataUrl),
     })
-    out.push(await rasterPara(asItem.imageDataUrl, width, height))
+    // 预览 .fig 为 margin:4px auto，水平居中
+    out.push(await rasterPara(asItem.imageDataUrl, width, height, AlignmentType.CENTER))
   } else if (asItem.svg) {
     const { width, height } = resolveFigureSize({
       figureScale,
@@ -192,7 +329,7 @@ async function customFigureParas(
       kind: 'svg',
       aspect: aspectFromSvg(asItem.svg),
     })
-    out.push(await svgPara(asItem.svg, width, height))
+    out.push(await svgPara(asItem.svg, width, height, AlignmentType.CENTER))
   }
   return out
 }
@@ -533,23 +670,239 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
       continue
     }
 
-    for (const { key, svg } of blockFigureEntries(block).slice(0, 12)) {
-      const { width, height } = resolveFigureSize({
+    // 非自定义带图题型：按预览 BlockBody 的排列（竖排居中 / 横排 / 网格）导出
+    const figMap = new Map(blockFigureEntries(block).map((e) => [e.key, e.svg]))
+    const sizeOf = (key: string) => {
+      const svg = figMap.get(key) || ''
+      return resolveFigureSize({
         figureScale,
         figureWidthPx: blockFigureWidth(block, key),
         kind: 'svg',
         aspect: aspectFromSvg(svg),
       })
-      out.push(await svgPara(svg, width, height))
+    }
+    /** 预览中的 .fig：margin 4px auto，所在容器内水平居中 */
+    const figPara = async (key: string, alignment: Align = AlignmentType.CENTER): Promise<Paragraph> => {
+      const svg = figMap.get(key)
+      if (!svg) return new Paragraph({ children: [] })
+      const { width, height } = sizeOf(key)
+      return svgPara(svg, width, height, alignment)
+    }
+    const txt = (
+      text: string,
+      o: { bold?: boolean; align?: Align; size?: number; color?: string } = {},
+    ) =>
+      new Paragraph({
+        alignment: o.align ?? AlignmentType.CENTER,
+        children: [new TextRun({ text, bold: o.bold, size: o.size ?? 21, font, color: o.color })],
+      })
+    const rowAlignDefault = layoutAlign(lay.align, AlignmentType.LEFT)
+    const teacher = !!paper.meta.teacherEdition
+    /** 带边框的图格：宽度 = 图宽 + 内边距/边框 */
+    const boxCell = async (
+      key: string,
+      opts: { before?: Paragraph[]; after?: Paragraph[]; borders?: typeof NO_BORDERS; extraPx?: number } = {},
+    ): Promise<LayoutCell> => ({
+      children: [...(opts.before || []), await figPara(key), ...(opts.after || [])],
+      widthPx: sizeOf(key).width + (opts.extraPx ?? 26),
+      borders: opts.borders ?? BOX_BORDERS,
+    })
+    const textCell = (text: string, widthPx: number, o: { bold?: boolean } = {}): LayoutCell => ({
+      children: [txt(text, { bold: o.bold, align: AlignmentType.LEFT })],
+      widthPx,
+    })
+
+    if (block.type === 'train') {
+      for (const it of block.items) out.push(await figPara(`item.${it.id}`))
+      continue
+    }
+    if (block.type === 'connect') {
+      out.push(await figPara('item'))
+      continue
+    }
+    if (block.type === 'graphics') {
+      if (block.prompt) out.push(txt(block.prompt, { align: AlignmentType.LEFT }))
+      out.push(await figPara('svg'))
+      continue
     }
     if (block.type === 'solids') {
+      out.push(await figPara('svg'))
       for (const q of block.questions) {
-        const ans = paper.meta.teacherEdition ? `  〔${q.answer}〕` : ''
-        out.push(new Paragraph({ children: [new TextRun({ text: q.text + ans, size: 21, font })] }))
+        const ans = teacher ? `  〔${q.answer}〕` : ''
+        out.push(txt(q.text + ans, { align: AlignmentType.LEFT }))
       }
+      continue
     }
-    if (block.type === 'blocks' || block.type === 'blocks-add') {
-      out.push(new Paragraph({ children: [new TextRun({ text: '（　　）个', size: 21, font })] }))
+    if (block.type === 'blocks-match') {
+      out.push(await figPara('target'))
+      if (lay.optionLayout === 'column') {
+        for (let i = 0; i < block.candidateSvgs.length; i++) {
+          out.push(flexRowTable([
+            await boxCell(`cand.${i}`, { before: [txt(String(block.labels[i] || i + 1), { bold: true })] }),
+          ], { align: rowAlignDefault }))
+        }
+      } else {
+        const cells: LayoutCell[] = []
+        for (let i = 0; i < block.candidateSvgs.length; i++) {
+          cells.push(await boxCell(`cand.${i}`, { before: [txt(String(block.labels[i] || i + 1), { bold: true })] }))
+        }
+        if (cells.length) out.push(flexRowTable(cells, { align: rowAlignDefault }))
+      }
+      if (teacher) {
+        out.push(txt(`答案：${block.answerIndexes.map((i) => block.labels[i] || i + 1).join('、')}`, {
+          align: AlignmentType.LEFT,
+          color: 'C62828',
+        }))
+      }
+      continue
+    }
+    if (block.type === 'compose') {
+      const top: LayoutCell[] = []
+      for (let i = 0; i < block.targetSvgs.length; i++) {
+        top.push(await boxCell(`target.${i}`, { before: [txt(`${i + 1}.`, { bold: true })] }))
+      }
+      if (top.length) out.push(flexRowTable(top, { align: rowAlignDefault }))
+      const bottom: LayoutCell[] = []
+      for (let i = 0; i < block.optionSvgs.length; i++) {
+        bottom.push(await boxCell(`option.${i}`, {
+          after: [txt(block.optionLabels[i] ?? '')],
+          borders: OPT_BORDERS,
+        }))
+      }
+      if (bottom.length) out.push(flexRowTable(bottom, { align: rowAlignDefault }))
+      continue
+    }
+    if (block.type === 'packaging') {
+      const top: LayoutCell[] = []
+      for (let i = 0; i < block.itemSvgs.length; i++) {
+        top.push(await boxCell(`item.${i}`, { after: [txt(block.itemLabels[i] ?? '')], extraPx: 30 }))
+      }
+      if (top.length) out.push(flexRowTable(top, { align: AlignmentType.CENTER, padPx: 8 }))
+      const bottom: LayoutCell[] = []
+      for (let i = 0; i < block.boxSvgs.length; i++) {
+        bottom.push(await boxCell(`box.${i}`, { after: [txt(block.boxLabels[i] ?? '')], extraPx: 30 }))
+      }
+      if (bottom.length) out.push(flexRowTable(bottom, { align: AlignmentType.CENTER, padPx: 8 }))
+      continue
+    }
+    if (block.type === 'pattern') {
+      // 预览：pattern-row 为 flex-wrap；序号图是直接子元素，auto 边距把它放在序号与「（　　）」之间偏中，
+      // 选项被推到右侧，放不下时换行到左边。用单层表格模拟，避免多层嵌套表格。
+      const contentPx = PAGE_CONTENT_DXA / DXA_PER_PX
+      const gapPx = 8
+      for (let idx = 0; idx < block.items.length; idx++) {
+        const it = block.items[idx]
+        const numW = 28
+        const seqW = sizeOf(`item.${it.id}.seq`).width
+        const blankW = 64
+        const choices: LayoutCell[] = []
+        for (let ci = 0; ci < it.choiceSvgs.length; ci++) {
+          choices.push(await boxCell(`item.${it.id}.choice.${ci}`, { borders: CHOICE_BORDERS, extraPx: 18 }))
+        }
+        if (teacher) choices.push(textCell(` 〔${String.fromCharCode(65 + it.answerIndex)}〕`, 48))
+        const leftFixed = numW + seqW + blankW + gapPx * 3
+        const firstLine: LayoutCell[] = []
+        const rest: LayoutCell[] = []
+        let used = leftFixed
+        for (const c of choices) {
+          const w = (c.widthPx ?? 120) + gapPx
+          if (!rest.length && used + w <= contentPx) {
+            firstLine.push(c)
+            used += w
+          } else rest.push(c)
+        }
+        const firstW = firstLine.reduce((acc, c) => acc + (c.widthPx ?? 120) + gapPx, 0)
+        const spacerW = Math.max(gapPx, contentPx - leftFixed - firstW)
+        const row: LayoutCell[] = [
+          textCell(`${idx + 1}.`, numW),
+          { children: [await figPara(`item.${it.id}.seq`)], widthPx: seqW },
+          textCell('（　　）', blankW),
+          { children: [], widthPx: spacerW },
+          ...firstLine,
+        ]
+        out.push(flexRowTable(row, { align: AlignmentType.LEFT, valign: VerticalAlignTable.CENTER, padPx: 3, gapPx }))
+        if (rest.length) {
+          out.push(flexRowTable(rest, { align: AlignmentType.LEFT, valign: VerticalAlignTable.CENTER, padPx: 3, gapPx }))
+        }
+      }
+      continue
+    }
+    if (block.type === 'blocks-layers') {
+      // 预览：源图是 .row 的直接子元素，被 auto 边距居中；候选列被推到右侧
+      const candW = Math.max(...block.candidateSvgs.map((_, i) => sizeOf(`cand.${i}`).width + 26), 60)
+      const col: CellChild[] = []
+      for (let i = 0; i < block.candidateSvgs.length; i++) {
+        const c = await boxCell(`cand.${i}`, { before: [txt(`${String.fromCharCode(65 + i)}.`, { bold: true })] })
+        col.push(flexRowTable([{ ...c, widthPx: candW }], { align: AlignmentType.RIGHT, gapPx: 0 }))
+        if (i < block.candidateSvgs.length - 1) col.push(new Paragraph({ spacing: { before: 0, after: 0 }, children: [] }))
+      }
+      out.push(spreadRowTable(
+        [await figPara('source')],
+        col,
+        candW + 12,
+      ))
+      continue
+    }
+    if (block.type === 'blocks-connect') {
+      const top: LayoutCell[] = []
+      for (let i = 0; i < block.topSvgs.length; i++) {
+        top.push(await boxCell(`top.${i}`, { borders: OPT_BORDERS }))
+      }
+      if (top.length) out.push(flexRowTable(top, { align: rowAlignDefault }))
+      const bottom: LayoutCell[] = []
+      for (let i = 0; i < block.bottomSvgs.length; i++) {
+        bottom.push(await boxCell(`bottom.${i}`, { borders: OPT_BORDERS }))
+      }
+      if (bottom.length) out.push(flexRowTable(bottom, { align: rowAlignDefault }))
+      continue
+    }
+    if (block.type === 'blocks') {
+      const cols = lay.columns || 2
+      const cells: Paragraph[][] = []
+      for (let i = 0; i < block.items.length; i++) {
+        const it = block.items[i]
+        cells.push([
+          txt(`${i + 1}. ${it.prompt}`, { align: AlignmentType.LEFT }),
+          await figPara(`item.${it.id}`),
+          txt(teacher ? `（ ${it.answer} ）个` : '（　　）个'),
+        ])
+      }
+      out.push(gridTable(cells, cols, { cardBorders: true }))
+      continue
+    }
+    if (block.type === 'blocks-add') {
+      // 预览：目标图是 .row 的直接子元素，被 auto 边距居中；右侧 media-grid 两列被推到右边
+      const inner: Paragraph[][] = []
+      for (let i = 0; i < block.items.length; i++) {
+        const it = block.items[i]
+        inner.push([
+          txt(`${i + 1}.`, { align: AlignmentType.LEFT }),
+          await figPara(`item.${it.id}`),
+          txt(teacher ? `（ ${it.need} ）个` : '（　　）个'),
+        ])
+      }
+      const innerCols = 2
+      const cardW = Math.max(...block.items.map((it) => sizeOf(`item.${it.id}`).width + 30), 80)
+      const innerW = cardW * innerCols
+      const right: CellChild[] = inner.length
+        ? [gridTable(inner, innerCols, { totalDxa: Math.round(innerW * DXA_PER_PX), cardBorders: true })]
+        : [new Paragraph({ children: [] })]
+      out.push(spreadRowTable([await figPara('target')], right, innerW + 8))
+      continue
+    }
+
+    for (const { key } of blockFigureEntries(block).slice(0, 12)) {
+      out.push(await figPara(key))
+    }
+  }
+
+  // Word/LibreOffice 会把相邻的两个表格合并成一个，导致列宽错乱；相邻表格之间插入一个极小的空段落
+  for (let i = out.length - 1; i > 0; i--) {
+    if (out[i] instanceof Table && out[i - 1] instanceof Table) {
+      out.splice(i, 0, new Paragraph({
+        spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' as any },
+        children: [],
+      }))
     }
   }
 

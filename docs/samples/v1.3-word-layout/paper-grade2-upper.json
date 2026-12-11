@@ -39,14 +39,14 @@
   },
   "blocks": [
     {
-      "id": "custom_mxj8u2tb_8ghqq2",
+      "id": "custom_mxj9blpy_2xq2uo",
       "type": "custom",
       "title": "填一填",
       "stem": "",
       "score": 20,
       "items": [
         {
-          "id": "ci_mxj8u2tc_251wmh",
+          "id": "ci_mxj9blpy_d6oeb8",
           "stem": "1 米 =（　　）厘米。（下图）",
           "options": [],
           "answer": "",
@@ -56,21 +56,21 @@
           "figureWidthPx": 120
         },
         {
-          "id": "ci_mxj8u2tc_m6afig",
+          "id": "ci_mxj9blpy_hh7sp6",
           "stem": "6×7＝（　　），42÷6＝（　　）。",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tc_csk4yw",
+          "id": "ci_mxj9blpy_v69o8y",
           "stem": "分类：把下面图形按形状分一分（文字说明即可）。",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tc_i4zucw",
+          "id": "ci_mxj9blpy_lsiulu",
           "stem": "量一量：一支铅笔大约长（　　）厘米。",
           "options": [],
           "answer": "",
@@ -86,21 +86,21 @@
       }
     },
     {
-      "id": "custom_mxj8u2tb_jlfm93",
+      "id": "custom_mxj9blpy_1wky3q",
       "type": "custom",
       "title": "选一选",
       "stem": "",
       "score": 10,
       "items": [
         {
-          "id": "ci_mxj8u2tb_r93an8",
+          "id": "ci_mxj9blpy_pvzi5f",
           "stem": "下面哪个算式有余数？　　A. 16÷4　　B. 17÷4　　C. 20÷5",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tb_7hdtbm",
+          "id": "ci_mxj9blpy_y1rntb",
           "stem": "最接近 1000 的数是？　　A. 989　　B. 1002　　C. 910",
           "options": [],
           "answer": "",
@@ -116,7 +116,7 @@
       }
     },
     {
-      "id": "mental_mxj8u2tc_4e6r5i",
+      "id": "mental_mxj9blpy_66rcs2",
       "type": "mental",
       "title": "表内乘除口算",
       "score": 30,
@@ -142,7 +142,7 @@
       },
       "items": [
         {
-          "id": "q_mxj8u2tc_s9qwjj",
+          "id": "q_mxj9blpy_2obn8k",
           "left": 28,
           "op": "÷",
           "right": 8,
@@ -151,7 +151,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_3bnfg4",
+          "id": "q_mxj9blpy_9bhaog",
           "left": 7,
           "op": "×",
           "right": 9,
@@ -160,7 +160,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_7kdxxu",
+          "id": "q_mxj9blpy_p3ch83",
           "left": 84,
           "op": "+",
           "right": 2,
@@ -176,7 +176,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_x0nkg3",
+          "id": "q_mxj9blpy_whvjuy",
           "left": 86,
           "op": "÷",
           "right": 9,
@@ -185,7 +185,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_58cmwv",
+          "id": "q_mxj9blpy_yyf8lx",
           "left": 38,
           "op": "-",
           "right": 3,
@@ -201,7 +201,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_8mvclj",
+          "id": "q_mxj9blpy_t6ssjo",
           "left": 13,
           "op": "+",
           "right": 6,
@@ -210,7 +210,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_f6a3sy",
+          "id": "q_mxj9blpy_y1idpt",
           "left": 23,
           "op": "÷",
           "right": 4,
@@ -219,7 +219,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_gd3lqc",
+          "id": "q_mxj9blpy_puyv4p",
           "left": 77,
           "op": "+",
           "right": 99,
@@ -228,7 +228,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_j7833m",
+          "id": "q_mxj9blpy_33u1c4",
           "left": 66,
           "op": "+",
           "right": 93,
@@ -237,7 +237,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_anfm7w",
+          "id": "q_mxj9blpy_sr54kz",
           "left": 8,
           "op": "×",
           "right": 7,
@@ -246,7 +246,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_7rga2n",
+          "id": "q_mxj9blpy_gj9xo3",
           "left": 72,
           "op": "+",
           "right": 7,
@@ -255,7 +255,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_bc8ere",
+          "id": "q_mxj9blpy_irhntx",
           "left": 2,
           "op": "×",
           "right": 8,
@@ -264,7 +264,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_t035az",
+          "id": "q_mxj9blpy_vhug0e",
           "left": 11,
           "op": "÷",
           "right": 5,
@@ -273,7 +273,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_hhqk2z",
+          "id": "q_mxj9blpy_puvlh4",
           "left": 96,
           "op": "-",
           "right": 72,
@@ -282,7 +282,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_pje13q",
+          "id": "q_mxj9blpy_qzq663",
           "left": 71,
           "op": "+",
           "right": 57,
@@ -291,7 +291,7 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj8u2tc_lzkuqo",
+          "id": "q_mxj9blpy_1vga78",
           "left": 8,
           "op": "+",
           "right": 88,
@@ -302,21 +302,21 @@
       ]
     },
     {
-      "id": "custom_mxj8u2tc_gcewvq",
+      "id": "custom_mxj9blpy_clktth",
       "type": "custom",
       "title": "按要求做一做",
       "stem": "",
       "score": 15,
       "items": [
         {
-          "id": "ci_mxj8u2tc_32f41t",
+          "id": "ci_mxj9blpy_wp6o71",
           "stem": "画出指针指向 3 时 30 分的钟面（可插入图片或手绘说明）。",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tc_j3dyzh",
+          "id": "ci_mxj9blpy_qifkl9",
           "stem": "把 23 个○平均分成每组 5 个，可以分成____组，还剩____个。",
           "options": [],
           "answer": "",
@@ -332,28 +332,28 @@
       }
     },
     {
-      "id": "custom_mxj8u2tc_sbj7xr",
+      "id": "custom_mxj9blpy_cvossf",
       "type": "custom",
       "title": "解决问题",
       "stem": "",
       "score": 25,
       "items": [
         {
-          "id": "ci_mxj8u2tc_8yrlyg",
+          "id": "ci_mxj9blpy_r48p12",
           "stem": "一本故事书 28 元，买 3 本要多少元？",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tc_lovge0",
+          "id": "ci_mxj9blpy_vxrur3",
           "stem": "学校买了 240 本练习本，每班分 30 本，可以分给几个班？",
           "options": [],
           "answer": "",
           "parts": []
         },
         {
-          "id": "ci_mxj8u2tc_3udeet",
+          "id": "ci_mxj9blpy_qbmghk",
           "stem": "停车场上午停了 186 辆车，又开来 75 辆，现在一共多少辆？",
           "options": [],
           "answer": "",
@@ -369,7 +369,7 @@
       }
     },
     {
-      "id": "shapes_mxj8u2tc_cqzomc",
+      "id": "shapes_mxj9blpy_sdg2dz",
       "type": "shapes",
       "title": "图形认识",
       "score": 20,
@@ -389,7 +389,7 @@
       },
       "items": [
         {
-          "id": "shp_mxj8u2tc_ic72p3",
+          "id": "shp_mxj9blpz_mbs32h",
           "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"28\" fill=\"#ef5350\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
           "prompt": "这个图形是什么形状？",
           "answer": "圆形",
@@ -401,7 +401,7 @@
           ]
         },
         {
-          "id": "shp_mxj8u2td_nwnpql",
+          "id": "shp_mxj9blpz_94lmjk",
           "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><circle cx=\"40\" cy=\"40\" r=\"28\" fill=\"#ab47bc\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
           "prompt": "这个图形是什么形状？",
           "answer": "圆形",
@@ -413,7 +413,7 @@
           ]
         },
         {
-          "id": "shp_mxj8u2td_p0uhih",
+          "id": "shp_mxj9blpz_kwddmd",
           "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect x=\"16\" y=\"16\" width=\"48\" height=\"48\" fill=\"#ef5350\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
           "prompt": "这个图形是什么形状？",
           "answer": "正方形",
@@ -426,49 +426,49 @@
         }
       ],
       "figureWidths": {
-        "item.shp_mxj8u2tc_ic72p3": 180
+        "item.shp_mxj9blpz_mbs32h": 180
       }
     }
   ],
   "sections": [
     {
-      "id": "sec_mxj8u2tc_iq5fw6",
+      "id": "sec_mxj9blpy_fpqu2t",
       "title": "填一填",
       "score": 20,
       "blockIds": [
-        "custom_mxj8u2tb_8ghqq2"
+        "custom_mxj9blpy_2xq2uo"
       ]
     },
     {
-      "id": "sec_mxj8u2tc_vye8wi",
+      "id": "sec_mxj9blpy_nf8wih",
       "title": "选一选",
       "score": 10,
       "blockIds": [
-        "custom_mxj8u2tb_jlfm93"
+        "custom_mxj9blpy_1wky3q"
       ]
     },
     {
-      "id": "sec_mxj8u2tc_du6otd",
+      "id": "sec_mxj9blpy_38vn0o",
       "title": "算一算",
       "score": 30,
       "blockIds": [
-        "mental_mxj8u2tc_4e6r5i"
+        "mental_mxj9blpy_66rcs2"
       ]
     },
     {
-      "id": "sec_mxj8u2tc_9hv82h",
+      "id": "sec_mxj9blpy_x2f3jg",
       "title": "按要求做一做",
       "score": 15,
       "blockIds": [
-        "custom_mxj8u2tc_gcewvq"
+        "custom_mxj9blpy_clktth"
       ]
     },
     {
-      "id": "sec_mxj8u2tc_pfqho8",
+      "id": "sec_mxj9blpy_wh026m",
       "title": "解决问题",
       "score": 25,
       "blockIds": [
-        "custom_mxj8u2tc_sbj7xr"
+        "custom_mxj9blpy_cvossf"
       ]
     },
     {
@@ -476,7 +476,7 @@
       "title": "图形认识",
       "score": 20,
       "blockIds": [
-        "shapes_mxj8u2tc_cqzomc"
+        "shapes_mxj9blpy_sdg2dz"
       ]
     }
   ]

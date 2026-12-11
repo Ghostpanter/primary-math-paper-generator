@@ -186,3 +186,42 @@ describe('非自定义题型单图宽度', () => {
     }
   })
 })
+
+describe('Word 原图比例与图排列', () => {
+  const squarePng =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAJUlEQVR42mPQ26L3n5aYYdSCUQtGLRi1YNSCUQtGLRi1YGhYAACPSqH9G/fCtQAAAABJRU5ErkJggg=='
+
+  it('读取 PNG 原图尺寸', async () => {
+    const { aspectFromRasterDataUrl } = await import('../src/utils/figure-size')
+    expect(aspectFromRasterDataUrl(squarePng)).toBe(1)
+  })
+
+  it('自定义题原图按原图比例导出并水平居中', async () => {
+    const block = createCustomBlock({
+      title: '填一填',
+      items: [createCustomItem({ stem: '下图', imageDataUrl: squarePng, preferVector: false, figureWidthPx: 120 })],
+      layout: { columns: 1, figureScale: 1 },
+    })
+    const paper = { version: 1 as const, meta: createDefaultMeta(), blocks: [block] }
+    const xml = await docXml(paper)
+    // 120px 宽，正方形 → 高也是 120px；120px = 1143000 EMU
+    expect(xml).toMatch(/<wp:extent cx="1143000" cy="1143000"\/>/)
+    const idx = xml.indexOf('<w:drawing>')
+    const pStart = xml.lastIndexOf('<w:p>', idx) >= 0 ? xml.lastIndexOf('<w:p>', idx) : xml.lastIndexOf('<w:p ', idx)
+    expect(xml.slice(pStart, idx)).toContain('<w:jc w:val="center"/>')
+  })
+
+  it('非自定义图形题按预览排列：横排/网格写入表格，且没有相邻表格', async () => {
+    const { generateBlocksConnectBlock, generatePackagingBlock, generatePatternBlock } = await import('../src/generators/grade1-visual')
+    const blocks = [
+      generateBlocksConnectBlock({ seed: 1 }),
+      generatePackagingBlock({ seed: 1 }),
+      generatePatternBlock({ seed: 1 }),
+    ]
+    const paper = { version: 1 as const, meta: createDefaultMeta(), blocks: blocks as any }
+    const xml = await docXml(paper)
+    expect(xml).not.toContain('[图]')
+    expect((xml.match(/<w:tbl>/g) || []).length).toBeGreaterThanOrEqual(5)
+    expect(xml).not.toContain('</w:tbl><w:tbl>')
+  })
+})

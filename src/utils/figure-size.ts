@@ -152,3 +152,62 @@ export function blockFigureWidth(
   const w = block.figureWidths?.[key]
   return w != null && w > 0 ? w : undefined
 }
+
+/** 读取原图（png/jpg/gif/bmp）的像素宽高，用于 Word 导出保持原图比例 */
+export function rasterPixelSize(bytes: Uint8Array): { width: number; height: number } | undefined {
+  const b = bytes
+  const be32 = (o: number) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0
+  const be16 = (o: number) => (b[o] << 8) | b[o + 1]
+  const le16 = (o: number) => b[o] | (b[o + 1] << 8)
+  const le32 = (o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) | 0
+  const ok = (width: number, height: number) => (width > 0 && height > 0 ? { width, height } : undefined)
+  // PNG
+  if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    return ok(be32(16), be32(20))
+  }
+  // GIF
+  if (b.length >= 10 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) {
+    return ok(le16(6), le16(8))
+  }
+  // BMP
+  if (b.length >= 26 && b[0] === 0x42 && b[1] === 0x4d) {
+    return ok(Math.abs(le32(18)), Math.abs(le32(22)))
+  }
+  // JPEG：扫描 SOF 段
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) {
+        i++
+        continue
+      }
+      const marker = b[i + 1]
+      if (marker === 0xff) {
+        i++
+        continue
+      }
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        i += 2
+        continue
+      }
+      const len = be16(i + 2)
+      const isSof =
+        (marker >= 0xc0 && marker <= 0xc3) ||
+        (marker >= 0xc5 && marker <= 0xc7) ||
+        (marker >= 0xc9 && marker <= 0xcb) ||
+        (marker >= 0xcd && marker <= 0xcf)
+      if (isSof) return ok(be16(i + 7), be16(i + 5))
+      if (len < 2) break
+      i += 2 + len
+    }
+  }
+  return undefined
+}
+
+/** 原图宽高比（宽/高）；读不出时返回 undefined */
+export function aspectFromRasterDataUrl(dataUrl: string): number | undefined {
+  const bytes = dataUrlToBytes(dataUrl)
+  if (!bytes) return undefined
+  const size = rasterPixelSize(bytes)
+  return size ? size.width / size.height : undefined
+}
