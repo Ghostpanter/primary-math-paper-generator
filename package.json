@@ -2,24 +2,46 @@
   "name": "primary-math-paper-generator",
   "version": "0.1.0",
   "description": "小学数学试卷生成器 - Electron + Vue3",
-  "main": "dist-electron/main.js",
+  "main": "electron/main.js",
+  "author": "Ghostpanter",
   "scripts": {
     "dev": "vite",
     "build": "vite build && electron-builder",
     "preview": "vite preview",
-    "electron:dev": "vite && electron ."
+    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.ghostpanter.primary-math-paper",
+    "productName": "小学数学试卷生成器",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
   "dependencies": {
-    "vue": "^3.4.0",
-    "electron": "^28.0.0",
-    "vuedraggable": "^4.1.0",
-    "katex": "^0.16.0",
-    "docx": "^8.5.0"
+    "vue": "^3.4.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
     "vite": "^5.0.0",
     "typescript": "^5.3.0",
-    "electron-builder": "^24.0.0"
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0",
+    "concurrently": "^8.2.0",
+    "wait-on": "^7.2.0",
+    "vuedraggable": "^4.1.0"
   }
 }
