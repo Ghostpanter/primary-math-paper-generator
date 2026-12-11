@@ -35,6 +35,10 @@ export interface BlockLayout {
   gapMm?: number
   align?: 'left' | 'center' | 'right'
   optionLayout?: 'row' | 'column' | 'grid2'
+  /** 小题是否显示 1. 2. 编号；口算参考卷常为 false */
+  showItemNumbers?: boolean
+  /** 选择题选项标记：letter=A/B/C；box=选项后加□（参考一年级卷） */
+  optionMark?: 'letter' | 'box'
 }
 
 /** 拼音标注目标类别 */

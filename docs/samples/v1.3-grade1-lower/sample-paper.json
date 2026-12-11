@@ -15,12 +15,12 @@
     "chrome": {
       "firstHeader": {
         "left": "",
-        "center": "{{title}}",
+        "center": "",
         "right": ""
       },
       "continueHeader": {
         "left": "",
-        "center": "{{continue}}{{title}}",
+        "center": "{{continue}}",
         "right": ""
       },
       "firstFooter": {
@@ -39,121 +39,121 @@
   },
   "blocks": [
     {
-      "id": "mental_mxj6vw0c_grzsyn",
+      "id": "mental_mxj7b5hr_ogqufv",
       "type": "mental",
-      "title": "直接写出得数",
-      "score": 10,
+      "title": "直接写出得数。",
+      "score": 20,
       "config": {
         "ops": [
           "+",
           "-"
         ],
         "min": 0,
-        "max": 100,
+        "max": 20,
         "count": 20,
         "columns": 5,
         "requireCarry": null,
         "requireBorrow": null,
         "mulMax": 9,
         "divExact": true,
-        "chainRatio": 0.25,
+        "chainRatio": 0.2,
         "mode": "fill",
         "dedupe": true,
-        "title": "直接写出得数",
-        "score": 10,
+        "title": "直接写出得数。",
+        "score": 20,
         "seed": 20261213
       },
       "items": [
         {
-          "id": "q_mxj6vw0d_xr2rt8",
-          "left": 67,
+          "id": "q_mxj7b5hs_0r8zxi",
+          "left": 13,
           "op": "+",
-          "right": 8,
-          "answer": 75,
-          "text": "67+8=______",
+          "right": 1,
+          "answer": 14,
+          "text": "13+1=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_l8b180",
-          "left": 27,
+          "id": "q_mxj7b5hs_ldpkcf",
+          "left": 5,
           "op": "-",
+          "right": 3,
+          "answer": 2,
+          "text": "5-3=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_kcy16e",
+          "left": 15,
+          "op": "+",
+          "right": 10,
+          "answer": 25,
+          "text": "15+10=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_ey1jy7",
+          "left": 11,
+          "op": "+",
           "right": 17,
-          "answer": 10,
-          "text": "27-17=______",
+          "answer": 28,
+          "text": "11+17=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_zak8ql",
-          "left": 74,
+          "id": "q_mxj7b5hs_qxea1r",
+          "left": 0,
           "op": "+",
-          "right": 51,
-          "answer": 125,
-          "text": "74+51=______",
+          "right": 20,
+          "answer": 20,
+          "text": "0+20=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_f1qmvr",
-          "left": 56,
+          "id": "q_mxj7b5hs_e5ttda",
+          "left": 14,
           "op": "+",
-          "right": 83,
-          "answer": 139,
-          "text": "56+83=______",
+          "right": 17,
+          "answer": 31,
+          "text": "14+17=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_zu1zli",
-          "left": 2,
-          "op": "+",
-          "right": 99,
-          "answer": 101,
-          "text": "2+99=______",
-          "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_au3hdu",
-          "left": 70,
-          "op": "+",
-          "right": 83,
-          "answer": 153,
-          "text": "70+83=______",
-          "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_4c843e",
-          "left": 67,
+          "id": "q_mxj7b5hs_870bed",
+          "left": 14,
           "op": "-",
-          "right": 40,
-          "answer": 27,
-          "text": "67-40=______",
+          "right": 8,
+          "answer": 6,
+          "text": "14-8=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_vuasx2",
-          "left": 3,
+          "id": "q_mxj7b5hs_sx8vc1",
+          "left": 0,
           "op": "+",
-          "right": 27,
-          "answer": 30,
-          "text": "3+27=______",
+          "right": 5,
+          "answer": 5,
+          "text": "0+5=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_jevwvh",
-          "left": 24,
+          "id": "q_mxj7b5hs_zirumm",
+          "left": 5,
           "op": "-",
-          "right": 13,
-          "answer": 11,
-          "text": "24-13=______",
+          "right": 2,
+          "answer": 3,
+          "text": "5-2=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_vaaj9x",
-          "left": 8,
+          "id": "q_mxj7b5hs_rd9lze",
+          "left": 1,
           "op": "+",
           "right": 4,
-          "answer": 21,
-          "text": "8+4+9=______",
+          "answer": 14,
+          "text": "1+4+9=______",
           "tokens": [
-            "8",
+            "1",
             "+",
             "4",
             "+",
@@ -162,32 +162,32 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_1aeq3z",
-          "left": 40,
+          "id": "q_mxj7b5hs_mpqeff",
+          "left": 8,
           "op": "-",
-          "right": 8,
-          "answer": 32,
-          "text": "40-8=______",
+          "right": 1,
+          "answer": 7,
+          "text": "8-1=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_gvd8j5",
-          "left": 85,
+          "id": "q_mxj7b5hs_g20kik",
+          "left": 17,
           "op": "-",
-          "right": 62,
-          "answer": 23,
-          "text": "85-62=______",
+          "right": 13,
+          "answer": 4,
+          "text": "17-13=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_6wjcct",
-          "left": 79,
+          "id": "q_mxj7b5hs_otmo4d",
+          "left": 16,
           "op": "-",
           "right": 2,
-          "answer": 72,
-          "text": "79-2-5=______",
+          "answer": 9,
+          "text": "16-2-5=______",
           "tokens": [
-            "79",
+            "16",
             "-",
             "2",
             "-",
@@ -196,291 +196,168 @@
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_xj3mzh",
-          "left": 8,
+          "id": "q_mxj7b5hs_m51gqc",
+          "left": 1,
           "op": "+",
-          "right": 40,
-          "answer": 48,
-          "text": "8+40=______",
+          "right": 8,
+          "answer": 9,
+          "text": "1+8=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_6zc8rz",
-          "left": 85,
+          "id": "q_mxj7b5hs_qu0j5z",
+          "left": 17,
           "op": "-",
-          "right": 20,
-          "answer": 65,
-          "text": "85-20=______",
+          "right": 4,
+          "answer": 13,
+          "text": "17-4=______",
           "mode": "fill"
         },
         {
-          "id": "q_mxj6vw0d_t3kmha",
-          "left": 25,
-          "op": "-",
+          "id": "q_mxj7b5hs_w9ay2e",
+          "left": 5,
+          "op": "+",
           "right": 2,
-          "answer": 24,
-          "text": "25-2+1=______",
+          "answer": 7,
+          "text": "5+2=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_lzq78w",
+          "left": 20,
+          "op": "+",
+          "right": 15,
+          "answer": 35,
+          "text": "20+15=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_64q5wn",
+          "left": 10,
+          "op": "-",
+          "right": 3,
+          "answer": 7,
+          "text": "10-3=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_doybqc",
+          "left": 6,
+          "op": "+",
+          "right": 15,
+          "answer": 21,
+          "text": "6+15=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj7b5hs_bx8114",
+          "left": 16,
+          "op": "+",
+          "right": 6,
+          "answer": 15,
+          "text": "16+6-7=______",
           "tokens": [
-            "25",
-            "-",
-            "2",
+            "16",
             "+",
-            "1"
+            "6",
+            "-",
+            "7"
           ],
           "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_o7aigg",
-          "left": 84,
-          "op": "-",
-          "right": 63,
-          "answer": 21,
-          "text": "84-63=______",
-          "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_c8v7o4",
-          "left": 74,
-          "op": "+",
-          "right": 32,
-          "answer": 106,
-          "text": "74+32=______",
-          "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_ky57ub",
-          "left": 81,
-          "op": "-",
-          "right": 0,
-          "answer": 81,
-          "text": "81-0=______",
-          "mode": "fill"
-        },
-        {
-          "id": "q_mxj6vw0d_0rfwo1",
-          "left": 52,
-          "op": "-",
-          "right": 32,
-          "answer": 20,
-          "text": "52-32=______",
-          "mode": "fill"
         }
-      ]
+      ],
+      "layout": {
+        "columns": 5,
+        "showItemNumbers": false,
+        "gapMm": 6
+      }
     },
     {
-      "id": "mental_mxj6vw0d_i1a7hn",
-      "type": "mental",
-      "title": "在（ ）里填上合适的数字",
-      "score": 10,
-      "config": {
-        "ops": [
-          "+",
-          "-"
-        ],
-        "min": 0,
-        "max": 100,
-        "count": 8,
-        "columns": 2,
-        "requireCarry": null,
-        "requireBorrow": null,
-        "mulMax": 9,
-        "divExact": true,
-        "chainRatio": 0,
-        "mode": "unknown",
-        "dedupe": true,
-        "title": "在（ ）里填上合适的数字",
-        "score": 10,
-        "seed": 20261214
-      },
-      "items": [
-        {
-          "id": "q_mxj6vw0d_9l1ei5",
-          "left": 69,
-          "op": "+",
-          "right": 68,
-          "answer": 137,
-          "text": "69+68=□",
-          "mode": "unknown",
-          "blank": "result"
-        },
-        {
-          "id": "q_mxj6vw0d_oex9tx",
-          "left": 59,
-          "op": "-",
-          "right": 56,
-          "answer": 59,
-          "text": "□-56=3",
-          "mode": "unknown",
-          "blank": "left"
-        },
-        {
-          "id": "q_mxj6vw0d_k14x6q",
-          "left": 57,
-          "op": "-",
-          "right": 6,
-          "answer": 6,
-          "text": "57-□=51",
-          "mode": "unknown",
-          "blank": "right"
-        },
-        {
-          "id": "q_mxj6vw0d_80mrx8",
-          "left": 68,
-          "op": "+",
-          "right": 5,
-          "answer": 68,
-          "text": "□+5=73",
-          "mode": "unknown",
-          "blank": "left"
-        },
-        {
-          "id": "q_mxj6vw0d_05xbsy",
-          "left": 84,
-          "op": "+",
-          "right": 98,
-          "answer": 84,
-          "text": "□+98=182",
-          "mode": "unknown",
-          "blank": "left"
-        },
-        {
-          "id": "q_mxj6vw0d_mndxe6",
-          "left": 90,
-          "op": "+",
-          "right": 23,
-          "answer": 113,
-          "text": "90+23=□",
-          "mode": "unknown",
-          "blank": "result"
-        },
-        {
-          "id": "q_mxj6vw0d_mj4dn0",
-          "left": 56,
-          "op": "-",
-          "right": 1,
-          "answer": 1,
-          "text": "56-□=55",
-          "mode": "unknown",
-          "blank": "right"
-        },
-        {
-          "id": "q_mxj6vw0d_k2oyak",
-          "left": 25,
-          "op": "-",
-          "right": 7,
-          "answer": 25,
-          "text": "□-7=18",
-          "mode": "unknown",
-          "blank": "left"
-        }
-      ]
-    },
-    {
-      "id": "custom_mxj6vw0e_mhmoy7",
+      "id": "custom_mxj7b5hs_xt8vmo",
       "type": "custom",
-      "title": "认真读题，准确填写",
+      "title": " ",
       "stem": "",
-      "score": 41,
+      "score": 6,
       "items": [
         {
-          "id": "ci_mxj6vw0e_c0enk3",
-          "stem": "看图写数：下面有（　　）个圆片。",
+          "id": "ci_mxj7b5hs_gdi4qu",
+          "stem": "1．看图写数。计数器上表示的数是（　　）。",
           "options": [],
-          "answer": "",
-          "parts": []
+          "answer": "35",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"160\" height=\"110\" viewBox=\"0 0 160 110\"><rect x=\"16\" y=\"8\" width=\"128\" height=\"88\" rx=\"4\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\"/>\n     <line x1=\"80\" y1=\"8\" x2=\"80\" y2=\"96\" stroke=\"#111\" stroke-width=\"1.5\"/>\n     <line x1=\"48\" y1=\"18\" x2=\"48\" y2=\"90\" stroke=\"#111\"/>\n     <line x1=\"108\" y1=\"18\" x2=\"108\" y2=\"90\" stroke=\"#111\"/>\n     <circle cx=\"48\" cy=\"78\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"48\" cy=\"62\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"48\" cy=\"46\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"108\" cy=\"78\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"108\" cy=\"62\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"108\" cy=\"46\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"108\" cy=\"30\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"108\" cy=\"14\" r=\"7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n     <text x=\"48\" y=\"108\" text-anchor=\"middle\" font-size=\"12\">十位</text>\n     <text x=\"108\" y=\"108\" text-anchor=\"middle\" font-size=\"12\">个位</text></svg>"
         },
         {
-          "id": "ci_mxj6vw0e_b65acg",
-          "stem": "用小棒表示：3 捆又 5 根是（　　）。",
+          "id": "ci_mxj7b5hs_8wexs8",
+          "stem": "2．看图写数。一共有（　　）个圆片。",
           "options": [],
-          "answer": "",
-          "parts": []
+          "answer": "10",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"122\" height=\"56\" viewBox=\"0 0 122 56\"><circle cx=\"18\" cy=\"18\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"40\" cy=\"18\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"62\" cy=\"18\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"84\" cy=\"18\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"106\" cy=\"18\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"18\" cy=\"40\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"40\" cy=\"40\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"62\" cy=\"40\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"84\" cy=\"40\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"106\" cy=\"40\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.6\"/></svg>"
+        }
+      ],
+      "layout": {
+        "columns": 2,
+        "figureScale": 1,
+        "gapMm": 10,
+        "align": "left",
+        "optionLayout": "row",
+        "showItemNumbers": false
+      }
+    },
+    {
+      "id": "custom_mxj7b5hs_aoj537",
+      "type": "custom",
+      "title": " ",
+      "stem": "",
+      "score": 6,
+      "items": [
+        {
+          "id": "ci_mxj7b5hs_cnkqg2",
+          "stem": "3．用小棒表示：下面是（　　）捆又（　　）根，是（　　）。",
+          "options": [],
+          "answer": "2；4；24",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"160\" height=\"90\" viewBox=\"0 0 160 90\"><line x1=\"18\" y1=\"18\" x2=\"18\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"21\" y1=\"18\" x2=\"21\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"24\" y1=\"18\" x2=\"24\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"27\" y1=\"18\" x2=\"27\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"30\" y1=\"18\" x2=\"30\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><ellipse cx=\"24\" cy=\"48\" rx=\"12\" ry=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><line x1=\"54\" y1=\"18\" x2=\"54\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"57\" y1=\"18\" x2=\"57\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"60\" y1=\"18\" x2=\"60\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"63\" y1=\"18\" x2=\"63\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"66\" y1=\"18\" x2=\"66\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"48\" rx=\"12\" ry=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"22\" x2=\"100\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"110\" y1=\"22\" x2=\"110\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"120\" y1=\"22\" x2=\"120\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"130\" y1=\"22\" x2=\"130\" y2=\"78\" stroke=\"#111\" stroke-width=\"2\"/></svg>"
         },
         {
-          "id": "ci_mxj6vw0e_zv306x",
-          "stem": "数的组成：87 =（　　）个十和（　　）个一。",
+          "id": "ci_mxj7b5hs_3fqx0v",
+          "stem": "4．数的组成：87 =（　　）个十和（　　）个一。",
           "options": [],
-          "answer": "",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_uup784",
-          "stem": "在○里填＞＜＝：45○54　　70○69　　38○38",
-          "options": [],
-          "answer": "",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_1hyrx4",
-          "stem": "数一数：图中有（　　）个三角形，（　　）个长方形。",
-          "options": [],
-          "answer": "",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_k2llbh",
-          "stem": "填表：原有____个，卖出____个，还剩____个。",
-          "options": [],
-          "answer": "",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_tvt2ef",
-          "stem": "找规律填数：2、4、6、____、____、____",
-          "options": [],
-          "answer": "",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_7vw8gd",
-          "stem": "从正面、侧面、上面观察物体，写出看到的形状。",
-          "options": [],
-          "answer": "",
+          "answer": "8；7",
           "parts": []
         }
       ],
       "layout": {
-        "columns": 1,
+        "columns": 2,
         "figureScale": 1,
         "gapMm": 8,
         "align": "left",
-        "optionLayout": "row"
+        "optionLayout": "row",
+        "showItemNumbers": false
       }
     },
     {
-      "id": "custom_mxj6vw0e_3axcf9",
+      "id": "custom_mxj7b5hs_2u2o6e",
       "type": "custom",
-      "title": "认真辨析，慎重选择",
+      "title": " ",
       "stem": "",
       "score": 8,
       "items": [
         {
-          "id": "ci_mxj6vw0e_f64dua",
-          "stem": "下面哪个算式的得数最大？　　A. 28＋7　　B. 35－9　　C. 40－6　　D. 19＋18",
+          "id": "ci_mxj7b5hs_70x9s7",
+          "stem": "5．在○里填＞＜＝。　45○54　　70○69　　38○38",
           "options": [],
-          "answer": "D",
+          "answer": "＜；＞；＝",
           "parts": []
         },
         {
-          "id": "ci_mxj6vw0e_yvs80v",
-          "stem": "估一估：39＋28 大约等于（　　）。　　A. 50　　B. 60　　C. 70　　D. 80",
+          "id": "ci_mxj7b5hs_yw74is",
+          "stem": "6．数一数：图中正方形（　　）个，长方形（　　）个，三角形（　　）个，圆形（　　）个。",
           "options": [],
-          "answer": "C",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_vepzo2",
-          "stem": "哪个数最接近 50？　　A. 39　　B. 48　　C. 61　　D. 45",
-          "options": [],
-          "answer": "B",
-          "parts": []
-        },
-        {
-          "id": "ci_mxj6vw0e_5bcspm",
-          "stem": "下面哪个是退位减法？　　A. 48－5　　B. 36－12　　C. 50－30　　D. 27－4",
-          "options": [],
-          "answer": "B",
-          "parts": []
+          "answer": "2；2；2；2",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"280\" height=\"120\" viewBox=\"0 0 280 120\"><!-- hull -->\n     <path d=\"M30,70 Q140,110 250,70 L230,55 Q140,75 50,55 Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.8\"/>\n     <path d=\"M70,55 L90,20 L110,55 Z\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n     <!-- shapes on boat -->\n     <rect x=\"50\" y=\"48\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"#111\"/>\n     <rect x=\"78\" y=\"52\" width=\"28\" height=\"14\" fill=\"none\" stroke=\"#111\"/>\n     <polygon points=\"120,66 132,42 144,66\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"168\" cy=\"56\" r=\"10\" fill=\"none\" stroke=\"#111\"/>\n     <rect x=\"188\" y=\"48\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"#111\"/>\n     <polygon points=\"214,66 226,44 238,66\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"252\" cy=\"58\" r=\"9\" fill=\"none\" stroke=\"#111\"/>\n     <rect x=\"100\" y=\"58\" width=\"24\" height=\"12\" fill=\"none\" stroke=\"#111\"/>\n     <text x=\"40\" y=\"16\" font-size=\"11\">数一数船上的图形</text></svg>"
         }
       ],
       "layout": {
@@ -488,42 +365,190 @@
         "figureScale": 1,
         "gapMm": 8,
         "align": "left",
-        "optionLayout": "row"
+        "optionLayout": "row",
+        "showItemNumbers": false
       }
     },
     {
-      "id": "custom_mxj6vw0e_sjzf5e",
+      "id": "custom_mxj7b5hs_jw98xr",
       "type": "custom",
-      "title": "解决问题",
-      "stem": "",
-      "score": 31,
+      "title": " ",
+      "stem": "7．在（　　）里填上合适的数字。",
+      "score": 6,
       "items": [
         {
-          "id": "ci_mxj6vw0e_42drt2",
-          "stem": "小明有 45 支铅笔，送给同学 18 支，还剩多少支？列式并计算。",
+          "id": "ci_mxj7b5hs_o6yuro",
+          "stem": "□＋7＝40",
           "options": [],
-          "answer": "",
+          "answer": "33",
           "parts": []
         },
         {
-          "id": "ci_mxj6vw0e_2vrupp",
-          "stem": "一筐苹果有 36 个，又放进 28 个，现在一共有多少个？",
+          "id": "ci_mxj7b5hs_s6resk",
+          "stem": "88＝81＋□",
           "options": [],
-          "answer": "",
+          "answer": "7",
           "parts": []
         },
         {
-          "id": "ci_mxj6vw0e_86fqfc",
-          "stem": "看图列式：左边有 ____，右边有 ____，一共有 ____。",
+          "id": "ci_mxj7b5hs_ts0w5h",
+          "stem": "15－□＋9＞18",
           "options": [],
-          "answer": "",
+          "answer": "（开放）",
           "parts": []
         },
         {
-          "id": "ci_mxj6vw0e_e53gm9",
-          "stem": "书店原有故事书 60 本，卖出一些后还剩 35 本，卖出了多少本？",
+          "id": "ci_mxj7b5hs_jxtg67",
+          "stem": "32○□＜27",
           "options": [],
           "answer": "",
+          "parts": []
+        }
+      ],
+      "layout": {
+        "columns": 2,
+        "figureScale": 1,
+        "gapMm": 6,
+        "align": "left",
+        "optionLayout": "row",
+        "showItemNumbers": false
+      }
+    },
+    {
+      "id": "custom_mxj7b5hs_mz2ort",
+      "type": "custom",
+      "title": " ",
+      "stem": "",
+      "score": 5,
+      "items": [
+        {
+          "id": "ci_mxj7b5hs_8gjzto",
+          "stem": "8．看图表填一填（原有 / 卖出 / 还剩）。",
+          "options": [],
+          "answer": "",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"100\" viewBox=\"0 0 320 100\"><rect x=\"1\" y=\"1\" width=\"318\" height=\"98\" fill=\"none\" stroke=\"#111\"/>\n     <line x1=\"1\" y1=\"28\" x2=\"319\" y2=\"28\" stroke=\"#111\"/>\n     <line x1=\"107\" y1=\"1\" x2=\"107\" y2=\"99\" stroke=\"#111\"/>\n     <line x1=\"214\" y1=\"1\" x2=\"214\" y2=\"99\" stroke=\"#111\"/>\n     <text x=\"54\" y=\"20\" text-anchor=\"middle\" font-size=\"13\">原有</text>\n     <text x=\"160\" y=\"20\" text-anchor=\"middle\" font-size=\"13\">卖出</text>\n     <text x=\"266\" y=\"20\" text-anchor=\"middle\" font-size=\"13\">还剩</text>\n     <!-- toys row -->\n     <rect x=\"30\" y=\"40\" width=\"40\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"40\" cy=\"62\" r=\"5\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"60\" cy=\"62\" r=\"5\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"150\" cy=\"54\" r=\"14\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"255\" cy=\"40\" r=\"6\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"275\" cy=\"40\" r=\"6\" fill=\"none\" stroke=\"#111\"/>\n     <circle cx=\"265\" cy=\"58\" r=\"10\" fill=\"none\" stroke=\"#111\"/>\n     <text x=\"54\" y=\"88\" text-anchor=\"middle\" font-size=\"12\">（　　）个</text>\n     <text x=\"160\" y=\"88\" text-anchor=\"middle\" font-size=\"12\">（　　）个</text>\n     <text x=\"266\" y=\"88\" text-anchor=\"middle\" font-size=\"12\">（　　）个</text></svg>"
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row",
+        "showItemNumbers": false
+      }
+    },
+    {
+      "id": "custom_mxj7b5hs_egdrzt",
+      "type": "custom",
+      "title": " ",
+      "stem": "",
+      "score": 5,
+      "items": [
+        {
+          "id": "ci_mxj7b5hs_pp6psy",
+          "stem": "9．找规律填数：2、4、6、（　）、（　）、（　）",
+          "options": [],
+          "answer": "8；10；12",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj7b5hs_hwhvyn",
+          "stem": "找规律，接着画（在虚线框内继续规律）。",
+          "options": [],
+          "answer": "△",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"340\" height=\"48\" viewBox=\"0 0 340 48\"><circle cx=\"20\" cy=\"24\" r=\"12\" fill=\"none\" stroke=\"#111\"/><rect x=\"48\" y=\"12\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#111\"/><polygon points=\"100,36 112,12 124,36\" fill=\"none\" stroke=\"#111\"/><circle cx=\"152\" cy=\"24\" r=\"12\" fill=\"none\" stroke=\"#111\"/><rect x=\"180\" y=\"12\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#111\"/><rect x=\"220\" y=\"12\" width=\"28\" height=\"24\" fill=\"none\" stroke=\"#111\" stroke-dasharray=\"3 2\"/><rect x=\"260\" y=\"12\" width=\"28\" height=\"24\" fill=\"none\" stroke=\"#111\" stroke-dasharray=\"3 2\"/><rect x=\"300\" y=\"12\" width=\"28\" height=\"24\" fill=\"none\" stroke=\"#111\" stroke-dasharray=\"3 2\"/></svg>"
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row",
+        "showItemNumbers": false
+      }
+    },
+    {
+      "id": "custom_mxj7b5hs_lugwaf",
+      "type": "custom",
+      "title": " ",
+      "stem": "",
+      "score": 5,
+      "items": [
+        {
+          "id": "ci_mxj7b5hs_kdy1jb",
+          "stem": "10．下面是玩具飞机的四个面，在（　　）里写出从该面看到的形状名称。",
+          "options": [],
+          "answer": "",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"340\" height=\"96\" viewBox=\"0 0 340 96\"><g transform=\"translate(0,0)\">\n      <text x=\"40\" y=\"14\" text-anchor=\"middle\" font-size=\"11\">正面</text>\n      <ellipse cx=\"40\" cy=\"40\" rx=\"18\" ry=\"10\" fill=\"none\" stroke=\"#111\"/>\n    <line x1=\"40\" y1=\"30\" x2=\"40\" y2=\"18\" stroke=\"#111\"/>\n    <line x1=\"22\" y1=\"40\" x2=\"10\" y2=\"40\" stroke=\"#111\"/>\n    <line x1=\"58\" y1=\"40\" x2=\"70\" y2=\"40\" stroke=\"#111\"/>\n      <text x=\"40\" y=\"88\" text-anchor=\"middle\" font-size=\"13\">（　　）</text>\n    </g><g transform=\"translate(85,0)\">\n      <text x=\"40\" y=\"14\" text-anchor=\"middle\" font-size=\"11\">侧面</text>\n      <ellipse cx=\"40\" cy=\"42\" rx=\"22\" ry=\"8\" fill=\"none\" stroke=\"#111\"/>\n    <line x1=\"18\" y1=\"42\" x2=\"8\" y2=\"34\" stroke=\"#111\"/>\n    <line x1=\"40\" y1=\"34\" x2=\"40\" y2=\"22\" stroke=\"#111\"/>\n    <polygon points=\"55,42 70,36 70,48\" fill=\"none\" stroke=\"#111\"/>\n      <text x=\"40\" y=\"88\" text-anchor=\"middle\" font-size=\"13\">（　　）</text>\n    </g><g transform=\"translate(170,0)\">\n      <text x=\"40\" y=\"14\" text-anchor=\"middle\" font-size=\"11\">上面</text>\n      <ellipse cx=\"40\" cy=\"42\" rx=\"10\" ry=\"20\" fill=\"none\" stroke=\"#111\"/>\n    <line x1=\"20\" y1=\"42\" x2=\"60\" y2=\"42\" stroke=\"#111\"/>\n    <line x1=\"40\" y1=\"22\" x2=\"40\" y2=\"10\" stroke=\"#111\"/>\n      <text x=\"40\" y=\"88\" text-anchor=\"middle\" font-size=\"13\">（　　）</text>\n    </g><g transform=\"translate(255,0)\">\n      <text x=\"40\" y=\"14\" text-anchor=\"middle\" font-size=\"11\">后面</text>\n      <ellipse cx=\"40\" cy=\"40\" rx=\"16\" ry=\"9\" fill=\"none\" stroke=\"#111\"/>\n    <line x1=\"40\" y1=\"49\" x2=\"40\" y2=\"60\" stroke=\"#111\"/>\n    <line x1=\"24\" y1=\"40\" x2=\"12\" y2=\"40\" stroke=\"#111\"/>\n    <line x1=\"56\" y1=\"40\" x2=\"68\" y2=\"40\" stroke=\"#111\"/>\n      <text x=\"40\" y=\"88\" text-anchor=\"middle\" font-size=\"13\">（　　）</text>\n    </g></svg>"
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row",
+        "showItemNumbers": false
+      }
+    },
+    {
+      "id": "custom_mxj7b5hs_7kdj1h",
+      "type": "custom",
+      "title": " ",
+      "stem": "在正确答案后面的□里画“√”。",
+      "score": 8,
+      "items": [
+        {
+          "id": "ci_mxj7b5hs_kkyum4",
+          "stem": "下面哪个算式的得数最大？",
+          "options": [
+            "28＋7",
+            "35－9",
+            "40－6",
+            "19＋18"
+          ],
+          "answer": "19＋18",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj7b5hs_1k3v7r",
+          "stem": "估一估：39＋28 大约等于（　　）。",
+          "options": [
+            "50",
+            "60",
+            "70",
+            "80"
+          ],
+          "answer": "70",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj7b5hs_kzr5pt",
+          "stem": "哪个数最接近 50？",
+          "options": [
+            "39",
+            "48",
+            "61",
+            "45"
+          ],
+          "answer": "48",
+          "parts": []
+        },
+        {
+          "id": "ci_mxj7b5hs_4wkhfy",
+          "stem": "下面哪个是退位减法？",
+          "options": [
+            "48－5",
+            "36－12",
+            "50－30",
+            "27－4"
+          ],
+          "answer": "48－5",
           "parts": []
         }
       ],
@@ -532,42 +557,40 @@
         "figureScale": 1,
         "gapMm": 8,
         "align": "left",
-        "optionLayout": "row"
+        "optionLayout": "row",
+        "optionMark": "box"
       }
     }
   ],
   "sections": [
     {
-      "id": "sec_mxj6vw0e_gozngc",
+      "id": "sec_mxj7b5hs_cudnj6",
       "title": "看清算式，细心计算",
       "score": 20,
       "blockIds": [
-        "mental_mxj6vw0c_grzsyn",
-        "mental_mxj6vw0d_i1a7hn"
+        "mental_mxj7b5hr_ogqufv"
       ]
     },
     {
-      "id": "sec_mxj6vw0e_5nahvg",
+      "id": "sec_mxj7b5hs_gnlwvu",
       "title": "认真读题，准确填写",
       "score": 41,
       "blockIds": [
-        "custom_mxj6vw0e_mhmoy7"
+        "custom_mxj7b5hs_xt8vmo",
+        "custom_mxj7b5hs_aoj537",
+        "custom_mxj7b5hs_2u2o6e",
+        "custom_mxj7b5hs_jw98xr",
+        "custom_mxj7b5hs_mz2ort",
+        "custom_mxj7b5hs_egdrzt",
+        "custom_mxj7b5hs_lugwaf"
       ]
     },
     {
-      "id": "sec_mxj6vw0e_0ih1vj",
+      "id": "sec_mxj7b5hs_gy1brw",
       "title": "认真辨析，慎重选择",
       "score": 8,
       "blockIds": [
-        "custom_mxj6vw0e_3axcf9"
-      ]
-    },
-    {
-      "id": "sec_mxj6vw0e_30cm87",
-      "title": "解决问题",
-      "score": 31,
-      "blockIds": [
-        "custom_mxj6vw0e_sjzf5e"
+        "custom_mxj7b5hs_7kdj1h"
       ]
     }
   ]

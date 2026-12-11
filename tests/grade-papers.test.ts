@@ -44,7 +44,6 @@ describe('grade1 lower final matches reference image sections', () => {
       '看清算式，细心计算',
       '认真读题，准确填写',
       '认真辨析，慎重选择',
-      '解决问题',
     ])
     expect(doc.sections?.[0].score).toBe(20)
     expect(doc.sections?.[1].score).toBe(41)
@@ -53,8 +52,18 @@ describe('grade1 lower final matches reference image sections', () => {
     expect(mental?.type).toBe('mental')
     if (mental?.type === 'mental') {
       expect(mental.config.columns).toBe(5)
-      expect(mental.items.length).toBeGreaterThan(0)
+      expect(mental.layout?.showItemNumbers).toBe(false)
+      expect(mental.items.length).toBe(20)
     }
+    const withFig = doc.blocks.filter((b) => b.type === 'custom' && b.items.some((it) => !!it.svg))
+    expect(withFig.length).toBeGreaterThanOrEqual(4)
+    const choice = doc.blocks.find((b) => b.type === 'custom' && b.stem?.includes('□'))
+    expect(choice?.type).toBe('custom')
+    if (choice?.type === 'custom') {
+      expect(choice.layout.optionMark).toBe('box')
+      expect(choice.items[0].options?.length).toBeGreaterThan(0)
+    }
+    expect(doc.meta.chrome?.firstHeader.center).toBe('')
     expect(majorSectionTitle(0, doc.sections![0].title, doc.sections![0].score)).toContain('一、看清算式')
   })
 })

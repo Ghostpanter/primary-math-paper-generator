@@ -231,7 +231,11 @@ function sectionInfo(blockId: string): { section: PaperSection; major: string; s
   const block = props.paper.blocks.find((b) => b.id === blockId)
   const major = majorSectionTitle(si, section.title, section.score)
   const multi = section.blockIds.length > 1
-  const sub = multi && block ? subQuestionTitle(pos + 1, block.title, block.score) : null
+  let sub: string | null = null
+  if (block && block.title.trim()) {
+    // 单题块大题也显示小题标题（如「直接写出得数。」）；多题块时带 1. 2. 编号
+    sub = multi ? subQuestionTitle(pos + 1, block.title, block.score) : block.title
+  }
   return { section, major, sub, isStart: pos === 0 }
 }
 
@@ -398,6 +402,7 @@ const BlockBody = defineComponent({
       if (el.type === 'mental') {
         const vertical = el.config.mode === 'vertical'
         const cols = lay.columns || el.config.columns
+        const showNo = lay.showItemNumbers !== false
         return h(
           'div',
           {
@@ -405,7 +410,7 @@ const BlockBody = defineComponent({
             style: vertical ? style : { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` },
           },
           el.items.map((it, idx) =>
-            h('div', { class: vertical ? 'vert-item' : undefined, key: it.id }, [
+            h('div', { class: vertical ? 'vert-item' : 'mental-item', key: it.id }, [
               vertical
                 ? h('pre', {
                     class: 'vert-pre editable',
@@ -418,10 +423,10 @@ const BlockBody = defineComponent({
                         field: 'text',
                         value: ((ev.target as HTMLElement).innerText || '').replace(/^\d+\.\s*/, '').trim(),
                       }),
-                    innerHTML: `${idx + 1}.\n${qHtml(it.text, `item.${it.id}.text`)}`,
+                    innerHTML: `${showNo ? idx + 1 + '.\n' : ''}${qHtml(it.text, `item.${it.id}.text`)}`,
                   })
                 : h('span', { class: 'editable-line' }, [
-                    `${idx + 1}. `,
+                    showNo ? `${idx + 1}. ` : '',
                     h('span', {
                       class: 'editable',
                       contenteditable: 'true',
@@ -449,9 +454,10 @@ const BlockBody = defineComponent({
           { class: 'custom-block', style: { ...style, gridTemplateColumns: `repeat(${lay.columns || 1}, 1fr)`, display: 'grid' } },
           el.items.map((it, idx) => {
             const fig = displayFigureHtml(it)
+            const showNo = lay.showItemNumbers !== false
             return h('div', { class: 'custom-item', key: it.id }, [
               h('div', { class: 'custom-stem' }, [
-                `${idx + 1}. `,
+                showNo ? `${idx + 1}. ` : '',
                 h('span', {
                   class: 'editable',
                   contenteditable: 'true',
@@ -478,9 +484,10 @@ const BlockBody = defineComponent({
                 ? h(
                     'div',
                     { class: optClass },
-                    it.options.map((op, oi) =>
-                      h('span', { class: 'choice-opt', key: oi }, [
-                        `${String.fromCharCode(65 + oi)}. `,
+                    it.options.map((op, oi) => {
+                      const box = lay.optionMark === 'box'
+                      return h('span', { class: 'choice-opt', key: oi }, [
+                        box ? null : `${String.fromCharCode(65 + oi)}. `,
                         h('span', {
                           class: 'editable',
                           contenteditable: 'true',
@@ -494,8 +501,9 @@ const BlockBody = defineComponent({
                             }),
                           innerHTML: qHtml(op, `item.${it.id}.option.${oi}`),
                         }),
-                      ]),
-                    ),
+                        box ? h('span', { class: 'opt-box' }, '□') : null,
+                      ])
+                    }),
                   )
                 : null,
               p.showAnswers && it.answer ? h('div', { class: 'ans-inline' }, `答案：${it.answer}`) : null,
@@ -744,6 +752,9 @@ const BlockBody = defineComponent({
 .answer-page p { margin:0 0 8px; }
 .custom-item { margin-bottom: 10px; }
 .custom-stem { margin-bottom: 4px; }
+.opt-box { margin-left: 2px; font-size: 1.05em; }
+.choice-opt { margin-right: 1.2em; display: inline-flex; align-items: center; gap: 2px; }
+.mental-item { white-space: nowrap; }
 .editable { outline: none; border-radius: 3px; min-width: 1em; }
 .editable:hover { background: rgba(46, 125, 50, 0.06); }
 .editable:focus { background: #fffde7; box-shadow: inset 0 0 0 1px #c0ca33; }

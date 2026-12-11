@@ -6,10 +6,25 @@ import { createDefaultMeta, createDefaultChrome, uid } from '../types/paper'
 import { createMentalBlock } from './mental-math'
 import { createCustomBlock, createCustomItem } from './custom'
 import { generateSolidsBlock } from './grade1-visual'
+import {
+  abacusSvg,
+  stickBundlesSvg,
+  countersSvg,
+  boatShapesSvg,
+  stockTableSvg,
+  patternSequenceSvg,
+  planeViewsSvg,
+  numberPatternRow,
+  compareCirclesLine,
+} from './grade1-figures'
 import type { GradeId, SemesterId } from '../utils/grade-catalog'
 import { findSemester, gradeLabel } from '../utils/grade-catalog'
 
 function metaBase(title: string, extra?: Partial<PaperDocument['meta']>): PaperDocument['meta'] {
+  const chrome = createDefaultChrome()
+  // 标题只印在卷面正文，避免页眉再出一份
+  chrome.firstHeader = { left: '', center: '', right: '' }
+  chrome.continueHeader = { left: '', center: '{{continue}}', right: '' }
   return {
     ...createDefaultMeta(),
     title,
@@ -17,7 +32,7 @@ function metaBase(title: string, extra?: Partial<PaperDocument['meta']>): PaperD
     fontFamily: '宋体',
     fontSize: 14,
     showPinyin: false,
-    chrome: createDefaultChrome(),
+    chrome,
     ...extra,
   }
 }
@@ -40,80 +55,166 @@ function customFill(title: string, score: number, stems: string[], opts?: { opti
 /** 一年级下册：按参考图《小学数学一年级下册期末练习（一）》 */
 export function buildGrade1LowerFinal(seed = 20261212): PaperDocument {
   const calcDirect = createMentalBlock({
-    title: '直接写出得数',
-    score: 10,
+    title: '直接写出得数。',
+    score: 20,
     min: 0,
-    max: 100,
+    max: 20,
     count: 20,
     columns: 5,
     ops: ['+', '-'],
-    chainRatio: 0.25,
+    chainRatio: 0.2,
     requireBorrow: null,
     requireCarry: null,
     seed: seed + 1,
     dedupe: true,
   })
-  const calcFill = createMentalBlock({
-    title: '在（ ）里填上合适的数字',
-    score: 10,
-    min: 0,
-    max: 100,
-    count: 8,
-    columns: 2,
-    ops: ['+', '-'],
-    mode: 'unknown',
-    chainRatio: 0,
-    seed: seed + 2,
-    dedupe: true,
+  calcDirect.layout = { columns: 5, showItemNumbers: false, gapMm: 6 }
+
+  // 二、认真读题：拆成多块，便于同页续排，并带真实插图
+  const q1 = createCustomBlock({
+    title: ' ',
+    score: 6,
+    stem: '',
+    items: [
+      createCustomItem({
+        stem: '1．看图写数。计数器上表示的数是（　　）。',
+        svg: abacusSvg(3, 5),
+        answer: '35',
+      }),
+      createCustomItem({
+        stem: '2．看图写数。一共有（　　）个圆片。',
+        svg: countersSvg(2, 5),
+        answer: '10',
+      }),
+    ],
+    layout: { columns: 2, figureScale: 1, gapMm: 10, showItemNumbers: false },
   })
 
-  const fillItems = customFill(
-    '认真读题，准确填写',
-    41,
-    [
-      '看图写数：下面有（　　）个圆片。',
-      '用小棒表示：3 捆又 5 根是（　　）。',
-      '数的组成：87 =（　　）个十和（　　）个一。',
-      '在○里填＞＜＝：45○54　　70○69　　38○38',
-      '数一数：图中有（　　）个三角形，（　　）个长方形。',
-      '填表：原有____个，卖出____个，还剩____个。',
-      '找规律填数：2、4、6、____、____、____',
-      '从正面、侧面、上面观察物体，写出看到的形状。',
+  const q2 = createCustomBlock({
+    title: ' ',
+    score: 6,
+    items: [
+      createCustomItem({
+        stem: '3．用小棒表示：下面是（　　）捆又（　　）根，是（　　）。',
+        svg: stickBundlesSvg(2, 4),
+        answer: '2；4；24',
+      }),
+      createCustomItem({
+        stem: '4．数的组成：87 =（　　）个十和（　　）个一。',
+        answer: '8；7',
+      }),
     ],
-    { answers: ['', '', '', '', '', '', '', ''] },
-  )
-
-  const choice = customFill(
-    '认真辨析，慎重选择',
-    8,
-    [
-      '下面哪个算式的得数最大？　　A. 28＋7　　B. 35－9　　C. 40－6　　D. 19＋18',
-      '估一估：39＋28 大约等于（　　）。　　A. 50　　B. 60　　C. 70　　D. 80',
-      '哪个数最接近 50？　　A. 39　　B. 48　　C. 61　　D. 45',
-      '下面哪个是退位减法？　　A. 48－5　　B. 36－12　　C. 50－30　　D. 27－4',
-    ],
-    {
-      answers: ['D', 'C', 'B', 'B'],
-    },
-  )
-  // 选项已写在题干里；清空 options 以免重复渲染
-  choice.items.forEach((it) => {
-    it.options = []
+    layout: { columns: 2, figureScale: 1, gapMm: 8, showItemNumbers: false },
   })
 
-  const solve = customFill('解决问题', 31, [
-    '小明有 45 支铅笔，送给同学 18 支，还剩多少支？列式并计算。',
-    '一筐苹果有 36 个，又放进 28 个，现在一共有多少个？',
-    '看图列式：左边有 ____，右边有 ____，一共有 ____。',
-    '书店原有故事书 60 本，卖出一些后还剩 35 本，卖出了多少本？',
-  ])
+  const q3 = createCustomBlock({
+    title: ' ',
+    score: 8,
+    items: [
+      createCustomItem({
+        stem: `5．在○里填＞＜＝。　${compareCirclesLine([['45', '54'], ['70', '69'], ['38', '38']])}`,
+        answer: '＜；＞；＝',
+      }),
+      createCustomItem({
+        stem: '6．数一数：图中正方形（　　）个，长方形（　　）个，三角形（　　）个，圆形（　　）个。',
+        svg: boatShapesSvg(),
+        answer: '2；2；2；2',
+      }),
+    ],
+    layout: { columns: 1, figureScale: 1, gapMm: 8, showItemNumbers: false },
+  })
 
-  const blocks = [calcDirect, calcFill, fillItems, choice, solve]
+  const q4 = createCustomBlock({
+    title: ' ',
+    score: 6,
+    stem: '7．在（　　）里填上合适的数字。',
+    items: [
+      createCustomItem({ stem: '□＋7＝40', answer: '33' }),
+      createCustomItem({ stem: '88＝81＋□', answer: '7' }),
+      createCustomItem({ stem: '15－□＋9＞18', answer: '（开放）' }),
+      createCustomItem({ stem: '32○□＜27', answer: '' }),
+    ],
+    layout: { columns: 2, gapMm: 6, showItemNumbers: false },
+  })
+
+  const q5 = createCustomBlock({
+    title: ' ',
+    score: 5,
+    items: [
+      createCustomItem({
+        stem: '8．看图表填一填（原有 / 卖出 / 还剩）。',
+        svg: stockTableSvg(),
+        answer: '',
+      }),
+    ],
+    layout: { columns: 1, figureScale: 1, showItemNumbers: false },
+  })
+
+  const q6 = createCustomBlock({
+    title: ' ',
+    score: 5,
+    items: [
+      createCustomItem({
+        stem: `9．找规律填数：${numberPatternRow([2, 4, 6], 3)}`,
+        answer: '8；10；12',
+      }),
+      createCustomItem({
+        stem: '找规律，接着画（在虚线框内继续规律）。',
+        svg: patternSequenceSvg(),
+        answer: '△',
+      }),
+    ],
+    layout: { columns: 1, figureScale: 1, gapMm: 8, showItemNumbers: false },
+  })
+
+  const q7 = createCustomBlock({
+    title: ' ',
+    score: 5,
+    items: [
+      createCustomItem({
+        stem: '10．下面是玩具飞机的四个面，在（　　）里写出从该面看到的形状名称。',
+        svg: planeViewsSvg(),
+        answer: '',
+      }),
+    ],
+    layout: { columns: 1, figureScale: 1, showItemNumbers: false },
+  })
+
+  const choice = createCustomBlock({
+    title: ' ',
+    score: 8,
+    stem: '在正确答案后面的□里画“√”。',
+    items: [
+      createCustomItem({
+        stem: '下面哪个算式的得数最大？',
+        options: ['28＋7', '35－9', '40－6', '19＋18'],
+        answer: '19＋18',
+      }),
+      createCustomItem({
+        stem: '估一估：39＋28 大约等于（　　）。',
+        options: ['50', '60', '70', '80'],
+        answer: '70',
+      }),
+      createCustomItem({
+        stem: '哪个数最接近 50？',
+        options: ['39', '48', '61', '45'],
+        answer: '48',
+      }),
+      createCustomItem({
+        stem: '下面哪个是退位减法？',
+        options: ['48－5', '36－12', '50－30', '27－4'],
+        answer: '48－5',
+      }),
+    ],
+    layout: { columns: 1, optionLayout: 'row', optionMark: 'box', gapMm: 8 },
+  })
+
+  const fillBlocks = [q1, q2, q3, q4, q5, q6, q7]
+  const blocks = [calcDirect, ...fillBlocks, choice]
   const sections: PaperSection[] = [
-    section('看清算式，细心计算', 20, [calcDirect, calcFill]),
-    section('认真读题，准确填写', 41, [fillItems]),
+    section('看清算式，细心计算', 20, [calcDirect]),
+    section('认真读题，准确填写', 41, fillBlocks),
     section('认真辨析，慎重选择', 8, [choice]),
-    section('解决问题', 31, [solve]),
   ]
 
   return {
