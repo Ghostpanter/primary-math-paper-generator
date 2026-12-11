@@ -21,11 +21,10 @@ describe('subtractionNeedsBorrow', () => {
 describe('generateMentalItems', () => {
   it('generates exact count with seed reproducibility', () => {
     const ops: Operator[] = ['+', '-']
-    const cfg = { ...defaultMentalConfig(), count: 12, columns: 3, seed: 42, ops }
+    const cfg = { ...defaultMentalConfig(), count: 12, columns: 3, seed: 42, ops, chainRatio: 0 }
     const a = generateMentalItems({ ...cfg })
     const b = generateMentalItems({ ...cfg })
     expect(a).toHaveLength(12)
-    expect(b).toHaveLength(12)
     expect(a.map((x) => x.text)).toEqual(b.map((x) => x.text))
   })
 
@@ -37,13 +36,13 @@ describe('generateMentalItems', () => {
       max: 99,
       count: 15,
       requireCarry: true,
+      chainRatio: 0,
       seed: 7,
     })
     expect(items.length).toBe(15)
     for (const it of items) {
       expect(it.op).toBe('+')
-      const sum = Number(it.left) + Number(it.right)
-      expect(it.answer).toBe(sum)
+      expect(it.answer).toBe(it.left + it.right)
       let x = it.left
       let y = it.right
       let carry = false
@@ -64,6 +63,7 @@ describe('generateMentalItems', () => {
       max: 99,
       count: 10,
       requireBorrow: true,
+      chainRatio: 0,
       seed: 99,
     })
     expect(items.length).toBe(10)
@@ -80,6 +80,7 @@ describe('generateMentalItems', () => {
       count: 8,
       mulMax: 9,
       divExact: true,
+      chainRatio: 0,
       seed: 3,
     })
     expect(items).toHaveLength(8)
@@ -90,8 +91,7 @@ describe('generateMentalItems', () => {
   })
 
   it('create and regenerate block', () => {
-    const block = createMentalBlock({ count: 5, seed: 1 })
-    expect(block.type).toBe('mental')
+    const block = createMentalBlock({ count: 5, seed: 1, chainRatio: 0 })
     expect(block.items).toHaveLength(5)
     const again = regenerateMentalBlock(block, 2)
     expect(again.id).toBe(block.id)

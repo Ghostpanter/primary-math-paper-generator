@@ -11,7 +11,8 @@ import {
   BorderStyle,
   ImageRun,
 } from 'docx'
-import type { PaperDocument, PaperBlock, MentalBlock, BlocksBlock, ShapesBlock, GraphicsBlock } from '../types/paper'
+import type { PaperDocument, PaperBlock, MentalBlock } from '../types/paper'
+import { CN_SECTION } from '../types/paper'
 
 const noBorder = {
   top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
@@ -42,21 +43,37 @@ function metaLines(paper: PaperDocument): Paragraph[] {
   ]
 }
 
-function mentalParagraphs(block: MentalBlock, font: string): (Paragraph | Table)[] {
-  const cols = Math.max(1, block.config.columns)
-  const out: (Paragraph | Table)[] = [
+function titleParagraph(block: PaperBlock, index: number, font: string): Paragraph[] {
+  const out: Paragraph[] = []
+  if (block.pinyin) {
+    out.push(
+      new Paragraph({
+        children: [new TextRun({ text: block.pinyin, size: 16, font, color: '444444' })],
+        spacing: { before: 160, after: 40 },
+      }),
+    )
+  }
+  let t = block.title.replace(/^[一二三四五六七八九十]+[、.．]\s*/, '').replace(/（\d+分）/g, '')
+  const score = block.score != null ? `（${block.score}分）` : ''
+  out.push(
     new Paragraph({
       children: [
         new TextRun({
-          text: `${block.title}${block.score != null ? `（${block.score}分）` : ''}`,
+          text: `${CN_SECTION[index] || index + 1}、${t}${score}`,
           bold: true,
           size: 24,
           font,
         }),
       ],
-      spacing: { before: 200, after: 120 },
+      spacing: { before: block.pinyin ? 40 : 200, after: 120 },
     }),
-  ]
+  )
+  return out
+}
+
+function mentalParagraphs(block: MentalBlock, index: number, font: string): (Paragraph | Table)[] {
+  const cols = Math.max(1, block.config.columns)
+  const out: (Paragraph | Table)[] = [...titleParagraph(block, index, font)]
   const fixedRows: TableRow[] = []
   for (let i = 0; i < block.items.length; i += cols) {
     const cells = []
@@ -89,6 +106,7 @@ function mentalParagraphs(block: MentalBlock, font: string): (Paragraph | Table)
 
 async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null> {
   try {
+    if (typeof document === 'undefined') return null
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const img = new Image()
@@ -115,86 +133,174 @@ async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null>
   }
 }
 
-async function blockToChildren(block: PaperBlock, font: string): Promise<(Paragraph | Table)[]> {
-  if (block.type === 'mental') return mentalParagraphs(block, font)
-
-  const head = new Paragraph({
-    children: [
-      new TextRun({
-        text: `${block.title}${block.score != null ? `（${block.score}分）` : ''}`,
-        bold: true,
-        size: 24,
-        font,
+async function addSvg(
+  children: (Paragraph | Table)[],
+  svg: string,
+  font: string,
+  width = 140,
+  height = 100,
+) {
+  const png = await svgToPngBytes(svg)
+  if (png) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new ImageRun({
+            data: png,
+            transformation: { width, height },
+            type: 'png',
+          }),
+        ],
+        spacing: { after: 80 },
       }),
-    ],
-    spacing: { before: 200, after: 120 },
-  })
+    )
+  } else {
+    children.push(
+      new Paragraph({
+        children: [new TextRun({ text: '[图形：请在 PDF / 预览中查看]', size: 18, font, italics: true })],
+      }),
+    )
+  }
+}
 
-  if (block.type === 'graphics') {
-    const g = block as GraphicsBlock
-    const children: (Paragraph | Table)[] = [head]
-    if (g.prompt) {
+async function blockToChildren(block: PaperBlock, index: number, font: string): Promise<(Paragraph | Table)[]> {
+  if (block.type === 'mental') return mentalParagraphs(block, index, font)
+
+  const children: (Paragraph | Table)[] = [...titleParagraph(block, index, font)]
+
+  if (block.type === 'train') {
+    for (const it of block.items) await addSvg(children, it.svg, font, 420, 70)
+    return children
+  }
+  if (block.type === 'connect') {
+    await addSvg(children, block.item.svg, font, 400, 160)
+    return children
+  }
+  if (block.type === 'solids') {
+    await addSvg(children, block.svg, font, 420, 70)
+    for (const q of block.questions) {
       children.push(
         new Paragraph({
-          children: [new TextRun({ text: g.prompt, size: 22, font })],
-          spacing: { after: 100 },
-        }),
-      )
-    }
-    const png = await svgToPngBytes(g.svg)
-    if (png) {
-      children.push(
-        new Paragraph({
-          children: [
-            new ImageRun({
-              data: png,
-              transformation: { width: 160, height: 160 },
-              type: 'png',
-            }),
-          ],
-        }),
-      )
-    } else {
-      children.push(
-        new Paragraph({
-          children: [new TextRun({ text: '[图形：请在 PDF 或预览中查看]', size: 20, font, italics: true })],
+          children: [new TextRun({ text: q.text, size: 22, font })],
+          spacing: { after: 60 },
         }),
       )
     }
     return children
   }
-
-  const items = (block as BlocksBlock | ShapesBlock).items
-  const children: (Paragraph | Table)[] = [head]
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i]
-    children.push(
-      new Paragraph({
-        children: [new TextRun({ text: `${i + 1}. ${it.prompt}`, size: 22, font })],
-        spacing: { before: 100, after: 60 },
-      }),
-    )
-    const png = await svgToPngBytes(it.svg)
-    if (png) {
+  if (block.type === 'blocks') {
+    for (const it of block.items) {
+      await addSvg(children, it.svg, font, 100, 90)
       children.push(
         new Paragraph({
-          children: [
-            new ImageRun({
-              data: png,
-              transformation: { width: 120, height: 100 },
-              type: 'png',
-            }),
-          ],
-          spacing: { after: 60 },
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: '（　　）个', size: 22, font })],
+          spacing: { after: 100 },
         }),
       )
     }
-    children.push(
-      new Paragraph({
-        children: [new TextRun({ text: '答：______', size: 22, font })],
-        spacing: { after: 120 },
-      }),
-    )
+    return children
+  }
+  if (block.type === 'blocks-match') {
+    await addSvg(children, block.targetSvg, font, 120, 100)
+    for (let i = 0; i < block.candidateSvgs.length; i++) {
+      await addSvg(children, block.candidateSvgs[i], font, 90, 80)
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: block.labels[i], size: 20, font })],
+        }),
+      )
+    }
+    return children
+  }
+  if (block.type === 'blocks-layers') {
+    await addSvg(children, block.sourceSvg, font, 140, 120)
+    for (const svg of block.candidateSvgs) await addSvg(children, svg, font, 90, 80)
+    return children
+  }
+  if (block.type === 'blocks-add') {
+    await addSvg(children, block.targetSvg, font, 100, 90)
+    for (const it of block.items) {
+      await addSvg(children, it.partialSvg, font, 90, 80)
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: '（　　）个', size: 22, font })],
+        }),
+      )
+    }
+    return children
+  }
+  if (block.type === 'blocks-connect') {
+    for (const svg of block.topSvgs) await addSvg(children, svg, font, 70, 70)
+    for (const svg of block.bottomSvgs) await addSvg(children, svg, font, 90, 80)
+    return children
+  }
+  if (block.type === 'compose') {
+    for (const svg of block.targetSvgs) await addSvg(children, svg, font, 110, 60)
+    for (const svg of block.optionSvgs) await addSvg(children, svg, font, 120, 70)
+    return children
+  }
+  if (block.type === 'packaging') {
+    for (let i = 0; i < block.itemSvgs.length; i++) {
+      await addSvg(children, block.itemSvgs[i], font, 60, 60)
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: block.itemLabels[i], size: 20, font })],
+        }),
+      )
+    }
+    for (let i = 0; i < block.boxSvgs.length; i++) {
+      await addSvg(children, block.boxSvgs[i], font, 60, 60)
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: block.boxLabels[i], size: 20, font })],
+        }),
+      )
+    }
+    return children
+  }
+  if (block.type === 'pattern') {
+    for (const it of block.items) {
+      await addSvg(children, it.sequenceSvg, font, 360, 70)
+      for (const c of it.choiceSvgs) await addSvg(children, c, font, 50, 50)
+    }
+    return children
+  }
+  if (block.type === 'graphics') {
+    if (block.prompt) {
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: block.prompt, size: 22, font })],
+          spacing: { after: 100 },
+        }),
+      )
+    }
+    await addSvg(children, block.svg, font, 160, 160)
+    return children
+  }
+  if (block.type === 'shapes') {
+    for (let i = 0; i < block.items.length; i++) {
+      const it = block.items[i]
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: `${i + 1}. ${it.prompt}`, size: 22, font })],
+          spacing: { before: 100, after: 60 },
+        }),
+      )
+      await addSvg(children, it.svg, font, 100, 90)
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: '答：______', size: 22, font })],
+          spacing: { after: 100 },
+        }),
+      )
+    }
+    return children
   }
   return children
 }
@@ -202,8 +308,8 @@ async function blockToChildren(block: PaperBlock, font: string): Promise<(Paragr
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
   const font = paper.meta.fontFamily
   const children: (Paragraph | Table)[] = [...metaLines(paper)]
-  for (const block of paper.blocks) {
-    children.push(...(await blockToChildren(block, font)))
+  for (let i = 0; i < paper.blocks.length; i++) {
+    children.push(...(await blockToChildren(paper.blocks[i], i, font)))
   }
   if (!paper.blocks.length) {
     children.push(
