@@ -19,6 +19,9 @@ export function createCustomItem(partial?: Partial<CustomItem>): CustomItem {
     answer: partial?.answer ?? '',
     parts: partial?.parts ? [...partial.parts] : [],
     svg: partial?.svg,
+    imageDataUrl: partial?.imageDataUrl,
+    preferVector: partial?.preferVector,
+    figureWidthPx: partial?.figureWidthPx,
   }
 }
 

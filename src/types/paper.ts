@@ -410,6 +410,8 @@ export interface CustomPart {
   svg?: string
   /** 原始图片 data URL（可选保留） */
   imageDataUrl?: string
+  /** 单张图显示宽度（px），覆盖整题 figureScale */
+  figureWidthPx?: number
 }
 
 export interface CustomItem {
@@ -424,6 +426,8 @@ export interface CustomItem {
   imageDataUrl?: string
   /** 当前展示是否使用矢量化 SVG；false/缺省且有 imageDataUrl 时显示原图 */
   preferVector?: boolean
+  /** 单张主图显示宽度（px），覆盖整题 figureScale */
+  figureWidthPx?: number
 }
 
 export interface CustomBlock extends BaseBlock {

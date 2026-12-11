@@ -68,9 +68,10 @@ body.printing .paper-page {
   box-shadow: none !important;
 }
 
+/* 页边距由 .paper-page 自身 padding 承担，避免 printToPDF 再叠一层 @page margin */
 @page {
   size: A4;
-  margin: 12mm;
+  margin: 0;
 }
 
 .keep-together {
@@ -80,4 +81,52 @@ body.printing .paper-page {
 body.printing .paper-page {
   page-break-after: always;
   break-after: page;
+}
+body.printing .paper-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+body.printing .measure-root,
+.printing .measure-root {
+  display: none !important;
+}
+@media print {
+  .measure-root {
+    display: none !important;
+  }
+  .stem:empty,
+  .stem:empty::before {
+    display: none !important;
+    content: none !important;
+  }
+  .fig-handle {
+    display: none !important;
+  }
+  .fig-selected {
+    outline: none !important;
+  }
+}
+body.printing .stem:empty,
+body.printing .stem:empty::before {
+  display: none !important;
+  content: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+body.printing .block:hover {
+  border-color: transparent !important;
+}
+body.printing .editable:hover,
+body.printing .editable:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.printing .fig-selected {
+  outline: none !important;
+}
+body.printing .fig-handle {
+  display: none !important;
+}
+body.printing .section-tools {
+  display: none !important;
 }

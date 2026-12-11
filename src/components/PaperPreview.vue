@@ -1,6 +1,6 @@
 <template>
-  <div class="preview-scroll" :style="previewVars">
-    <div ref="measureRoot" class="measure-root" aria-hidden="true">
+  <div class="preview-scroll" :style="previewVars" @click="clearFigSelection">
+    <div ref="measureRoot" class="measure-root no-print" aria-hidden="true">
       <section
         v-for="block in paper.blocks"
         :key="'m-' + block.id"
@@ -134,7 +134,8 @@ import { annotateHtml, fieldRangeKey } from '../utils/pinyin-scope'
 import { collectPaperAnswers, type AnswerEntry } from '../utils/answers'
 import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
 import { blockLayout, layoutStyle } from '../utils/layout'
-import { displayFigureHtml } from '../utils/image-insert'
+import { displayFigureHtml, prefersRasterDisplay } from '../utils/image-insert'
+import { resolveFigureWidth } from '../utils/figure-size'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -350,7 +351,13 @@ function onEditStem(blockId: string, ev: Event) {
   block.stem = plainFromEditable(ev)
 }
 
-function onPatchItem(payload: { blockId: string; itemId: string; field: string; value: string }) {
+function onPatchItem(payload: {
+  blockId: string
+  itemId: string
+  field: string
+  value: string
+  partId?: string
+}) {
   const block = props.paper.blocks.find((b) => b.id === payload.blockId)
   if (!block) return
   if (block.type === 'mental') {
@@ -363,6 +370,16 @@ function onPatchItem(payload: { blockId: string; itemId: string; field: string; 
     if (!it) return
     if (payload.field === 'stem') it.stem = payload.value
     if (payload.field === 'answer') it.answer = payload.value
+    if (payload.field === 'figureWidthPx') {
+      const w = Number(payload.value)
+      if (payload.partId) {
+        const part = it.parts?.find((p) => p.id === payload.partId)
+        if (part) part.figureWidthPx = Number.isFinite(w) && w > 0 ? w : undefined
+      } else {
+        it.figureWidthPx = Number.isFinite(w) && w > 0 ? w : undefined
+      }
+      return
+    }
     if (payload.field.startsWith('option.')) {
       const oi = Number(payload.field.slice(7))
       if (!it.options) it.options = []
@@ -371,12 +388,82 @@ function onPatchItem(payload: { blockId: string; itemId: string; field: string; 
   }
 }
 
-function figWrap(svgHtml: string, scale: number) {
-  return h('div', {
-    class: 'fig',
-    style: { transform: `scale(${scale})`, transformOrigin: 'top center' },
-    innerHTML: svgHtml,
+const selectedFigKey = ref<string | null>(null)
+function clearFigSelection() {
+  selectedFigKey.value = null
+}
+
+function startFigResize(
+  ev: MouseEvent,
+  startWidth: number,
+  onResize: (w: number) => void,
+) {
+  ev.preventDefault()
+  ev.stopPropagation()
+  const startX = ev.clientX
+  const move = (e: MouseEvent) => {
+    const next = Math.max(40, Math.round(startWidth + (e.clientX - startX)))
+    onResize(next)
+  }
+  const up = () => {
+    window.removeEventListener('mousemove', move)
+    window.removeEventListener('mouseup', up)
+  }
+  window.addEventListener('mousemove', move)
+  window.addEventListener('mouseup', up)
+}
+
+function figWrap(
+  svgHtml: string,
+  scale: number,
+  opts?: {
+    widthPx?: number
+    figKey?: string
+    kind?: 'svg' | 'raster'
+    onResizeWidth?: (w: number) => void
+  },
+) {
+  if (!svgHtml) return null
+  const width = resolveFigureWidth({
+    figureScale: scale,
+    figureWidthPx: opts?.widthPx,
+    kind: opts?.kind || 'svg',
   })
+  const selected = !!(opts?.figKey && selectedFigKey.value === opts.figKey)
+  const canResize = !!opts?.onResizeWidth
+  return h(
+    'div',
+    {
+      class: ['fig', 'fig-resizable', selected ? 'fig-selected' : ''],
+      style: {
+        width: `${width}px`,
+        maxWidth: '100%',
+        position: 'relative',
+        margin: '4px auto',
+      },
+      onClick: (ev: MouseEvent) => {
+        if (!opts?.figKey || !canResize) return
+        ev.stopPropagation()
+        selectedFigKey.value = opts.figKey
+      },
+    },
+    [
+      h('div', {
+        class: 'fig-inner',
+        style: { width: '100%' },
+        innerHTML: svgHtml,
+      }),
+      selected && canResize
+        ? h('span', {
+            class: 'fig-handle no-print',
+            title: '拖动调整大小',
+            onClick: (ev: MouseEvent) => ev.stopPropagation(),
+            onMousedown: (ev: MouseEvent) =>
+              startFigResize(ev, width, (w) => opts!.onResizeWidth!(w)),
+          })
+        : null,
+    ],
+  )
 }
 
 const BlockBody = defineComponent({
@@ -453,8 +540,21 @@ const BlockBody = defineComponent({
           'div',
           { class: 'custom-block', style: { ...style, gridTemplateColumns: `repeat(${lay.columns || 1}, 1fr)`, display: 'grid' } },
           el.items.map((it, idx) => {
-            const fig = displayFigureHtml(it)
+            const raster = prefersRasterDisplay(it)
+            const figWidthBase = resolveFigureWidth({
+              figureScale: scale,
+              figureWidthPx: it.figureWidthPx,
+              kind: raster ? 'raster' : 'svg',
+            })
+            const fig = displayFigureHtml(it, figWidthBase)
             const showNo = lay.showItemNumbers !== false
+            const resizeMain = (w: number) =>
+              bbEmit('patch-item', {
+                blockId: el.id,
+                itemId: it.id,
+                field: 'figureWidthPx',
+                value: String(w),
+              })
             return h('div', { class: 'custom-item', key: it.id }, [
               h('div', { class: 'custom-stem' }, [
                 showNo ? `${idx + 1}. ` : '',
@@ -472,12 +572,59 @@ const BlockBody = defineComponent({
                   innerHTML: qHtml(it.stem, `item.${it.id}.stem`),
                 }),
               ]),
-              fig ? figWrap(fig, scale) : null,
+              fig
+                ? figWrap(fig, scale, {
+                    widthPx: it.figureWidthPx,
+                    figKey: `${el.id}:${it.id}:main`,
+                    kind: raster ? 'raster' : 'svg',
+                    onResizeWidth: resizeMain,
+                  })
+                : null,
               ...(it.parts || []).map((part) => {
                 if (part.kind === 'text') return h('div', { innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
                 if (part.kind === 'blank') return h('div', '（　　）')
-                if (part.kind === 'image' && part.imageDataUrl) return figWrap(displayFigureHtml({ imageDataUrl: part.imageDataUrl, preferVector: false }) || '', scale)
-                if (part.svg) return figWrap(part.svg, scale)
+                if (part.kind === 'image' && part.imageDataUrl) {
+                  const pw = resolveFigureWidth({
+                    figureScale: scale,
+                    figureWidthPx: part.figureWidthPx,
+                    kind: 'raster',
+                  })
+                  return figWrap(
+                    displayFigureHtml(
+                      { imageDataUrl: part.imageDataUrl, preferVector: false, figureWidthPx: part.figureWidthPx },
+                      pw,
+                    ) || '',
+                    scale,
+                    {
+                      widthPx: part.figureWidthPx,
+                      figKey: `${el.id}:${it.id}:part:${part.id}`,
+                      kind: 'raster',
+                      onResizeWidth: (w: number) =>
+                        bbEmit('patch-item', {
+                          blockId: el.id,
+                          itemId: it.id,
+                          field: 'figureWidthPx',
+                          value: String(w),
+                          partId: part.id,
+                        }),
+                    },
+                  )
+                }
+                if (part.svg) {
+                  return figWrap(part.svg, scale, {
+                    widthPx: part.figureWidthPx,
+                    figKey: `${el.id}:${it.id}:part:${part.id}`,
+                    kind: 'svg',
+                    onResizeWidth: (w: number) =>
+                      bbEmit('patch-item', {
+                        blockId: el.id,
+                        itemId: it.id,
+                        field: 'figureWidthPx',
+                        value: String(w),
+                        partId: part.id,
+                      }),
+                  })
+                }
                 return null
               }),
               it.options?.length
@@ -772,7 +919,16 @@ const BlockBody = defineComponent({
 .opt-col { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
 .opt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:6px; }
 .choice-opt { margin-right: 8px; }
-.fig :deep(svg) { max-width: 100%; height: auto; display:block; }
+.fig :deep(svg) { width: 100%; max-width: 100%; height: auto; display:block; }
+.fig :deep(img) { width: 100%; max-width: 100%; height: auto; display:block; }
+.fig-resizable { cursor: default; }
+.fig-selected { outline: 2px solid #1976d2; outline-offset: 2px; }
+.fig-handle {
+  position: absolute; right: -5px; bottom: -5px;
+  width: 12px; height: 12px; border-radius: 2px;
+  background: #1976d2; border: 1px solid #fff;
+  cursor: nwse-resize; box-shadow: 0 0 2px rgba(0,0,0,.35);
+}
 :deep(ruby) { ruby-position: over; }
 :deep(rt) { font-size: 0.55em; color: #444; font-weight: 400; }
 </style>
