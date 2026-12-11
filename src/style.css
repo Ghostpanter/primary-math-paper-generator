@@ -1,1 +1,74 @@
-body { margin: 0; font-family: 'Microsoft YaHei', sans-serif; }
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  color: #222;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .center,
+  .center * {
+    visibility: visible;
+  }
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .topbar,
+  .left,
+  .right,
+  .modal-mask {
+    display: none !important;
+  }
+  .layout {
+    display: block !important;
+  }
+  .center {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  .paper-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+}
+
+/* Electron printToPDF：加上 printing 类后只保留试卷 */
+body.printing .topbar,
+body.printing .left,
+body.printing .right,
+body.printing .modal-mask,
+body.printing .no-print {
+  display: none !important;
+}
+body.printing .layout {
+  display: block !important;
+}
+body.printing .center {
+  background: #fff !important;
+  overflow: visible !important;
+}
+body.printing .paper-page {
+  box-shadow: none !important;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
