@@ -7,10 +7,19 @@
         <label class="field">标题 <input v-model="local.title" /></label>
         <label class="field">分值 <input v-model.number="local.score" type="number" /></label>
       </div>
-      <label class="field">拼音 <input v-model="local.pinyin" placeholder="可手动覆盖" /></label>
+      <label class="field">拼音备注 <input v-model="local.pinyin" placeholder="可选备注" /></label>
       <label class="field">题干说明
         <textarea v-model="local.stem" rows="2" placeholder="显示在标题下方的说明文字" />
       </label>
+      <div class="grid2">
+        <label class="field">标题拼音区间
+          <input v-model="titleRangeRaw" placeholder="如 0-2；空=整段；none=不标" />
+        </label>
+        <label class="field">题干拼音区间
+          <input v-model="stemRangeRaw" placeholder="如 0-4；空=整段；none=不标" />
+        </label>
+      </div>
+      <p class="hint">拼音区间按字（码位）半开区间 [起,止)，保存进试卷的 pinyinFieldRanges。</p>
 
       <details open class="card">
         <summary>布局</summary>
@@ -196,9 +205,25 @@ import type { PaperBlock, CustomItem, BlockLayout, TrainItem } from '../types/pa
 import { uid } from '../types/paper'
 import { fileToLineSvg } from '../utils/image-to-svg'
 import { createCustomItem, defaultCustomLayout } from '../generators/custom'
+import { usePaperStore } from '../stores/paper'
+import { fieldRangeKey, getFieldRanges, setFieldRanges } from '../utils/pinyin-scope'
+import { parseRangeInput, formatRangeInput } from '../utils/pinyin'
 
 const props = defineProps<{ block: PaperBlock }>()
 const emit = defineEmits<{ close: []; save: [block: PaperBlock] }>()
+const store = usePaperStore()
+
+function rangesToRaw(key: string): string {
+  const ranges = getFieldRanges(store.paper.meta, key)
+  if (ranges === undefined) return ''
+  if (ranges.length === 0) return 'none'
+  return formatRangeInput(ranges)
+}
+
+const titleKey = fieldRangeKey('block', props.block.id, 'title')
+const stemKey = fieldRangeKey('block', props.block.id, 'stem')
+const titleRangeRaw = ref(rangesToRaw(titleKey))
+const stemRangeRaw = ref(rangesToRaw(stemKey))
 
 const local = reactive(JSON.parse(JSON.stringify(props.block)) as PaperBlock)
 const layout = reactive<BlockLayout>({
@@ -330,6 +355,19 @@ function applyAdvanced() {
   }
 }
 
+function applyRangeRaw(key: string, raw: string, sourceText: string) {
+  const v = raw.trim()
+  if (!v) {
+    setFieldRanges(store.paper.meta, key, undefined)
+    return
+  }
+  if (v === 'none' || v === '-' || v === 'off') {
+    setFieldRanges(store.paper.meta, key, [])
+    return
+  }
+  setFieldRanges(store.paper.meta, key, parseRangeInput(v, [...sourceText].length))
+}
+
 function save() {
   const next = JSON.parse(JSON.stringify(local)) as PaperBlock
   next.layout = { ...layout }
@@ -339,6 +377,8 @@ function save() {
   if (next.type === 'custom') {
     next.layout = { ...layout }
   }
+  applyRangeRaw(titleKey, titleRangeRaw.value, next.title || '')
+  applyRangeRaw(stemKey, stemRangeRaw.value, next.stem || '')
   emit('save', next)
 }
 </script>

@@ -37,7 +37,24 @@ export interface BlockLayout {
   optionLayout?: 'row' | 'column' | 'grid2'
 }
 
+/** 拼音标注目标类别 */
+export type PinyinTarget =
+  | 'paperTitle'
+  | 'majorTitle'
+  | 'subTitle'
+  | 'stem'
+  | 'chrome'
+  | 'questionText'
+  | 'all'
+
+/** 码位区间 [start, end)，与 utils/pinyin 一致 */
+export interface PinyinCharRange {
+  start: number
+  end: number
+}
+
 export interface PaperMeta {
+
   title: string
   school: string
   className: string
@@ -46,8 +63,21 @@ export interface PaperMeta {
   totalScore: string
   fontFamily: FontFamily
   fontSize: number
-  /** 是否在大题标题上方显示拼音；默认关闭 */
+  /** 是否显示拼音；默认关闭。具体标哪些文字由 pinyinTargets / pinyinFieldRanges 决定 */
   showPinyin?: boolean
+  /**
+   * 开启拼音后要标注的文字类别。
+   * 未设置时默认只标大题标题（兼容旧行为）。含 'all' 时标全部类别。
+   */
+  pinyinTargets?: PinyinTarget[]
+  /**
+   * 字段级码位区间覆盖。键示例：
+   * meta.title / chrome.continueHeader.center /
+   * section.<id>.title / block.<id>.title / block.<id>.stem /
+   * block.<id>.item.<itemId>.stem|text|prompt / block.<id>.question.<qid>.text
+   * 值为空数组表示该字段强制不标；有区间则只标这些码位。
+   */
+  pinyinFieldRanges?: Record<string, PinyinCharRange[]>
   /** 教师卷：行内显示答案，并附答案页 */
   teacherEdition?: boolean
   /** 单独附答案页（学生卷也可开） */

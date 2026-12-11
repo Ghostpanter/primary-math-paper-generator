@@ -83,7 +83,14 @@
           </select>
         </label>
         <label class="field">字号 <input v-model.number="paper.meta.fontSize" type="number" min="10" max="28" /></label>
-        <label class="field check"><input v-model="paper.meta.showPinyin" type="checkbox" /> 显示大题拼音（默认关闭）</label>
+        <label class="field check"><input v-model="paper.meta.showPinyin" type="checkbox" /> 显示拼音（默认关闭）</label>
+        <div v-if="paper.meta.showPinyin" class="pinyin-targets">
+          <div class="hint">标注范围（可多选）</div>
+          <label v-for="opt in pinyinTargetOptions" :key="opt.id" class="field check tiny">
+            <input type="checkbox" :checked="isPinyinTargetOn(opt.id)" @change="togglePinyinTarget(opt.id, ($event.target as HTMLInputElement).checked)" />
+            {{ opt.label }}
+          </label>
+        </div>
         <label class="field check"><input v-model="paper.meta.teacherEdition" type="checkbox" /> 教师卷（行内答案）</label>
         <label class="field check"><input v-model="paper.meta.showAnswerPage" type="checkbox" /> 附答案页</label>
 
@@ -121,9 +128,26 @@
         <template v-if="selected">
           <h3 class="mt">当前题块</h3>
           <label class="field">标题 <input v-model="selected.title" /></label>
-          <label class="field">拼音 <input v-model="selected.pinyin" :disabled="!paper.meta.showPinyin" placeholder="开启拼音后自动用声调注音" /></label>
+          <label class="field">拼音备注 <input v-model="selected.pinyin" :disabled="!paper.meta.showPinyin" placeholder="可选备注，渲染以自动声调为准" /></label>
           <label class="field">分值 <input v-model.number="selected.score" type="number" /></label>
           <label class="field">题干 <textarea v-model="selected.stem" rows="2" /></label>
+          <template v-if="paper.meta.showPinyin">
+            <label class="field">标题拼音区间
+              <input
+                :value="rangeInputFor(selectedTitleKey)"
+                @change="onRangeInput(selectedTitleKey, ($event.target as HTMLInputElement).value, selected.title)"
+                placeholder="码位半开区间，如 0-2；留空=整段"
+              />
+            </label>
+            <label class="field">题干拼音区间
+              <input
+                :value="rangeInputFor(selectedStemKey)"
+                @change="onRangeInput(selectedStemKey, ($event.target as HTMLInputElement).value, selected.stem || '')"
+                placeholder="如 0-4；空=整段；填 none=不标"
+              />
+            </label>
+            <p class="hint">区间按字计数，从 0 起，写法为 [起,止)。例如「看图列式」只标「看图」写 0-2。</p>
+          </template>
           <p class="hint">{{ selected.type }}</p>
           <button type="button" class="primary" @click="openEditor(selected.id)">完整编辑…</button>
           <button type="button" @click="regen(selected.id)">重新生成</button>
@@ -145,7 +169,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import PaperPreview from './components/PaperPreview.vue'
 import BlockEditor from './components/BlockEditor.vue'
-import type { PaperBlock, MentalMode, PaperChrome } from './types/paper'
+import type { PaperBlock, MentalMode, PaperChrome, PinyinTarget } from './types/paper'
 import { createEmptyPaper, FALLBACK_FONTS, createDefaultChrome, ensureChrome } from './types/paper'
 import { createMentalBlock, regenerateMentalBlock } from './generators/mental-math'
 import { createTrainBlock, regenerateTrainBlock } from './generators/train'
@@ -164,6 +188,14 @@ import {
 } from './generators/grade1-visual'
 import { buildReferenceSamplePaper } from './generators/sample-paper'
 import { exportPaperToDocxBlob } from './utils/export-word'
+import {
+  PINYIN_TARGET_OPTIONS,
+  DEFAULT_PINYIN_TARGETS,
+  fieldRangeKey,
+  setFieldRanges,
+  getFieldRanges,
+} from './utils/pinyin-scope'
+import { parseRangeInput, formatRangeInput } from './utils/pinyin'
 import { usePaperStore } from './stores/paper'
 import {
   instantiateTemplate,
@@ -206,6 +238,71 @@ const chrome = computed({
     paper.value.meta.chrome = v
   },
 })
+
+const pinyinTargetOptions = PINYIN_TARGET_OPTIONS
+
+function ensurePinyinTargets() {
+  if (paper.value.meta.showPinyin && (!paper.value.meta.pinyinTargets || paper.value.meta.pinyinTargets.length === 0)) {
+    paper.value.meta.pinyinTargets = [...DEFAULT_PINYIN_TARGETS]
+  }
+}
+
+function isPinyinTargetOn(id: PinyinTarget): boolean {
+  ensurePinyinTargets()
+  const t = paper.value.meta.pinyinTargets || DEFAULT_PINYIN_TARGETS
+  if (id === 'all') return t.includes('all')
+  return t.includes('all') || t.includes(id)
+}
+
+function togglePinyinTarget(id: PinyinTarget, on: boolean) {
+  ensurePinyinTargets()
+  let t = [...(paper.value.meta.pinyinTargets || DEFAULT_PINYIN_TARGETS)]
+  if (id === 'all') {
+    paper.value.meta.pinyinTargets = on ? ['all'] : [...DEFAULT_PINYIN_TARGETS]
+    return
+  }
+  t = t.filter((x) => x !== 'all')
+  if (on && !t.includes(id)) t.push(id)
+  if (!on) t = t.filter((x) => x !== id)
+  if (t.length === 0) t = [...DEFAULT_PINYIN_TARGETS]
+  paper.value.meta.pinyinTargets = t
+}
+
+const selectedTitleKey = computed(() =>
+  selected.value ? fieldRangeKey('block', selected.value.id, 'title') : '',
+)
+const selectedStemKey = computed(() =>
+  selected.value ? fieldRangeKey('block', selected.value.id, 'stem') : '',
+)
+
+function rangeInputFor(key: string): string {
+  if (!key) return ''
+  const ranges = getFieldRanges(paper.value.meta, key)
+  if (ranges === undefined) return ''
+  if (ranges.length === 0) return 'none'
+  return formatRangeInput(ranges)
+}
+
+function onRangeInput(key: string, raw: string, text: string) {
+  if (!key) return
+  const v = raw.trim()
+  if (!v) {
+    setFieldRanges(paper.value.meta, key, undefined)
+    return
+  }
+  if (v === 'none' || v === '-' || v === 'off') {
+    setFieldRanges(paper.value.meta, key, [])
+    return
+  }
+  setFieldRanges(paper.value.meta, key, parseRangeInput(v, [...text].length))
+}
+
+watch(
+  () => paper.value.meta.showPinyin,
+  (on) => {
+    if (on) ensurePinyinTargets()
+  },
+)
 
 watch(
   () => paper.value.meta,
@@ -501,4 +598,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 .tiny{padding:2px 6px!important;font-size:12px!important}
 .tpl-row{display:flex;gap:4px;align-items:center}
 .tpl-row .add-btn{flex:1}
+.pinyin-targets { display:flex; flex-direction:column; gap:2px; margin:4px 0 8px; padding:6px 8px; background:#f7f7f7; border-radius:6px; }
+.pinyin-targets .tiny { font-size:12px; margin:0; }
 </style>

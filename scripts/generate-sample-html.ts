@@ -12,7 +12,8 @@ import {
   type PaperSection,
 } from '../src/types/paper'
 import { paginateBlocks, heightsForPaper } from '../src/utils/pagination'
-import { toRubyHtml } from '../src/utils/pinyin'
+import { annotateHtml, fieldRangeKey } from '../src/utils/pinyin-scope'
+import type { PinyinTarget } from '../src/types/paper'
 import { collectPaperAnswers } from '../src/utils/answers'
 import { headerForPage, footerForPage } from '../src/utils/chrome'
 import { createCustomBlock, createCustomItem } from '../src/generators/custom'
@@ -24,6 +25,10 @@ const withPinyin = process.env.SAMPLE_PINYIN === '1'
 const teacher = process.env.SAMPLE_TEACHER === '1'
 const paper = buildReferenceSamplePaper(20261211)
 paper.meta.showPinyin = withPinyin
+if (withPinyin) {
+  const raw = process.env.SAMPLE_PINYIN_TARGETS || 'majorTitle,subTitle,stem,questionText,paperTitle,chrome'
+  paper.meta.pinyinTargets = raw.split(/[,，\s]+/).filter(Boolean) as PinyinTarget[]
+}
 paper.meta.teacherEdition = teacher
 paper.meta.showAnswerPage = teacher || process.env.SAMPLE_ANSWERS === '1'
 paper.meta.chrome = createDefaultChrome()
@@ -50,6 +55,14 @@ if (process.env.SAMPLE_CUSTOM === '1') {
   )
 }
 
+if (process.env.SAMPLE_PINYIN_RANGE_DEMO === '1') {
+  const first = paper.blocks.find((b) => b.stem && [...b.stem].length >= 2)
+  if (first?.stem) {
+    const key = fieldRangeKey('block', first.id, 'stem')
+    paper.meta.pinyinFieldRanges = { [key]: [{ start: 0, end: Math.min(4, [...first.stem].length) }] }
+  }
+}
+
 function bodyOf(block: PaperBlock): string {
   const showAns = !!paper.meta.teacherEdition
   switch (block.type) {
@@ -62,7 +75,7 @@ function bodyOf(block: PaperBlock): string {
     case 'connect':
       return `<div class="svg">${block.item.svg}</div>`
     case 'solids':
-      return `<div class="svg">${block.svg}</div>${block.questions.map((q) => `<p>${q.text}${showAns ? ` <span class="ans">〔${q.answer}〕</span>` : ''}</p>`).join('')}`
+      return `<div class="svg">${block.svg}</div>${block.questions.map((q) => `<p>${annotateHtml(q.text, paper.meta, 'questionText', fieldRangeKey('block', block.id, 'question', q.id, 'text')).html}${showAns ? ` <span class="ans">〔${q.answer}〕</span>` : ''}</p>`).join('')}`
     case 'blocks-match':
       return `<div class="svg center">${block.targetSvg}</div><div class="row">${block.candidateSvgs
         .map((s, i) => `<div class="cand"><b>${block.labels[i] || i + 1}</b>${s}</div>`)
@@ -107,7 +120,8 @@ function bodyOf(block: PaperBlock): string {
           const opts = (it.options || [])
             .map((o, oi) => `<span class="choice">${String.fromCharCode(65 + oi)}. ${o}</span>`)
             .join(' ')
-          return `<div class="custom-item"><div>${i + 1}. ${it.stem}</div>${it.svg ? `<div class="svg">${it.svg}</div>` : ''}<div>${opts}</div>${showAns && it.answer ? `<div class="ans">〔${it.answer}〕</div>` : ''}</div>`
+          const stemHtml = annotateHtml(it.stem, paper.meta, 'questionText', fieldRangeKey('block', block.id, 'item', it.id, 'stem')).html
+          return `<div class="custom-item"><div>${i + 1}. ${stemHtml}</div>${it.svg ? `<div class="svg">${it.svg}</div>` : ''}<div>${opts}</div>${showAns && it.answer ? `<div class="ans">〔${it.answer}〕</div>` : ''}</div>`
         })
         .join('')
     default:
@@ -126,7 +140,6 @@ function sectionLookup(doc: PaperDocument) {
 }
 
 function headingHtml(doc: PaperDocument, block: PaperBlock, flatIndex: number): string {
-  const showPy = !!doc.meta.showPinyin
   const lookup = sectionLookup(doc)
   const info = lookup.get(block.id)
   if (info) {
@@ -136,19 +149,21 @@ function headingHtml(doc: PaperDocument, block: PaperBlock, flatIndex: number): 
     let html = ''
     if (isStart) {
       const major = majorSectionTitle(sectionIndex, section.title, section.score)
-      html += showPy
-        ? `<h2 class="major">${toRubyHtml(major)}</h2>`
-        : `<h2 class="major">${major}</h2>`
+      const key = fieldRangeKey('section', section.id, 'title')
+      html += `<h2 class="major">${annotateHtml(major, doc.meta, 'majorTitle', key, 'major').html}</h2>`
     }
     if (multi) {
-      html += `<h3 class="sub">${subQuestionTitle(subIndex + 1, block.title, block.score)}</h3>`
+      const sub = subQuestionTitle(subIndex + 1, block.title, block.score)
+      const key = fieldRangeKey('block', block.id, 'title')
+      html += `<h3 class="sub">${annotateHtml(sub, doc.meta, 'subTitle', key, 'sub').html}</h3>`
     }
     return html
   }
   const title = /^[一二三四五六七八九十]+、/.test(block.title)
     ? block.title
     : sectionTitle(flatIndex, block.title, block.score)
-  return showPy ? `<h3>${toRubyHtml(title)}</h3>` : `<h3>${title}</h3>`
+  const key = fieldRangeKey('block', block.id, 'title')
+  return `<h3>${annotateHtml(title, doc.meta, 'majorTitle', key, 'major').html}</h3>`
 }
 
 const byId = new Map(paper.blocks.map((b) => [b.id, b]))
@@ -164,14 +179,14 @@ const pageHtml = pages
     const sections = blocks
       .map((b) => {
         const flatIndex = paper.blocks.findIndex((x) => x.id === b.id)
-        const stem = b.stem ? `<p class="stem">${b.stem}</p>` : ''
+        const stem = b.stem ? `<p class="stem">${annotateHtml(b.stem, paper.meta, 'stem', fieldRangeKey('block', b.id, 'stem')).html}</p>` : ''
         return `<section class="keep">${headingHtml(paper, b, flatIndex)}${stem}${bodyOf(b)}</section>`
       })
       .join('\n')
     const ctx = { page: pi + 1, pages: totalPages, isFirst: pi === 0 }
     const h = headerForPage(paper.meta, ctx)
     const f = footerForPage(paper.meta, ctx)
-    const chromeHeader = `<div class="chrome-header"><span>${h.left}</span><span class="c">${h.center}</span><span class="r">${h.right}</span></div>`
+    const chromeHeader = `<div class="chrome-header"><span>${annotateHtml(h.left, paper.meta, 'chrome', 'chrome.header.left').html}</span><span class="c">${annotateHtml(h.center, paper.meta, pi === 0 ? 'paperTitle' : 'chrome', pi === 0 ? 'meta.title' : 'chrome.continueHeader.center').html}</span><span class="r">${annotateHtml(h.right, paper.meta, 'chrome', 'chrome.header.right').html}</span></div>`
     const meta =
       pi === 0 && (paper.meta.chrome?.showMetaRow !== false)
         ? `${paper.meta.teacherEdition ? '<div class="teacher">【教师卷】</div>' : ''}
@@ -264,6 +279,8 @@ console.log(
   pages.length,
   'showPinyin=',
   paper.meta.showPinyin,
+  'pinyinTargets=',
+  paper.meta.pinyinTargets,
   'teacher=',
   paper.meta.teacherEdition,
 )

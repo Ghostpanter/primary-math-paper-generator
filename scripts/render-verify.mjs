@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
-const outDir = '/workspace/reference-papers/output'
+const outDir = process.env.SAMPLE_OUT || '/workspace/reference-papers/output'
 const htmlPath = path.join(outDir, 'sample-paper.html')
 const pdfPath = path.join(outDir, 'sample-paper.pdf')
 
@@ -17,7 +17,7 @@ fs.mkdirSync(outDir, { recursive: true })
 // 先生成 HTML
 const tsx = path.join(root, 'node_modules/.bin/tsx')
 const gen = path.join(root, 'scripts/generate-sample-html.ts')
-execSync(`"${tsx}" "${gen}"`, { cwd: root, stdio: 'inherit' })
+execSync(`"${tsx}" "${gen}"`, { cwd: root, stdio: 'inherit', env: process.env })
 
 if (!fs.existsSync(htmlPath)) {
   console.error('missing', htmlPath)

@@ -14,9 +14,9 @@
 
     <div v-for="(page, pi) in pages" :key="pi" class="paper-page">
       <div class="chrome-header" :class="{ empty: headerEmpty(pi) }">
-        <span class="ch-left">{{ headerLine(pi).left }}</span>
-        <span class="ch-center">{{ headerLine(pi).center }}</span>
-        <span class="ch-right">{{ headerLine(pi).right }}</span>
+        <span class="ch-left" v-html="chromeHtml(headerLine(pi).left, 'chrome.firstHeader.left', pi === 0)"></span>
+        <span class="ch-center" v-html="chromeHtml(headerLine(pi).center, pi === 0 ? 'chrome.firstHeader.center' : 'chrome.continueHeader.center', pi === 0)"></span>
+        <span class="ch-right" v-html="chromeHtml(headerLine(pi).right, pi === 0 ? 'chrome.firstHeader.right' : 'chrome.continueHeader.right', pi === 0)"></span>
       </div>
 
       <div v-if="pi === 0" class="paper-header">
@@ -51,24 +51,24 @@
             <template v-if="sectionInfo(element.id)">
               <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
                 <h2
-                  v-if="paper.meta.showPinyin"
                   class="major-title"
-                  v-html="rubyTitle(sectionInfo(element.id)!.major)"
+                  v-html="majorTitleHtml(sectionInfo(element.id)!)"
                 ></h2>
-                <h2 v-else class="major-title">{{ sectionInfo(element.id)!.major }}</h2>
               </div>
-              <h3 v-if="sectionInfo(element.id)!.sub" class="sub-title">{{ sectionInfo(element.id)!.sub }}</h3>
+              <h3
+                v-if="sectionInfo(element.id)!.sub"
+                class="sub-title"
+                v-html="subTitleHtml(element, sectionInfo(element.id)!)"
+              ></h3>
             </template>
             <template v-else>
               <h3
-                v-if="paper.meta.showPinyin"
                 class="block-title"
-                v-html="rubyTitle(titled(element, globalIndex(element.id)))"
+                v-html="blockTitleHtml(element, globalIndex(element.id))"
               ></h3>
-              <h3 v-else class="block-title">{{ titled(element, globalIndex(element.id)) }}</h3>
             </template>
 
-            <p v-if="element.stem" class="stem">{{ element.stem }}</p>
+            <p v-if="element.stem" class="stem" v-html="stemHtml(element)"></p>
             <BlockBody :paper="paper" :element="element" :show-answers="!!paper.meta.teacherEdition" />
           </section>
         </template>
@@ -76,9 +76,9 @@
 
       <div v-if="!pageBlocks[pi]?.length && pi === 0" class="empty no-print">从左侧生成题目，或点「载入一年级参考卷」</div>
       <div class="page-footer chrome-footer">
-        <span class="ch-left">{{ footerLine(pi).left }}</span>
-        <span class="ch-center">{{ footerLine(pi).center }}</span>
-        <span class="ch-right">{{ footerLine(pi).right }}</span>
+        <span class="ch-left" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
+        <span class="ch-center" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
+        <span class="ch-right" v-html="chromeHtml(footerLine(pi).right, pi === 0 ? 'chrome.firstFooter.right' : 'chrome.continueFooter.right', pi === 0)"></span>
       </div>
     </div>
 
@@ -100,7 +100,7 @@ import draggable from 'vuedraggable'
 import type { PaperDocument, PaperBlock, PaperSection } from '../types/paper'
 import { fontCssFor, sectionTitle, majorSectionTitle, subQuestionTitle, ensureChrome } from '../types/paper'
 import { paginateBlocks, heightsForPaper, mergeMeasuredHeights, A4_CONTENT_HEIGHT_MM } from '../utils/pagination'
-import { toRubyHtml } from '../utils/pinyin'
+import { annotateHtml, fieldRangeKey } from '../utils/pinyin-scope'
 import { collectPaperAnswers, type AnswerEntry } from '../utils/answers'
 import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
 import { blockLayout, layoutStyle } from '../utils/layout'
@@ -130,8 +130,50 @@ const showAnswersPage = computed(
 
 const answerEntries = computed<AnswerEntry[]>(() => collectPaperAnswers(props.paper))
 
-function rubyTitle(text: string): string {
-  return toRubyHtml(text)
+function escapeText(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function majorTitleHtml(info: { section: PaperSection; major: string }): string {
+  const key = fieldRangeKey('section', info.section.id, 'title')
+  return annotateHtml(info.major, props.paper.meta, 'majorTitle', key, 'major').html
+}
+
+function subTitleHtml(block: PaperBlock, info: { sub: string | null }): string {
+  const sub = info.sub || ''
+  const key = fieldRangeKey('block', block.id, 'title')
+  return annotateHtml(sub, props.paper.meta, 'subTitle', key, 'sub').html
+}
+
+function blockTitleHtml(block: PaperBlock, index: number): string {
+  const title = titled(block, index)
+  const key = fieldRangeKey('block', block.id, 'title')
+  // 无 sections 时标题相当于大题
+  return annotateHtml(title, props.paper.meta, 'majorTitle', key, 'major').html
+}
+
+function stemHtml(block: PaperBlock): string {
+  const stem = block.stem || ''
+  const key = fieldRangeKey('block', block.id, 'stem')
+  return annotateHtml(stem, props.paper.meta, 'stem', key).html
+}
+
+function chromeHtml(text: string, fieldKey: string, _isFirst: boolean): string {
+  if (!text) return ''
+  // 页眉中的试卷标题：若类别含 paperTitle，也走 chrome 字段键；annotate 时 kind=chrome，
+  // 若用户只开了 paperTitle，对纯标题文本额外尝试 paperTitle。
+  const chrome = annotateHtml(text, props.paper.meta, 'chrome', fieldKey)
+  if (chrome.annotated) return chrome.html
+  const looksLikeTitle =
+    text === props.paper.meta.title ||
+    text.endsWith(props.paper.meta.title) ||
+    fieldKey.endsWith('.center')
+  if (looksLikeTitle) {
+    const titleKey = fieldRangeKey('meta', 'title')
+    const r = annotateHtml(text, props.paper.meta, 'paperTitle', titleKey)
+    if (r.annotated) return r.html
+  }
+  return escapeText(text)
 }
 
 function globalIndex(id: string): number {
@@ -214,6 +256,8 @@ watch(
       props.paper.meta.fontSize,
       props.paper.sections,
       props.paper.meta.showPinyin,
+      props.paper.meta.pinyinTargets,
+      props.paper.meta.pinyinFieldRanges,
       props.paper.meta.teacherEdition,
       props.paper.meta.chrome,
     ] as const,
@@ -246,6 +290,11 @@ const BlockBody = defineComponent({
     showAnswers: { type: Boolean, default: false },
   },
   setup(p) {
+    const qHtml = (text: string, itemKey: string) =>
+      annotateHtml(text, p.paper.meta, 'questionText', fieldRangeKey('block', p.element.id, itemKey)).html
+    const qNode = (text: string, itemKey: string) =>
+      h('span', { innerHTML: qHtml(text, itemKey) })
+
     return () => {
       const el = p.element
       const lay = blockLayout(el)
@@ -264,8 +313,8 @@ const BlockBody = defineComponent({
           el.items.map((it, idx) =>
             h('div', { class: vertical ? 'vert-item' : undefined, key: it.id }, [
               vertical
-                ? h('pre', { class: 'vert-pre' }, `${idx + 1}.\n${it.text}`)
-                : `${idx + 1}. ${it.text}`,
+                ? h('pre', { class: 'vert-pre', innerHTML: `${idx + 1}.\n${qHtml(it.text, `item.${it.id}.text`)}` })
+                : h('span', [ `${idx + 1}. `, qNode(it.text, `item.${it.id}.text`) ]),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${it.answer}〕`) : null,
             ]),
           ),
@@ -279,10 +328,13 @@ const BlockBody = defineComponent({
           { class: 'custom-block', style: { ...style, gridTemplateColumns: `repeat(${lay.columns || 1}, 1fr)`, display: 'grid' } },
           el.items.map((it, idx) =>
             h('div', { class: 'custom-item', key: it.id }, [
-              h('div', { class: 'custom-stem' }, `${idx + 1}. ${it.stem}`),
+              h('div', { class: 'custom-stem' }, [
+                `${idx + 1}. `,
+                qNode(it.stem, `item.${it.id}.stem`),
+              ]),
               it.svg ? figWrap(it.svg, scale) : null,
               ...(it.parts || []).map((part) => {
-                if (part.kind === 'text') return h('div', part.text || '')
+                if (part.kind === 'text') return h('div', { innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
                 if (part.kind === 'blank') return h('div', '（　　）')
                 if (part.svg) return figWrap(part.svg, scale)
                 return null
@@ -292,7 +344,10 @@ const BlockBody = defineComponent({
                     'div',
                     { class: optClass },
                     it.options.map((op, oi) =>
-                      h('span', { class: 'choice-opt', key: oi }, `${String.fromCharCode(65 + oi)}. ${op}`),
+                      h('span', { class: 'choice-opt', key: oi }, [
+                        `${String.fromCharCode(65 + oi)}. `,
+                        qNode(op, `item.${it.id}.option.${oi}`),
+                      ]),
                     ),
                   )
                 : null,
@@ -316,7 +371,7 @@ const BlockBody = defineComponent({
           figWrap(el.svg, scale),
           ...el.questions.map((q) =>
             h('p', { key: q.id }, [
-              q.text,
+              qNode(q.text, `question.${q.id}.text`),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${q.answer}〕`) : null,
             ]),
           ),
@@ -429,7 +484,7 @@ const BlockBody = defineComponent({
           { class: 'media-grid', style: { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` } },
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
-              h('div', `${idx + 1}. ${it.prompt}`),
+              h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
               figWrap(it.svg, scale),
               h('div', p.showAnswers ? `（ ${it.answer} ）个` : '（　　）个'),
             ]),
@@ -461,7 +516,7 @@ const BlockBody = defineComponent({
           { class: 'media-grid', style: { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` } },
           el.items.map((it, idx) =>
             h('div', { class: 'media', key: it.id }, [
-              h('div', `${idx + 1}. ${it.prompt}`),
+              h('div', [`${idx + 1}. `, qNode(it.prompt, `item.${it.id}.prompt`)]),
               figWrap(it.svg, scale),
               p.showAnswers ? h('div', { class: 'ans-inline' }, `〔${it.answer}〕`) : null,
             ]),
@@ -470,7 +525,7 @@ const BlockBody = defineComponent({
       }
       if (el.type === 'graphics') {
         return h('div', { style }, [
-          el.prompt ? h('div', el.prompt) : null,
+          el.prompt ? h('div', { innerHTML: qHtml(el.prompt, 'prompt') }) : null,
           figWrap(el.svg, scale),
         ])
       }
