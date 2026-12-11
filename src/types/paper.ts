@@ -1,7 +1,11 @@
 /** 试卷与题型核心数据模型 */
 
-export type FontFamily = '宋体' | '楷体' | '黑体' | '微软雅黑'
+/** 字体名：可为系统字体列表中的任意名称；内置几个常用中文字体作为回退 */
+export type FontFamily = string
 export type Operator = '+' | '-' | '×' | '÷'
+
+/** 口算题展示/生成模式 */
+export type MentalMode = 'fill' | 'unknown' | 'compare' | 'vertical'
 
 export interface PaperMeta {
   title: string
@@ -12,8 +16,12 @@ export interface PaperMeta {
   totalScore: string
   fontFamily: FontFamily
   fontSize: number
-  /** 是否在大题标题上方显示拼音；默认关闭（避免无声调/错位拼音） */
+  /** 是否在大题标题上方显示拼音；默认关闭 */
   showPinyin?: boolean
+  /** 教师卷：行内显示答案，并附答案页 */
+  teacherEdition?: boolean
+  /** 单独附答案页（学生卷也可开） */
+  showAnswerPage?: boolean
 }
 
 /** 大题分组：一个大题下可挂多个小题块 */
@@ -59,6 +67,12 @@ export interface MentalItem {
   text: string
   /** 多步运算表达式，如 ["5","+","4","-","4"] */
   tokens?: string[]
+  /** fill=填得数；unknown=求未知数；compare=比大小；vertical=竖式 */
+  mode?: MentalMode
+  /** 未知数位置：left / right / result（unknown 模式） */
+  blank?: 'left' | 'right' | 'result'
+  /** 比大小中间符号答案：> < = */
+  compareAnswer?: '>' | '<' | '='
 }
 
 export interface MentalConfig {
@@ -73,6 +87,10 @@ export interface MentalConfig {
   divExact?: boolean
   /** 生成连加连减两步题的比例 0~1 */
   chainRatio?: number
+  /** 题目模式；默认 fill */
+  mode?: MentalMode
+  /** 去重（按 text） */
+  dedupe?: boolean
   seed?: number
 }
 
@@ -351,6 +369,8 @@ export function createDefaultMeta(): PaperMeta {
     fontFamily: '宋体',
     fontSize: 14,
     showPinyin: false,
+    teacherEdition: false,
+    showAnswerPage: false,
   }
 }
 
@@ -413,9 +433,24 @@ export function findSectionIndex(doc: PaperDocument, blockId: string): number {
   return doc.sections.findIndex((s) => s.blockIds.includes(blockId))
 }
 
-export const FONT_CSS: Record<FontFamily, string> = {
+export const FALLBACK_FONTS: string[] = ['宋体', '楷体', '黑体', '微软雅黑']
+
+export const FONT_CSS_PRESETS: Record<string, string> = {
   宋体: '"SimSun", "Songti SC", "Noto Serif CJK SC", serif',
   楷体: '"KaiTi", "STKaiti", "Kaiti SC", "Noto Serif CJK SC", serif',
   黑体: '"SimHei", "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif',
   微软雅黑: '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif',
+}
+
+/** 兼容旧代码：按名称取 CSS，未知字体则直接引用字体名 */
+export const FONT_CSS: Record<string, string> = new Proxy(FONT_CSS_PRESETS, {
+  get(target, prop: string) {
+    if (prop in target) return target[prop]
+    const quoted = prop.includes(' ') ? `"${prop}"` : prop
+    return `${quoted}, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`
+  },
+}) as Record<string, string>
+
+export function fontCssFor(name: string): string {
+  return FONT_CSS_PRESETS[name] || `"${name.replace(/"/g, '')}", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`
 }

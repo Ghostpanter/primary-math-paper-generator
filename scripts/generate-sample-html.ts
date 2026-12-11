@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { buildReferenceSamplePaper } from '../src/generators/sample-paper'
 import {
-  FONT_CSS,
+  fontCssFor,
   sectionTitle,
   majorSectionTitle,
   subQuestionTitle,
@@ -11,24 +11,32 @@ import {
   type PaperSection,
 } from '../src/types/paper'
 import { paginateBlocks, heightsForPaper } from '../src/utils/pagination'
+import { toRubyHtml } from '../src/utils/pinyin'
+import { collectPaperAnswers } from '../src/utils/answers'
 
-const outDir = '/workspace/reference-papers/output'
+const outDir = process.env.SAMPLE_OUT || '/workspace/reference-papers/output'
 fs.mkdirSync(outDir, { recursive: true })
+
+const withPinyin = process.env.SAMPLE_PINYIN === '1'
+const teacher = process.env.SAMPLE_TEACHER === '1'
 const paper = buildReferenceSamplePaper(20261211)
+paper.meta.showPinyin = withPinyin
+paper.meta.teacherEdition = teacher
+paper.meta.showAnswerPage = teacher || process.env.SAMPLE_ANSWERS === '1'
 
 function bodyOf(block: PaperBlock): string {
+  const showAns = !!paper.meta.teacherEdition
   switch (block.type) {
     case 'mental':
       return `<div class="mental" style="grid-template-columns:repeat(${block.config.columns},1fr)">${block.items
-        .map((it, i) => `<div>${i + 1}. ${it.text}</div>`)
+        .map((it, i) => `<div>${i + 1}. ${it.text}${showAns ? ` <span class="ans">〔${it.answer}〕</span>` : ''}</div>`)
         .join('')}</div>`
     case 'train':
       return block.items.map((it) => `<div class="svg">${it.svg}</div>`).join('')
     case 'connect':
-      // SVG 内已含答案圆圈，不再额外渲染一排
       return `<div class="svg">${block.item.svg}</div>`
     case 'solids':
-      return `<div class="svg">${block.svg}</div>${block.questions.map((q) => `<p>${q.text}</p>`).join('')}`
+      return `<div class="svg">${block.svg}</div>${block.questions.map((q) => `<p>${q.text}${showAns ? ` <span class="ans">〔${q.answer}〕</span>` : ''}</p>`).join('')}`
     case 'blocks-match':
       return `<div class="svg center">${block.targetSvg}</div><div class="row">${block.candidateSvgs
         .map((s, i) => `<div class="cand"><b>${block.labels[i] || i + 1}</b>${s}</div>`)
@@ -40,7 +48,6 @@ function bodyOf(block: PaperBlock): string {
         .map((s, i) => `<div class="opt">${s}<div>${block.optionLabels[i]}</div></div>`)
         .join('')}</div>`
     case 'packaging':
-      // 上方物品一排，下方包装盒一排（对齐参考卷）
       return `<div class="pack-row">${block.itemSvgs
         .map((s, i) => `<div class="pack-item">${s}<div>${block.itemLabels[i]}</div></div>`)
         .join('')}</div><div class="pack-row">${block.boxSvgs
@@ -50,7 +57,7 @@ function bodyOf(block: PaperBlock): string {
       return block.items
         .map(
           (it, idx) =>
-            `<div class="row"><span>${idx + 1}.</span>${it.sequenceSvg}<span>（　　）</span>${it.choiceSvgs.join('')}</div>`,
+            `<div class="row"><span>${idx + 1}.</span>${it.sequenceSvg}<span>（　　）</span>${it.choiceSvgs.join('')}${showAns ? `<span class="ans">〔${String.fromCharCode(65 + it.answerIndex)}〕</span>` : ''}</div>`,
         )
         .join('')
     case 'blocks-layers':
@@ -62,11 +69,11 @@ function bodyOf(block: PaperBlock): string {
         <div class="row">${block.bottomSvgs.map((s) => `<div class="opt">${s}</div>`).join('')}</div>`
     case 'blocks':
       return `<div class="grid2">${block.items
-        .map((it, i) => `<div class="media">${i + 1}. ${it.svg}<div>（　　）个</div></div>`)
+        .map((it, i) => `<div class="media">${i + 1}. ${it.svg}<div>${showAns ? `（ ${it.answer} ）个` : '（　　）个'}</div></div>`)
         .join('')}</div>`
     case 'blocks-add':
       return `<div class="row"><div class="svg">${block.targetSvg}</div><div class="grid2">${block.items
-        .map((it, i) => `<div class="media">${i + 1}.${it.partialSvg}<div>（　　）个</div></div>`)
+        .map((it, i) => `<div class="media">${i + 1}.${it.partialSvg}<div>${showAns ? `（ ${it.need} ）个` : '（　　）个'}</div></div>`)
         .join('')}</div></div>`
     default:
       return ''
@@ -93,19 +100,20 @@ function headingHtml(doc: PaperDocument, block: PaperBlock, flatIndex: number): 
     const isStart = subIndex === 0
     let html = ''
     if (isStart) {
-      if (showPy && section.pinyin) html += `<div class="pinyin">${section.pinyin}</div>`
-      html += `<h2 class="major">${majorSectionTitle(sectionIndex, section.title, section.score)}</h2>`
+      const major = majorSectionTitle(sectionIndex, section.title, section.score)
+      html += showPy
+        ? `<h2 class="major">${toRubyHtml(major)}</h2>`
+        : `<h2 class="major">${major}</h2>`
     }
     if (multi) {
       html += `<h3 class="sub">${subQuestionTitle(subIndex + 1, block.title, block.score)}</h3>`
     }
     return html
   }
-  const pin = showPy && block.pinyin ? `<div class="pinyin">${block.pinyin}</div>` : ''
   const title = /^[一二三四五六七八九十]+、/.test(block.title)
     ? block.title
     : sectionTitle(flatIndex, block.title, block.score)
-  return `${pin}<h3>${title}</h3>`
+  return showPy ? `<h3>${toRubyHtml(title)}</h3>` : `<h3>${title}</h3>`
 }
 
 const byId = new Map(paper.blocks.map((b) => [b.id, b]))
@@ -125,7 +133,7 @@ const pageHtml = pages
       .join('\n')
     const header =
       pi === 0
-        ? `<h1>${paper.meta.title}</h1>
+        ? `<h1>${paper.meta.title}</h1>${paper.meta.teacherEdition ? '<div class="teacher">【教师卷】</div>' : ''}
 <div class="meta">学校：________ 班级：________ 姓名：________ 日期：${paper.meta.date} 满分：${paper.meta.totalScore}</div>`
         : `<div class="continued">（续）${paper.meta.title}</div>`
     return `<div class="page">
@@ -136,13 +144,24 @@ ${sections}
   })
   .join('\n')
 
+let answerHtml = ''
+if (paper.meta.teacherEdition || paper.meta.showAnswerPage) {
+  const entries = collectPaperAnswers(paper)
+  answerHtml = `<div class="page answer">
+<h1>参考答案</h1>
+<div class="meta">${paper.meta.title}</div>
+${entries.map((e) => `<div class="keep"><h3>${e.label}</h3><p>${e.answers.join('；') || '（略）'}</p></div>`).join('\n')}
+<div class="footer">${pages.length + 1}</div>
+</div>`
+}
+
 const html = `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"/><title>${paper.meta.title}</title>
 <style>
 @page { size: A4; margin: 0; }
 html, body { margin: 0; padding: 0; }
 body {
-  font-family: ${FONT_CSS[paper.meta.fontFamily]};
+  font-family: ${fontCssFor(paper.meta.fontFamily)};
   font-size: ${paper.meta.fontSize}px;
   color: #111;
   -webkit-print-color-adjust: exact;
@@ -160,9 +179,9 @@ body {
 }
 .page:last-child { page-break-after: auto; break-after: auto; }
 h1 { text-align: center; margin: 0 0 8px; font-size: 22px; }
+.teacher { text-align:center; color:#b71c1c; font-weight:700; margin-bottom:6px; }
 .meta { text-align: center; border-bottom: 1px solid #999; padding-bottom: 8px; margin-bottom: 12px; }
 .continued { text-align: center; color: #666; margin-bottom: 10px; }
-.pinyin { font-size: 11px; color: #444; margin-bottom: 2px; }
 .major { margin: 10px 0 6px; font-size: 16px; }
 .sub { margin: 6px 0 8px; font-size: 14px; font-weight: 600; }
 h3 { margin: 10px 0 6px; font-size: 15px; }
@@ -175,9 +194,13 @@ h3 { margin: 10px 0 6px; font-size: 15px; }
 .footer { position: absolute; bottom: 8mm; left: 0; right: 0; text-align: center; font-size: 13px; }
 .svg { display: inline-flex; }
 .center { justify-content: center; width: 100%; }
+.ans { color: #c62828; }
+ruby { ruby-position: over; }
+rt { font-size: 0.55em; color: #444; font-weight: 400; }
 svg { max-width: 100%; height: auto; }
 </style></head><body>
 ${pageHtml}
+${answerHtml}
 </body></html>`
 
 fs.writeFileSync(path.join(outDir, 'sample-paper.html'), html)
@@ -191,4 +214,6 @@ console.log(
   pages.length,
   'showPinyin=',
   paper.meta.showPinyin,
+  'teacher=',
+  paper.meta.teacherEdition,
 )

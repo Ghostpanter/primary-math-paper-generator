@@ -1,4 +1,4 @@
-import type { MentalBlock, MentalConfig, MentalItem, Operator } from '../types/paper'
+import type { MentalBlock, MentalConfig, MentalItem, MentalMode, Operator } from '../types/paper'
 import { uid } from '../types/paper'
 import { createRng, pick, randInt } from './rng'
 
@@ -29,7 +29,7 @@ export function subtractionNeedsBorrow(minuend: number, subtrahend: number): boo
   return false
 }
 
-function formatItem(left: number, op: Operator, right: number, answer: number | string): MentalItem {
+function formatItem(left: number, op: Operator, right: number, answer: number | string, mode: MentalMode = 'fill'): MentalItem {
   return {
     id: uid('q'),
     left,
@@ -37,6 +37,7 @@ function formatItem(left: number, op: Operator, right: number, answer: number | 
     right,
     answer,
     text: `${left}${op}${right}=______`,
+    mode,
   }
 }
 
@@ -50,6 +51,7 @@ function formatChain(tokens: string[], answer: number): MentalItem {
     answer,
     text,
     tokens,
+    mode: 'fill',
   }
 }
 
@@ -138,6 +140,180 @@ function genOne(rng: () => number, config: MentalConfig, op: Operator): MentalIt
   return null
 }
 
+/** 求未知数：如 3+□=8、□-2=5、9-□=4 */
+function genUnknown(rng: () => number, config: MentalConfig): MentalItem | null {
+  const ops = (config.ops.filter((o) => o === '+' || o === '-') as ('+' | '-')[]) || ['+', '-']
+  const op = pick(rng, ops.length ? ops : (['+', '-'] as const))
+  const { min, max } = config
+  for (let attempt = 0; attempt < 80; attempt++) {
+    if (op === '+') {
+      const a = randInt(rng, min, max)
+      const b = randInt(rng, min, max)
+      const sum = a + b
+      if (sum > max * 2) continue
+      const blank = pick(rng, ['left', 'right', 'result'] as const)
+      if (blank === 'left') {
+        return {
+          id: uid('q'),
+          left: a,
+          op: '+',
+          right: b,
+          answer: a,
+          text: `□+${b}=${sum}`,
+          mode: 'unknown',
+          blank: 'left',
+        }
+      }
+      if (blank === 'right') {
+        return {
+          id: uid('q'),
+          left: a,
+          op: '+',
+          right: b,
+          answer: b,
+          text: `${a}+□=${sum}`,
+          mode: 'unknown',
+          blank: 'right',
+        }
+      }
+      return {
+        id: uid('q'),
+        left: a,
+        op: '+',
+        right: b,
+        answer: sum,
+        text: `${a}+${b}=□`,
+        mode: 'unknown',
+        blank: 'result',
+      }
+    }
+    // subtraction
+    let left = randInt(rng, min, max)
+    let right = randInt(rng, min, max)
+    if (left < right) [left, right] = [right, left]
+    const diff = left - right
+    const blank = pick(rng, ['left', 'right', 'result'] as const)
+    if (blank === 'left') {
+      return {
+        id: uid('q'),
+        left,
+        op: '-',
+        right,
+        answer: left,
+        text: `□-${right}=${diff}`,
+        mode: 'unknown',
+        blank: 'left',
+      }
+    }
+    if (blank === 'right') {
+      return {
+        id: uid('q'),
+        left,
+        op: '-',
+        right,
+        answer: right,
+        text: `${left}-□=${diff}`,
+        mode: 'unknown',
+        blank: 'right',
+      }
+    }
+    return {
+      id: uid('q'),
+      left,
+      op: '-',
+      right,
+      answer: diff,
+      text: `${left}-${right}=□`,
+      mode: 'unknown',
+      blank: 'result',
+    }
+  }
+  return null
+}
+
+/** 比大小：3+4○8、9○5+3 等 */
+function genCompare(rng: () => number, config: MentalConfig): MentalItem | null {
+  const { min, max } = config
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const style = pick(rng, [0, 1, 2] as const)
+    if (style === 0) {
+      // a+b ○ c
+      const a = randInt(rng, min, max)
+      const b = randInt(rng, min, max)
+      const c = randInt(rng, min, Math.min(max * 2, a + b + randInt(rng, -3, 3)))
+      const left = a + b
+      const cmp: '>' | '<' | '=' = left > c ? '>' : left < c ? '<' : '='
+      return {
+        id: uid('q'),
+        left: a,
+        op: '+',
+        right: b,
+        answer: cmp,
+        text: `${a}+${b}○${c}`,
+        mode: 'compare',
+        compareAnswer: cmp,
+      }
+    }
+    if (style === 1) {
+      // a ○ b+c
+      const b = randInt(rng, min, max)
+      const c = randInt(rng, min, max)
+      const a = randInt(rng, min, Math.min(max * 2, b + c + randInt(rng, -3, 3)))
+      const right = b + c
+      const cmp: '>' | '<' | '=' = a > right ? '>' : a < right ? '<' : '='
+      return {
+        id: uid('q'),
+        left: a,
+        op: '+',
+        right: b,
+        answer: cmp,
+        text: `${a}○${b}+${c}`,
+        mode: 'compare',
+        compareAnswer: cmp,
+      }
+    }
+    // a-b ○ c
+    let a = randInt(rng, min, max)
+    let b = randInt(rng, min, max)
+    if (a < b) [a, b] = [b, a]
+    const c = randInt(rng, 0, max)
+    const left = a - b
+    const cmp: '>' | '<' | '=' = left > c ? '>' : left < c ? '<' : '='
+    return {
+      id: uid('q'),
+      left: a,
+      op: '-',
+      right: b,
+      answer: cmp,
+      text: `${a}-${b}○${c}`,
+      mode: 'compare',
+      compareAnswer: cmp,
+    }
+  }
+  return null
+}
+
+/** 竖式：文本用多行表示，预览用 pre */
+function genVertical(rng: () => number, config: MentalConfig): MentalItem | null {
+  const ops = (config.ops.filter((o) => o === '+' || o === '-') as ('+' | '-')[]) || ['+', '-']
+  const op = pick(rng, ops.length ? ops : (['+', '-'] as const))
+  const base = genOne(rng, { ...config, chainRatio: 0 }, op)
+  if (!base) return null
+  const a = String(base.left)
+  const b = String(base.right)
+  const width = Math.max(a.length, b.length) + 1
+  const line1 = a.padStart(width, ' ')
+  const line2 = `${op}${b.padStart(width - 1, ' ')}`
+  const bar = '─'.repeat(width)
+  const text = `${line1}\n${line2}\n${bar}\n${' '.repeat(width)}`
+  return {
+    ...base,
+    id: uid('q'),
+    text,
+    mode: 'vertical',
+  }
+}
+
 export const defaultMentalConfig = (): MentalConfig => ({
   ops: ['+', '-'],
   min: 0,
@@ -149,6 +325,8 @@ export const defaultMentalConfig = (): MentalConfig => ({
   mulMax: 9,
   divExact: true,
   chainRatio: 0,
+  mode: 'fill',
+  dedupe: true,
 })
 
 export function generateMentalItems(config: MentalConfig): MentalItem[] {
@@ -156,21 +334,34 @@ export function generateMentalItems(config: MentalConfig): MentalItem[] {
   const rng = createRng(seed)
   const ops = config.ops.length ? config.ops : (['+'] as Operator[])
   const chainRatio = config.chainRatio ?? 0
+  const mode: MentalMode = config.mode ?? 'fill'
+  const dedupe = config.dedupe !== false
   const items: MentalItem[] = []
+  const seen = new Set<string>()
   let guard = 0
-  while (items.length < config.count && guard < config.count * 100) {
+  while (items.length < config.count && guard < config.count * 120) {
     guard++
-    const wantChain = chainRatio > 0 && (ops.includes('+') || ops.includes('-')) && rng() < chainRatio
-    if (wantChain) {
-      const item = genChain(rng, config)
-      if (item) {
-        items.push(item)
-        continue
+    let item: MentalItem | null = null
+    if (mode === 'unknown') {
+      item = genUnknown(rng, config)
+    } else if (mode === 'compare') {
+      item = genCompare(rng, config)
+    } else if (mode === 'vertical') {
+      item = genVertical(rng, config)
+    } else {
+      const wantChain = chainRatio > 0 && (ops.includes('+') || ops.includes('-')) && rng() < chainRatio
+      if (wantChain) {
+        item = genChain(rng, config)
+      }
+      if (!item) {
+        const op = pick(rng, ops)
+        item = genOne(rng, config, op)
       }
     }
-    const op = pick(rng, ops)
-    const item = genOne(rng, config, op)
-    if (item) items.push(item)
+    if (!item) continue
+    if (dedupe && seen.has(item.text)) continue
+    seen.add(item.text)
+    items.push(item)
   }
   return items
 }

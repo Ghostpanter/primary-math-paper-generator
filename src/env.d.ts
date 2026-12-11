@@ -15,6 +15,8 @@ interface ElectronAPI {
     defaultName: string,
     filters?: { name: string; extensions: string[] }[],
   ) => Promise<{ ok: boolean; path?: string; canceled?: boolean; error?: string }>
+  svgToPng?: (svg: string, scale?: number) => Promise<{ ok: boolean; base64?: string; error?: string }>
+  listFonts?: () => Promise<{ ok: boolean; fonts: string[]; error?: string }>
   getPathForFile?: (file: File) => string
 }
 

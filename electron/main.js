@@ -57,7 +57,6 @@ ipcMain.handle('export-pdf', async (_evt, defaultName = '试卷.pdf') => {
     })
     if (canceled || !filePath) return { ok: false, canceled: true }
 
-    // 仅打印试卷区域
     await win.webContents.executeJavaScript(`document.body.classList.add('printing')`)
     const pdf = await win.webContents.printToPDF({
       printBackground: true,
@@ -123,5 +122,44 @@ ipcMain.handle('save-binary', async (_evt, base64, defaultName, filters) => {
     return { ok: true, path: filePath }
   } catch (e) {
     return { ok: false, error: String(e) }
+  }
+})
+
+/** 主进程 SVG→PNG（@resvg/resvg-js），供 Word 导出嵌入 */
+ipcMain.handle('svg-to-png', async (_evt, svg, scale = 2) => {
+  try {
+    const { Resvg } = require('@resvg/resvg-js')
+    const widthMatch = String(svg).match(/\bwidth\s*=\s*["']?(\d+(?:\.\d+)?)/i)
+    const baseW = widthMatch ? Number(widthMatch[1]) : 120
+    const targetW = Math.max(40, Math.round(baseW * (scale || 2)))
+    const resvg = new Resvg(String(svg), {
+      fitTo: { mode: 'width', value: targetW },
+      background: 'white',
+    })
+    const pngData = resvg.render().asPng()
+    return { ok: true, base64: Buffer.from(pngData).toString('base64') }
+  } catch (e) {
+    return { ok: false, error: String(e) }
+  }
+})
+
+/** 列出本机已安装字体 */
+ipcMain.handle('list-fonts', async () => {
+  try {
+    const fontList = require('font-list')
+    const fonts = await fontList.getFonts({ disableQuoting: true })
+    const cleaned = (fonts || [])
+      .map((f) => String(f).replace(/^"|"$/g, '').trim())
+      .filter(Boolean)
+    // 中文字体优先排前
+    const cn = cleaned.filter((f) => /[\u4e00-\u9fff]|SimSun|SimHei|KaiTi|Microsoft YaHei|FangSong|Noto Sans CJK|Noto Serif CJK|PingFang|Source Han/i.test(f))
+    const rest = cleaned.filter((f) => !cn.includes(f))
+    return { ok: true, fonts: [...new Set([...cn, ...rest])] }
+  } catch (e) {
+    return {
+      ok: false,
+      error: String(e),
+      fonts: ['宋体', '楷体', '黑体', '微软雅黑'],
+    }
   }
 })
