@@ -1,7 +1,7 @@
 {
   "name": "primary-math-paper-generator",
-  "version": "1.2.0",
-  "description": "小学数学试卷生成器 v1.2 - 拼音ruby/真实高度分页/resvg Word图/系统字体/教师卷/撤销重做/口算扩展/视觉回归/模板库",
+  "version": "1.2.1",
+  "description": "小学数学试卷生成器 v1.2.1 - 可编辑页眉页脚/自定义题/图片矢量化/全题型编辑/课程模型分组",
   "main": "electron/main.js",
   "author": "Ghostpanter",
   "license": "MIT",
@@ -60,6 +60,7 @@
     "@vueuse/core": "^15.1.0",
     "docx": "^9.1.0",
     "font-list": "^2.1.0",
+    "imagetracerjs": "^1.2.6",
     "pinia": "^4.1.0",
     "pinyin-pro": "^3.29.5",
     "vue": "^3.4.0",

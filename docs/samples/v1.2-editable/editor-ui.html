@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/><title>编辑界面示意</title>
+<style>
+body{margin:0;font-family:"Microsoft YaHei",sans-serif;background:#cfd8dc}
+.app{display:flex;height:100vh}
+.panel{width:240px;background:#fafafa;padding:12px;border-right:1px solid #ddd;overflow:auto}
+.center{flex:1;padding:20px;display:flex;justify-content:center;align-items:flex-start}
+.right{width:260px;background:#fafafa;padding:12px;border-left:1px solid #ddd}
+h3{font-size:14px;margin:10px 0}
+.btn{display:block;width:100%;margin:4px 0;padding:8px;border:1px solid #a5d6a7;background:#e8f5e9;border-radius:6px;text-align:left}
+.btn.blue{background:#e3f2fd;border-color:#90caf9;font-weight:600}
+.paper{width:420px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:16px;position:relative}
+.chrome{display:grid;grid-template-columns:1fr 2fr 1fr;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px}
+.field{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:12px}
+input,textarea,select{padding:4px 6px;border:1px solid #ccc;border-radius:4px}
+.modal{position:absolute;inset:40px 40px auto;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:16px;max-width:520px}
+.modal h3{margin-top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid #e0e0e0;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
+.primary{background:#2e7d32;color:#fff;border:none;padding:6px 14px;border-radius:6px}
+.group{border:1px solid #e0e0e0;border-radius:8px;padding:8px;margin:8px 0;background:#fff}
+.badge{display:inline-block;background:#1565c0;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}
+</style></head><body>
+<div class="app">
+  <aside class="panel">
+    <h3>按课程内容 · 考卷模型</h3>
+    <div class="group"><b>计算</b><button class="btn">计算专练卷</button><button class="btn">一年级口算专练</button></div>
+    <div class="group"><b>图形与几何</b><button class="btn">图形与几何卷</button></div>
+    <div class="group"><b>观察物体/积木</b><button class="btn">观察物体与积木卷</button></div>
+    <div class="group"><b>找规律</b><button class="btn">找规律专练卷</button></div>
+    <div class="group"><b>综合卷</b><button class="btn">一年级综合参考卷</button></div>
+    <button class="btn blue">＋ 自定义题目</button>
+  </aside>
+  <main class="center">
+    <div class="paper">
+      <div class="chrome"><span>实验小学</span><span style="text-align:center">一年级数学参考练习卷</span><span style="text-align:right">满分100</span></div>
+      <div style="text-align:center;font-size:12px;margin-bottom:8px">学校：________ 班级：________ 姓名：________</div>
+      <div><b>一、算一算。（24分）</b></div>
+      <div style="font-size:13px;margin:8px 0">1. 直接写出得数 …</div>
+      <div class="modal">
+        <h3>编辑题目 · custom <span class="badge">可编辑内容+布局</span></h3>
+        <div class="row">
+          <label class="field">标题 <input value="自定义·看图填空" /></label>
+          <label class="field">分值 <input value="6" /></label>
+        </div>
+        <label class="field">题干说明 <textarea rows="2">请根据题意选择正确答案。</textarea></label>
+        <div class="card">
+          <b>布局</b>
+          <div class="row">
+            <label class="field">每行列数 <input value="1" /></label>
+            <label class="field">图形缩放 <input value="1.2" /></label>
+          </div>
+          <label class="field">小题题干 <input value="图中一共有几个小正方体？" /></label>
+          <label class="field">选项 <input value="3，4，5，6" /></label>
+          <label class="field">答案 <input value="4" /></label>
+          <button class="primary">插入图片并矢量化</button>
+        </div>
+        <div style="text-align:right;margin-top:10px"><button class="primary">保存</button></div>
+      </div>
+    </div>
+  </main>
+  <aside class="right">
+    <h3>页眉页脚</h3>
+    <label class="field">续页前缀 <input value="（续）" /></label>
+    <label class="field">首页页眉中 <input value="{{title}}" /></label>
+    <label class="field">续页页眉中 <input value="{{continue}}{{title}}" /></label>
+    <label class="field">页脚中 <input value="{{page}} / {{pages}}" /></label>
+    <h3>试卷属性</h3>
+    <label class="field">标题 <input value="一年级数学参考练习卷" /></label>
+    <label class="field">学校 <input value="实验小学" /></label>
+  </aside>
+</div>
+</body></html>

@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "一年级数学参考练习卷",
+    "school": "",
+    "className": "",
+    "studentName": "",
+    "date": "2026-12-11",
+    "totalScore": "100",
+    "fontFamily": "宋体",
+    "fontSize": 14,
+    "showPinyin": false,
+    "teacherEdition": false,
+    "showAnswerPage": false,
+    "chrome": {
+      "firstHeader": {
+        "left": "实验小学",
+        "center": "{{title}}",
+        "right": "满分{{score}}"
+      },
+      "continueHeader": {
+        "left": "",
+        "center": "{{continue}}{{title}}",
+        "right": "第{{page}}页"
+      },
+      "firstFooter": {
+        "left": "姓名：________",
+        "center": "{{page}} / {{pages}}",
+        "right": ""
+      },
+      "continueFooter": {
+        "left": "",
+        "center": "{{page}} / {{pages}}",
+        "right": ""
+      },
+      "showMetaRow": true,
+      "continuePrefix": "（续）"
+    }
+  },
+  "blocks": [
+    {
+      "id": "mental_mxj3oqrz_sy5s3k",
+      "type": "mental",
+      "title": "直接写出得数",
+      "score": 12,
+      "config": {
+        "ops": [
+          "+",
+          "-"
+        ],
+        "min": 0,
+        "max": 10,
+        "count": 12,
+        "columns": 4,
+        "requireCarry": null,
+        "requireBorrow": null,
+        "mulMax": 9,
+        "divExact": true,
+        "chainRatio": 0.4,
+        "mode": "fill",
+        "dedupe": true,
+        "title": "直接写出得数",
+        "score": 12,
+        "seed": 20261212
+      },
+      "items": [
+        {
+          "id": "q_mxj3oqrz_gj5aat",
+          "left": 10,
+          "op": "+",
+          "right": 7,
+          "answer": 20,
+          "text": "10+7+3=______",
+          "tokens": [
+            "10",
+            "+",
+            "7",
+            "+",
+            "3"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_yrbbcd",
+          "left": 6,
+          "op": "+",
+          "right": 8,
+          "answer": 20,
+          "text": "6+8+6=______",
+          "tokens": [
+            "6",
+            "+",
+            "8",
+            "+",
+            "6"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_di3pq7",
+          "left": 0,
+          "op": "+",
+          "right": 4,
+          "answer": 10,
+          "text": "0+4+6=______",
+          "tokens": [
+            "0",
+            "+",
+            "4",
+            "+",
+            "6"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_m3xv21",
+          "left": 3,
+          "op": "+",
+          "right": 2,
+          "answer": 5,
+          "text": "3+2=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_7w3u1g",
+          "left": 0,
+          "op": "+",
+          "right": 6,
+          "answer": 6,
+          "text": "0+6=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_zzz1mr",
+          "left": 7,
+          "op": "-",
+          "right": 3,
+          "answer": 4,
+          "text": "7-3+0=______",
+          "tokens": [
+            "7",
+            "-",
+            "3",
+            "+",
+            "0"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_ll7zk7",
+          "left": 5,
+          "op": "+",
+          "right": 8,
+          "answer": 13,
+          "text": "5+8=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_tweocs",
+          "left": 10,
+          "op": "-",
+          "right": 7,
+          "answer": 3,
+          "text": "10-7=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_6flsf3",
+          "left": 7,
+          "op": "-",
+          "right": 2,
+          "answer": 5,
+          "text": "7-2=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_v4bs8q",
+          "left": 3,
+          "op": "-",
+          "right": 1,
+          "answer": 2,
+          "text": "3-1=______",
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_ppa8kh",
+          "left": 8,
+          "op": "-",
+          "right": 1,
+          "answer": 3,
+          "text": "8-1-4=______",
+          "tokens": [
+            "8",
+            "-",
+            "1",
+            "-",
+            "4"
+          ],
+          "mode": "fill"
+        },
+        {
+          "id": "q_mxj3oqrz_urr9z9",
+          "left": 10,
+          "op": "+",
+          "right": 5,
+          "answer": 15,
+          "text": "10+5=______",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "trainblk_mxj3oqs0_f5uq3f",
+      "type": "train",
+      "title": "看谁算得又对又快",
+      "score": 8,
+      "config": {
+        "count": 2,
+        "cars": 5,
+        "minStart": 3,
+        "maxStart": 9,
+        "maxStep": 6,
+        "allowZero": true,
+        "title": "看谁算得又对又快",
+        "score": 8,
+        "seed": 20261213
+      },
+      "items": [
+        {
+          "id": "train_mxj3oqs0_z6hcb7",
+          "start": 7,
+          "ops": [
+            {
+              "op": "+",
+              "value": 4
+            },
+            {
+              "op": "+",
+              "value": 2
+            },
+            {
+              "op": "-",
+              "value": 1
+            },
+            {
+              "op": "+",
+              "value": 4
+            },
+            {
+              "op": "+",
+              "value": 5
+            }
+          ],
+          "answers": [
+            11,
+            13,
+            12,
+            16,
+            21
+          ],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"356\" height=\"72\" viewBox=\"0 0 356 72\"><g transform=\"translate(6,8)\">\n    <rect x=\"8\" y=\"18\" width=\"50\" height=\"32\" rx=\"4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"20\" cy=\"52\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"46\" cy=\"52\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"28\" cy=\"30\" r=\"10\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"24\" cy=\"28\" r=\"1.5\" fill=\"#111\"/><circle cx=\"32\" cy=\"28\" r=\"1.5\" fill=\"#111\"/>\n    <path d=\"M22 34 Q28 38 34 34\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"26\" width=\"10\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"33\" y=\"16\" text-anchor=\"middle\" font-size=\"16\" font-family=\"SimSun, serif\">7</text>\n  </g><g transform=\"translate(76,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">+4</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(130,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">+2</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(184,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">-1</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(238,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">+4</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(292,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">+5</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g></svg>"
+        },
+        {
+          "id": "train_mxj3oqs0_q705ne",
+          "start": 6,
+          "ops": [
+            {
+              "op": "-",
+              "value": 0
+            },
+            {
+              "op": "-",
+              "value": 5
+            },
+            {
+              "op": "-",
+              "value": 0
+            },
+            {
+              "op": "+",
+              "value": 6
+            },
+            {
+              "op": "-",
+              "value": 0
+            }
+          ],
+          "answers": [
+            6,
+            1,
+            1,
+            7,
+            7
+          ],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"356\" height=\"72\" viewBox=\"0 0 356 72\"><g transform=\"translate(6,8)\">\n    <rect x=\"8\" y=\"18\" width=\"50\" height=\"32\" rx=\"4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"20\" cy=\"52\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"46\" cy=\"52\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"28\" cy=\"30\" r=\"10\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.4\"/>\n    <circle cx=\"24\" cy=\"28\" r=\"1.5\" fill=\"#111\"/><circle cx=\"32\" cy=\"28\" r=\"1.5\" fill=\"#111\"/>\n    <path d=\"M22 34 Q28 38 34 34\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"26\" width=\"10\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"33\" y=\"16\" text-anchor=\"middle\" font-size=\"16\" font-family=\"SimSun, serif\">6</text>\n  </g><g transform=\"translate(76,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">-0</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(130,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">-5</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(184,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">-0</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(238,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">+6</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g><g transform=\"translate(292,8)\">\n      <line x1=\"0\" y1=\"34\" x2=\"6\" y2=\"34\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"6\" y=\"14\" width=\"42\" height=\"36\" rx=\"3\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <rect x=\"14\" y=\"22\" width=\"26\" height=\"20\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n      <text x=\"27\" y=\"12\" text-anchor=\"middle\" font-size=\"13\" font-family=\"SimSun, serif\">-0</text>\n      <circle cx=\"16\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n      <circle cx=\"38\" cy=\"54\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    </g></svg>"
+        }
+      ]
+    },
+    {
+      "id": "connect_mxj3oqs0_ifm4dk",
+      "type": "connect",
+      "title": "连一连",
+      "score": 4,
+      "config": {
+        "count": 4,
+        "max": 10,
+        "chain": true,
+        "seed": 20261214,
+        "title": "连一连",
+        "score": 4
+      },
+      "item": {
+        "id": "conn_mxj3oqs0_esmof8",
+        "expressions": [
+          {
+            "text": "7-7+5",
+            "answer": 5
+          },
+          {
+            "text": "1+6+3",
+            "answer": 10
+          },
+          {
+            "text": "7+0",
+            "answer": 7
+          },
+          {
+            "text": "9+10-0",
+            "answer": 19
+          }
+        ],
+        "answers": [
+          19,
+          10,
+          7,
+          5
+        ],
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"160\" viewBox=\"0 0 400 160\"><g transform=\"translate(0,0)\">\n    <circle cx=\"45\" cy=\"38\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"38\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <circle cx=\"52\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <path d=\"M38 44 Q45 50 52 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <line x1=\"45\" y1=\"56\" x2=\"45\" y2=\"72\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"30\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"60\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"34\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"56\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <rect x=\"8\" y=\"4\" width=\"74\" height=\"20\" rx=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"45\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-family=\"serif\">7-7+5</text>\n    <text x=\"45\" y=\"98\" text-anchor=\"middle\" font-size=\"9\" fill=\"#666\">🐵</text>\n  </g><g transform=\"translate(100,0)\">\n    <circle cx=\"45\" cy=\"38\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"38\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <circle cx=\"52\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <path d=\"M38 44 Q45 50 52 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <line x1=\"45\" y1=\"56\" x2=\"45\" y2=\"72\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"30\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"60\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"34\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"56\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <rect x=\"8\" y=\"4\" width=\"74\" height=\"20\" rx=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"45\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-family=\"serif\">1+6+3</text>\n    <text x=\"45\" y=\"98\" text-anchor=\"middle\" font-size=\"9\" fill=\"#666\">🐻</text>\n  </g><g transform=\"translate(200,0)\">\n    <circle cx=\"45\" cy=\"38\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"38\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <circle cx=\"52\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <path d=\"M38 44 Q45 50 52 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <line x1=\"45\" y1=\"56\" x2=\"45\" y2=\"72\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"30\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"60\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"34\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"56\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <rect x=\"8\" y=\"4\" width=\"74\" height=\"20\" rx=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"45\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-family=\"serif\">7+0</text>\n    <text x=\"45\" y=\"98\" text-anchor=\"middle\" font-size=\"9\" fill=\"#666\">🐰</text>\n  </g><g transform=\"translate(300,0)\">\n    <circle cx=\"45\" cy=\"38\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <circle cx=\"38\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <circle cx=\"52\" cy=\"35\" r=\"2\" fill=\"#111\"/>\n    <path d=\"M38 44 Q45 50 52 44\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <line x1=\"45\" y1=\"56\" x2=\"45\" y2=\"72\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"30\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"62\" x2=\"60\" y2=\"70\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"34\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"72\" x2=\"56\" y2=\"88\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <rect x=\"8\" y=\"4\" width=\"74\" height=\"20\" rx=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\"/>\n    <text x=\"45\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-family=\"serif\">9+10-0</text>\n    <text x=\"45\" y=\"98\" text-anchor=\"middle\" font-size=\"9\" fill=\"#666\">🐸</text>\n  </g><g transform=\"translate(28,110)\">\n    <circle cx=\"22\" cy=\"22\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"16\" font-family=\"serif\">19</text>\n  </g><g transform=\"translate(128,110)\">\n    <circle cx=\"22\" cy=\"22\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"16\" font-family=\"serif\">10</text>\n  </g><g transform=\"translate(228,110)\">\n    <circle cx=\"22\" cy=\"22\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"16\" font-family=\"serif\">7</text>\n  </g><g transform=\"translate(328,110)\">\n    <circle cx=\"22\" cy=\"22\" r=\"18\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n    <text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"16\" font-family=\"serif\">5</text>\n  </g></svg>"
+      }
+    },
+    {
+      "id": "solids_mxj3oqs0_28icth",
+      "type": "solids",
+      "title": "圈一圈，画一画，填一填",
+      "score": 10,
+      "config": {
+        "count": 8,
+        "seed": 20261215,
+        "title": "圈一圈，画一画，填一填",
+        "score": 10
+      },
+      "kinds": [
+        "cube",
+        "cuboid",
+        "sphere",
+        "cylinder",
+        "sphere",
+        "cylinder",
+        "sphere",
+        "cuboid"
+      ],
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"64\" viewBox=\"0 0 512 64\"><g transform=\"translate(4,4)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(68,4)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(132,4)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g><g transform=\"translate(196,4)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(260,4)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g><g transform=\"translate(324,4)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(388,4)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g><g transform=\"translate(452,4)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>",
+      "questions": [
+        {
+          "id": "sq_mxj3oqs0_jfxn6t",
+          "text": "一共有（  ）个圆柱。",
+          "answer": "2"
+        },
+        {
+          "id": "sq_mxj3oqs0_6z5ka8",
+          "text": "从右边数，第（  ）个是长方体。",
+          "answer": "1"
+        },
+        {
+          "id": "sq_mxj3oqs0_ucrk7l",
+          "text": "圈出从左边数第 4 个图形。",
+          "answer": "圆柱"
+        },
+        {
+          "id": "sq_mxj3oqs0_ghnu35",
+          "text": "球有（  ）个，圆柱有（  ）个。",
+          "answer": "3,2"
+        }
+      ]
+    },
+    {
+      "id": "bmatch_mxj3oqs6_39ck7u",
+      "type": "blocks-match",
+      "title": "哪两块可以拼成？",
+      "score": 8,
+      "config": {
+        "mode": "pieces",
+        "candidates": 4,
+        "seed": 20261216,
+        "title": "哪两块可以拼成？",
+        "score": 8
+      },
+      "targetSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"93\" height=\"66\" viewBox=\"0 0 93 66\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"33.00,16.50 44.00,22.00 44.00,11.00 33.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,22.00 33.00,27.50 33.00,16.50 44.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,5.50 44.00,11.00 33.00,16.50 22.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,22.00 33.00,27.50 33.00,16.50 22.00,11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,27.50 22.00,33.00 22.00,22.00 33.00,16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 33.00,16.50 22.00,22.00 11.00,16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"44.00,22.00 55.00,27.50 55.00,16.50 44.00,11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"55.00,27.50 44.00,33.00 44.00,22.00 55.00,16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,11.00 55.00,16.50 44.00,22.00 33.00,16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,27.50 22.00,33.00 22.00,22.00 11.00,16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,33.00 11.00,38.50 11.00,27.50 22.00,22.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 22.00,22.00 11.00,27.50 0.00,22.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"55.00,27.50 66.00,33.00 66.00,22.00 55.00,16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"66.00,33.00 55.00,38.50 55.00,27.50 66.00,22.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"55.00,16.50 66.00,22.00 55.00,27.50 44.00,22.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+      "candidateSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\" viewBox=\"0 0 60 60\"><g transform=\"translate(30,30)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,-11.00 11.00,-5.50 11.00,-16.50 0.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 0.00,0.00 0.00,-11.00 11.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-22.00 11.00,-16.50 0.00,-11.00 -11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,-5.50 0.00,0.00 0.00,-11.00 -11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -11.00,5.50 -11.00,-5.50 0.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-16.50 0.00,-11.00 -11.00,-5.50 -22.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,-5.50 22.00,0.00 22.00,-11.00 11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 11.00,5.50 11.00,-5.50 22.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 22.00,-11.00 11.00,-5.50 0.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\" viewBox=\"0 0 60 60\"><g transform=\"translate(19,41)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,41)\"><polygon points=\"0.00,-11.00 11.00,-5.50 11.00,-16.50 0.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 0.00,0.00 0.00,-11.00 11.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-22.00 11.00,-16.50 0.00,-11.00 -11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,41)\"><polygon points=\"0.00,-22.00 11.00,-16.50 11.00,-27.50 0.00,-33.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 0.00,-11.00 0.00,-22.00 11.00,-27.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-33.00 11.00,-27.50 0.00,-22.00 -11.00,-27.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,41)\"><polygon points=\"11.00,-5.50 22.00,0.00 22.00,-11.00 11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 11.00,5.50 11.00,-5.50 22.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 22.00,-11.00 11.00,-5.50 0.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,41)\"><polygon points=\"11.00,-16.50 22.00,-11.00 22.00,-22.00 11.00,-27.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,-11.00 11.00,-5.50 11.00,-16.50 22.00,-22.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-27.50 22.00,-22.00 11.00,-16.50 0.00,-22.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,41)\"><polygon points=\"22.00,-11.00 33.00,-5.50 33.00,-16.50 22.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,-5.50 22.00,0.00 22.00,-11.00 33.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,-22.00 33.00,-16.50 22.00,-11.00 11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"49\" height=\"44\" viewBox=\"0 0 49 44\"><g transform=\"translate(30,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"93\" height=\"66\" viewBox=\"0 0 93 66\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"44.00,22.00 55.00,27.50 55.00,16.50 44.00,11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"55.00,27.50 44.00,33.00 44.00,22.00 55.00,16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,11.00 55.00,16.50 44.00,22.00 33.00,16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,27.50 22.00,33.00 22.00,22.00 11.00,16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,33.00 11.00,38.50 11.00,27.50 22.00,22.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 22.00,22.00 11.00,27.50 0.00,22.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"55.00,27.50 66.00,33.00 66.00,22.00 55.00,16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"66.00,33.00 55.00,38.50 55.00,27.50 66.00,22.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"55.00,16.50 66.00,22.00 55.00,27.50 44.00,22.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answerIndexes": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "compose_mxj3oqs8_kf0r7s",
+      "type": "compose",
+      "title": "下面组合图形分别是用哪些图形拼搭成的？",
+      "score": 8,
+      "config": {
+        "count": 4,
+        "seed": 20261218,
+        "title": "下面组合图形分别是用哪些图形拼搭成的？",
+        "score": 8
+      },
+      "targetSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"64\" viewBox=\"0 0 120 64\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"64\" viewBox=\"0 0 120 64\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"64\" viewBox=\"0 0 120 64\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"64\" viewBox=\"0 0 120 64\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>"
+      ],
+      "optionSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"150\" height=\"76\" viewBox=\"0 0 150 76\">\n        <rect x=\"1\" y=\"1\" width=\"148\" height=\"74\" rx=\"14\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <g transform=\"translate(8,6)\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></g>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"150\" height=\"76\" viewBox=\"0 0 150 76\">\n        <rect x=\"1\" y=\"1\" width=\"148\" height=\"74\" rx=\"14\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <g transform=\"translate(8,6)\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(96, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></g>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"150\" height=\"76\" viewBox=\"0 0 150 76\">\n        <rect x=\"1\" y=\"1\" width=\"148\" height=\"74\" rx=\"14\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <g transform=\"translate(8,6)\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></g>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"150\" height=\"76\" viewBox=\"0 0 150 76\">\n        <rect x=\"1\" y=\"1\" width=\"148\" height=\"74\" rx=\"14\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <g transform=\"translate(8,6)\"><g transform=\"translate(0, 4) scale(0.9)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g><g transform=\"translate(48, 4) scale(0.9)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></g>\n      </svg>"
+      ],
+      "optionLabels": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answerIndexes": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pack_mxj3oqs8_pj2nz9",
+      "type": "packaging",
+      "title": "为下列各物品选择最合适的包装盒",
+      "score": 6,
+      "config": {
+        "count": 3,
+        "seed": 20261219,
+        "title": "为下列各物品选择最合适的包装盒",
+        "score": 6
+      },
+      "itemLabels": [
+        "皮球",
+        "文具盒",
+        "瓶子"
+      ],
+      "itemSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>"
+      ],
+      "boxSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"52\" height=\"52\" viewBox=\"0 0 80 80\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>"
+      ],
+      "boxLabels": [
+        "正方体",
+        "长方体",
+        "球",
+        "圆柱"
+      ],
+      "answerIndexes": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "pattern_mxj3oqs8_78ub7z",
+      "type": "pattern",
+      "title": "接下来应该摆什么？圈出正确答案",
+      "score": 6,
+      "config": {
+        "count": 2,
+        "seed": 20261220,
+        "title": "接下来应该摆什么？圈出正确答案",
+        "score": 6
+      },
+      "items": [
+        {
+          "id": "pat_mxj3oqs8_1ww5c2",
+          "sequenceSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"64\" viewBox=\"0 0 320 64\"><g transform=\"translate(4,4)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(68,4)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(132,4)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g><g transform=\"translate(196,4)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g><g transform=\"translate(260,4)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g></svg>",
+          "choiceSvgs": [
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 80 80\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 80 80\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 80 80\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 80 80\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </svg>"
+          ],
+          "answerIndex": 2,
+          "kind": "solids"
+        },
+        {
+          "id": "pat_mxj3oqs8_jlfvsx",
+          "sequenceSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"350\" height=\"70\" viewBox=\"0 0 350 70\"><g transform=\"translate(0,0)\"><g transform=\"translate(15,15)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(70,0)\"><g transform=\"translate(15,15)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(15,15)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(140,0)\"><g transform=\"translate(29,15)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(29,15)\"><polygon points=\"-7.00,3.50 0.00,7.00 0.00,0.00 -7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,7.00 -7.00,10.50 -7.00,3.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-3.50 0.00,0.00 -7.00,3.50 -14.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(29,15)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(29,15)\"><polygon points=\"-14.00,7.00 -7.00,10.50 -7.00,3.50 -14.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,10.50 -14.00,14.00 -14.00,7.00 -7.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-14.00,0.00 -7.00,3.50 -14.00,7.00 -21.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(29,15)\"><polygon points=\"14.00,7.00 21.00,10.50 21.00,3.50 14.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"21.00,10.50 14.00,14.00 14.00,7.00 21.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 21.00,3.50 14.00,7.00 7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(210,0)\"><g transform=\"translate(15,15)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(280,0)\"><g transform=\"translate(15,15)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(15,15)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></g></svg>",
+          "choiceSvgs": [
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"48\" viewBox=\"0 0 32 48\"><g transform=\"translate(16,32)\"><polygon points=\"0.00,0.00 8.00,4.00 8.00,-4.00 0.00,-8.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,4.00 0.00,8.00 0.00,0.00 8.00,-4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-8.00 8.00,-4.00 0.00,0.00 -8.00,-4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(16,32)\"><polygon points=\"0.00,-8.00 8.00,-4.00 8.00,-12.00 0.00,-16.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,-4.00 0.00,0.00 0.00,-8.00 8.00,-12.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-16.00 8.00,-12.00 0.00,-8.00 -8.00,-12.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(16,32)\"><polygon points=\"0.00,-16.00 8.00,-12.00 8.00,-20.00 0.00,-24.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,-12.00 0.00,-8.00 0.00,-16.00 8.00,-20.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-24.00 8.00,-20.00 0.00,-16.00 -8.00,-20.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"40\" viewBox=\"0 0 48 40\"><g transform=\"translate(24,16)\"><polygon points=\"0.00,0.00 8.00,4.00 8.00,-4.00 0.00,-8.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,4.00 0.00,8.00 0.00,0.00 8.00,-4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-8.00 8.00,-4.00 0.00,0.00 -8.00,-4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(24,16)\"><polygon points=\"-8.00,4.00 0.00,8.00 0.00,0.00 -8.00,-4.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,8.00 -8.00,12.00 -8.00,4.00 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-8.00,-4.00 0.00,0.00 -8.00,4.00 -16.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(24,16)\"><polygon points=\"8.00,4.00 16.00,8.00 16.00,0.00 8.00,-4.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"16.00,8.00 8.00,12.00 8.00,4.00 16.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,-4.00 16.00,0.00 8.00,4.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(24,16)\"><polygon points=\"0.00,8.00 8.00,12.00 8.00,4.00 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,12.00 0.00,16.00 0.00,8.00 8.00,4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 8.00,4.00 0.00,8.00 -8.00,4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"40\" viewBox=\"0 0 64 40\"><g transform=\"translate(32,16)\"><polygon points=\"0.00,0.00 8.00,4.00 8.00,-4.00 0.00,-8.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,4.00 0.00,8.00 0.00,0.00 8.00,-4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-8.00 8.00,-4.00 0.00,0.00 -8.00,-4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(32,16)\"><polygon points=\"-8.00,4.00 0.00,8.00 0.00,0.00 -8.00,-4.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,8.00 -8.00,12.00 -8.00,4.00 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-8.00,-4.00 0.00,0.00 -8.00,4.00 -16.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(32,16)\"><polygon points=\"8.00,4.00 16.00,8.00 16.00,0.00 8.00,-4.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"16.00,8.00 8.00,12.00 8.00,4.00 16.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,-4.00 16.00,0.00 8.00,4.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(32,16)\"><polygon points=\"-16.00,8.00 -8.00,12.00 -8.00,4.00 -16.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-8.00,12.00 -16.00,16.00 -16.00,8.00 -8.00,4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-16.00,0.00 -8.00,4.00 -16.00,8.00 -24.00,4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(32,16)\"><polygon points=\"16.00,8.00 24.00,12.00 24.00,4.00 16.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"24.00,12.00 16.00,16.00 16.00,8.00 24.00,4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"16.00,0.00 24.00,4.00 16.00,8.00 8.00,4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"40\" viewBox=\"0 0 48 40\"><g transform=\"translate(16,16)\"><polygon points=\"0.00,0.00 8.00,4.00 8.00,-4.00 0.00,-8.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,4.00 0.00,8.00 0.00,0.00 8.00,-4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-8.00 8.00,-4.00 0.00,0.00 -8.00,-4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(16,16)\"><polygon points=\"8.00,4.00 16.00,8.00 16.00,0.00 8.00,-4.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"16.00,8.00 8.00,12.00 8.00,4.00 16.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"8.00,-4.00 16.00,0.00 8.00,4.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(16,16)\"><polygon points=\"16.00,8.00 24.00,12.00 24.00,4.00 16.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"24.00,12.00 16.00,16.00 16.00,8.00 24.00,4.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"16.00,0.00 24.00,4.00 16.00,8.00 8.00,4.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>"
+          ],
+          "answerIndex": 2,
+          "kind": "blocks"
+        }
+      ]
+    },
+    {
+      "id": "bmatch_mxj3oqs7_kjmyuw",
+      "type": "blocks-match",
+      "title": "哪两堆可以拼成目标图形？",
+      "score": 8,
+      "config": {
+        "mode": "piles",
+        "candidates": 4,
+        "seed": 20261217,
+        "title": "哪两堆可以拼成目标图形？",
+        "score": 8
+      },
+      "targetSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"82\" height=\"60\" viewBox=\"0 0 82 60\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"33.00,16.50 44.00,22.00 44.00,11.00 33.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,22.00 33.00,27.50 33.00,16.50 44.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,5.50 44.00,11.00 33.00,16.50 22.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"44.00,22.00 55.00,27.50 55.00,16.50 44.00,11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"55.00,27.50 44.00,33.00 44.00,22.00 55.00,16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,11.00 55.00,16.50 44.00,22.00 33.00,16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+      "candidateSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"71\" height=\"55\" viewBox=\"0 0 71 55\"><g transform=\"translate(30,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,16.50 22.00,22.00 22.00,11.00 11.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,22.00 11.00,27.50 11.00,16.50 22.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 22.00,11.00 11.00,16.50 0.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"71\" height=\"55\" viewBox=\"0 0 71 55\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"33.00,16.50 44.00,22.00 44.00,11.00 33.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,22.00 33.00,27.50 33.00,16.50 44.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,5.50 44.00,11.00 33.00,16.50 22.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"71\" height=\"55\" viewBox=\"0 0 71 55\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"33.00,16.50 44.00,22.00 44.00,11.00 33.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"44.00,22.00 33.00,27.50 33.00,16.50 44.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,5.50 44.00,11.00 33.00,16.50 22.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"49\" height=\"44\" viewBox=\"0 0 49 44\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answerIndexes": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "blayer_mxj3oqs9_xefghp",
+      "type": "blocks-layers",
+      "title": "把左边积木的上下层分开，能得到右边哪两个物体？",
+      "score": 8,
+      "config": {
+        "candidates": 4,
+        "seed": 20261221,
+        "title": "把左边积木的上下层分开，能得到右边哪两个物体？",
+        "score": 8
+      },
+      "sourceSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"71\" height=\"55\" viewBox=\"0 0 71 55\"><g transform=\"translate(30,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,16.50 22.00,22.00 22.00,11.00 11.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,22.00 11.00,27.50 11.00,16.50 22.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 22.00,11.00 11.00,16.50 0.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+      "candidateSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"49\" height=\"44\" viewBox=\"0 0 49 44\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"49\" viewBox=\"0 0 60 49\"><g transform=\"translate(19,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(19,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"71\" height=\"55\" viewBox=\"0 0 71 55\"><g transform=\"translate(30,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"22.00,11.00 33.00,16.50 33.00,5.50 22.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"33.00,16.50 22.00,22.00 22.00,11.00 33.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 33.00,5.50 22.00,11.00 11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,16.50 22.00,22.00 22.00,11.00 11.00,5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,22.00 11.00,27.50 11.00,16.50 22.00,11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 22.00,11.00 11.00,16.50 0.00,11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"49\" viewBox=\"0 0 60 49\"><g transform=\"translate(30,19)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,19)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>"
+      ],
+      "answerIndexes": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "bconn_mxj3oqsa_b0huvr",
+      "type": "blocks-connect",
+      "title": "把下面的组合物体与它所用的积木连起来",
+      "score": 8,
+      "config": {
+        "count": 4,
+        "seed": 20261222,
+        "title": "把下面的组合物体与它所用的积木连起来",
+        "score": 8
+      },
+      "topSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"70\" height=\"70\" viewBox=\"0 0 70 70\">\n      <rect x=\"2\" y=\"2\" width=\"66\" height=\"66\" rx=\"12\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <g transform=\"translate(7,7)\">\n        <circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"40\" rx=\"26\" ry=\"10\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\"/>\n        <path d=\"M40 14 C52 22 52 58 40 66\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\"0.7\"/>\n      </g>\n    </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"70\" height=\"70\" viewBox=\"0 0 70 70\">\n      <rect x=\"2\" y=\"2\" width=\"66\" height=\"66\" rx=\"12\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <g transform=\"translate(7,7)\">\n        <ellipse cx=\"40\" cy=\"22\" rx=\"18\" ry=\"8\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M22 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <path d=\"M58 22 V52\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <ellipse cx=\"40\" cy=\"52\" rx=\"18\" ry=\"8\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g>\n    </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"70\" height=\"70\" viewBox=\"0 0 70 70\">\n      <rect x=\"2\" y=\"2\" width=\"66\" height=\"66\" rx=\"12\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <g transform=\"translate(7,7)\">\n        <polygon points=\"14,32 44,18 66,28 36,42\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"14,32 36,42 36,62 14,52\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"36,42 66,28 66,48 36,62\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g>\n    </svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"70\" height=\"70\" viewBox=\"0 0 70 70\">\n      <rect x=\"2\" y=\"2\" width=\"66\" height=\"66\" rx=\"12\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      <g transform=\"translate(7,7)\">\n        <polygon points=\"22,28 40,18 58,28 40,38\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"22,28 40,38 40,58 22,48\" fill=\"#f2f2f2\" stroke=\"#111\" stroke-width=\"1.5\"/>\n        <polygon points=\"40,38 58,28 58,48 40,58\" fill=\"#e6e6e6\" stroke=\"#111\" stroke-width=\"1.5\"/>\n      </g>\n    </svg>"
+      ],
+      "bottomSvgs": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"51\" height=\"48\" viewBox=\"0 0 51 48\"><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,-7.00 7.00,-3.50 7.00,-10.50 0.00,-14.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 0.00,0.00 0.00,-7.00 7.00,-10.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-14.00 7.00,-10.50 0.00,-7.00 -7.00,-10.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,3.50 0.00,7.00 0.00,0.00 -7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,7.00 -7.00,10.50 -7.00,3.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-3.50 0.00,0.00 -7.00,3.50 -14.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,-3.50 0.00,0.00 0.00,-7.00 -7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -7.00,3.50 -7.00,-3.50 0.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-10.50 0.00,-7.00 -7.00,-3.50 -14.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,-3.50 14.00,0.00 14.00,-7.00 7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 7.00,3.50 7.00,-3.50 14.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-10.50 14.00,-7.00 7.00,-3.50 0.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,7.00 7.00,10.50 7.00,3.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,10.50 0.00,14.00 0.00,7.00 7.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 7.00,3.50 0.00,7.00 -7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"14.00,7.00 21.00,10.50 21.00,3.50 14.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"21.00,10.50 14.00,14.00 14.00,7.00 21.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 21.00,3.50 14.00,7.00 7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"14.00,0.00 21.00,3.50 21.00,-3.50 14.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"21.00,3.50 14.00,7.00 14.00,0.00 21.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,-7.00 21.00,-3.50 14.00,0.00 7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,10.50 14.00,14.00 14.00,7.00 7.00,3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,14.00 7.00,17.50 7.00,10.50 14.00,7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 14.00,7.00 7.00,10.50 0.00,7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"44\" height=\"44\" viewBox=\"0 0 44 44\"><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,-7.00 7.00,-3.50 7.00,-10.50 0.00,-14.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 0.00,0.00 0.00,-7.00 7.00,-10.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-14.00 7.00,-10.50 0.00,-7.00 -7.00,-10.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,3.50 0.00,7.00 0.00,0.00 -7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,7.00 -7.00,10.50 -7.00,3.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-3.50 0.00,0.00 -7.00,3.50 -14.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,-3.50 0.00,0.00 0.00,-7.00 -7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -7.00,3.50 -7.00,-3.50 0.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-10.50 0.00,-7.00 -7.00,-3.50 -14.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,-3.50 14.00,0.00 14.00,-7.00 7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 7.00,3.50 7.00,-3.50 14.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-10.50 14.00,-7.00 7.00,-3.50 0.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,7.00 7.00,10.50 7.00,3.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,10.50 0.00,14.00 0.00,7.00 7.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 7.00,3.50 0.00,7.00 -7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"44\" height=\"44\" viewBox=\"0 0 44 44\"><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,-7.00 7.00,-3.50 7.00,-10.50 0.00,-14.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 0.00,0.00 0.00,-7.00 7.00,-10.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-14.00 7.00,-10.50 0.00,-7.00 -7.00,-10.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,3.50 0.00,7.00 0.00,0.00 -7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,7.00 -7.00,10.50 -7.00,3.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-3.50 0.00,0.00 -7.00,3.50 -14.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"-7.00,-3.50 0.00,0.00 0.00,-7.00 -7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -7.00,3.50 -7.00,-3.50 0.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-10.50 0.00,-7.00 -7.00,-3.50 -14.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"7.00,-3.50 14.00,0.00 14.00,-7.00 7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 7.00,3.50 7.00,-3.50 14.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-10.50 14.00,-7.00 7.00,-3.50 0.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,7.00 7.00,10.50 7.00,3.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,10.50 0.00,14.00 0.00,7.00 7.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 7.00,3.50 0.00,7.00 -7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,22)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"44\" height=\"51\" viewBox=\"0 0 44 51\"><g transform=\"translate(22,29)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"0.00,-7.00 7.00,-3.50 7.00,-10.50 0.00,-14.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 0.00,0.00 0.00,-7.00 7.00,-10.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-14.00 7.00,-10.50 0.00,-7.00 -7.00,-10.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"0.00,-14.00 7.00,-10.50 7.00,-17.50 0.00,-21.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-10.50 0.00,-7.00 0.00,-14.00 7.00,-17.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-21.00 7.00,-17.50 0.00,-14.00 -7.00,-17.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"-7.00,3.50 0.00,7.00 0.00,0.00 -7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,7.00 -7.00,10.50 -7.00,3.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-3.50 0.00,0.00 -7.00,3.50 -14.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"7.00,3.50 14.00,7.00 14.00,0.00 7.00,-3.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,7.00 7.00,10.50 7.00,3.50 14.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 14.00,0.00 7.00,3.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"-7.00,-3.50 0.00,0.00 0.00,-7.00 -7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -7.00,3.50 -7.00,-3.50 0.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-10.50 0.00,-7.00 -7.00,-3.50 -14.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"7.00,-3.50 14.00,0.00 14.00,-7.00 7.00,-10.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,0.00 7.00,3.50 7.00,-3.50 14.00,-7.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-10.50 14.00,-7.00 7.00,-3.50 0.00,-7.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"-7.00,-10.50 0.00,-7.00 0.00,-14.00 -7.00,-17.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 -7.00,-3.50 -7.00,-10.50 0.00,-14.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-7.00,-17.50 0.00,-14.00 -7.00,-10.50 -14.00,-14.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"7.00,-10.50 14.00,-7.00 14.00,-14.00 7.00,-17.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"14.00,-7.00 7.00,-3.50 7.00,-10.50 14.00,-14.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-17.50 14.00,-14.00 7.00,-10.50 0.00,-14.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"0.00,7.00 7.00,10.50 7.00,3.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,10.50 0.00,14.00 0.00,7.00 7.00,3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 7.00,3.50 0.00,7.00 -7.00,3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"0.00,0.00 7.00,3.50 7.00,-3.50 0.00,-7.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,3.50 0.00,7.00 0.00,0.00 7.00,-3.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-7.00 7.00,-3.50 0.00,0.00 -7.00,-3.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(22,29)\"><polygon points=\"0.00,-7.00 7.00,-3.50 7.00,-10.50 0.00,-14.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"7.00,-3.50 0.00,0.00 0.00,-7.00 7.00,-10.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-14.00 7.00,-10.50 0.00,-7.00 -7.00,-10.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>"
+      ],
+      "answerMap": [
+        1,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "blocks_mxj3oqsa_epkoup",
+      "type": "blocks",
+      "title": "上面的物体分别是由几个□组成的？",
+      "score": 8,
+      "config": {
+        "count": 4,
+        "minCubes": 3,
+        "maxCubes": 10,
+        "isoOnly": true,
+        "seed": 20261223,
+        "title": "上面的物体分别是由几个□组成的？",
+        "score": 8
+      },
+      "items": [
+        {
+          "id": "blk_mxj3oqsa_azi8sz",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"46\" height=\"46\" viewBox=\"0 0 46 46\"><g transform=\"translate(28,18)\"><polygon points=\"0.00,0.00 10.00,5.00 10.00,-5.00 0.00,-10.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,5.00 0.00,10.00 0.00,0.00 10.00,-5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-10.00 10.00,-5.00 0.00,0.00 -10.00,-5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(28,18)\"><polygon points=\"-10.00,5.00 0.00,10.00 0.00,0.00 -10.00,-5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,10.00 -10.00,15.00 -10.00,5.00 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-10.00,-5.00 0.00,0.00 -10.00,5.00 -20.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(28,18)\"><polygon points=\"0.00,10.00 10.00,15.00 10.00,5.00 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,15.00 0.00,20.00 0.00,10.00 10.00,5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 10.00,5.00 0.00,10.00 -10.00,5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "prompt": "数一数，一共有多少个小正方体？",
+          "answer": 3
+        },
+        {
+          "id": "blk_mxj3oqsa_mr2fcy",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"56\" height=\"66\" viewBox=\"0 0 56 66\"><g transform=\"translate(18,38)\"><polygon points=\"0.00,0.00 10.00,5.00 10.00,-5.00 0.00,-10.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,5.00 0.00,10.00 0.00,0.00 10.00,-5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-10.00 10.00,-5.00 0.00,0.00 -10.00,-5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,38)\"><polygon points=\"0.00,-10.00 10.00,-5.00 10.00,-15.00 0.00,-20.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-5.00 0.00,0.00 0.00,-10.00 10.00,-15.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-20.00 10.00,-15.00 0.00,-10.00 -10.00,-15.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,38)\"><polygon points=\"0.00,-20.00 10.00,-15.00 10.00,-25.00 0.00,-30.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-15.00 0.00,-10.00 0.00,-20.00 10.00,-25.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-30.00 10.00,-25.00 0.00,-20.00 -10.00,-25.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,38)\"><polygon points=\"10.00,5.00 20.00,10.00 20.00,0.00 10.00,-5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,10.00 10.00,15.00 10.00,5.00 20.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-5.00 20.00,0.00 10.00,5.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,38)\"><polygon points=\"10.00,-5.00 20.00,0.00 20.00,-10.00 10.00,-15.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,0.00 10.00,5.00 10.00,-5.00 20.00,-10.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-15.00 20.00,-10.00 10.00,-5.00 0.00,-10.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,38)\"><polygon points=\"20.00,10.00 30.00,15.00 30.00,5.00 20.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"30.00,15.00 20.00,20.00 20.00,10.00 30.00,5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,0.00 30.00,5.00 20.00,10.00 10.00,5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "prompt": "数一数，一共有多少个小正方体？",
+          "answer": 6
+        },
+        {
+          "id": "blk_mxj3oqsa_1a3y6h",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"51\" viewBox=\"0 0 96 51\"><g transform=\"translate(48,18)\"><polygon points=\"0.00,0.00 10.00,5.00 10.00,-5.00 0.00,-10.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,5.00 0.00,10.00 0.00,0.00 10.00,-5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-10.00 10.00,-5.00 0.00,0.00 -10.00,-5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"-10.00,5.00 0.00,10.00 0.00,0.00 -10.00,-5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,10.00 -10.00,15.00 -10.00,5.00 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-10.00,-5.00 0.00,0.00 -10.00,5.00 -20.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"10.00,5.00 20.00,10.00 20.00,0.00 10.00,-5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,10.00 10.00,15.00 10.00,5.00 20.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-5.00 20.00,0.00 10.00,5.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"-20.00,10.00 -10.00,15.00 -10.00,5.00 -20.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-10.00,15.00 -20.00,20.00 -20.00,10.00 -10.00,5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-20.00,0.00 -10.00,5.00 -20.00,10.00 -30.00,5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"20.00,10.00 30.00,15.00 30.00,5.00 20.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"30.00,15.00 20.00,20.00 20.00,10.00 30.00,5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,0.00 30.00,5.00 20.00,10.00 10.00,5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"-30.00,15.00 -20.00,20.00 -20.00,10.00 -30.00,5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-20.00,20.00 -30.00,25.00 -30.00,15.00 -20.00,10.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-30.00,5.00 -20.00,10.00 -30.00,15.00 -40.00,10.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(48,18)\"><polygon points=\"30.00,15.00 40.00,20.00 40.00,10.00 30.00,5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"40.00,20.00 30.00,25.00 30.00,15.00 40.00,10.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"30.00,5.00 40.00,10.00 30.00,15.00 20.00,10.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "prompt": "数一数，一共有多少个小正方体？",
+          "answer": 7
+        },
+        {
+          "id": "blk_mxj3oqsa_3w88bd",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"46\" height=\"46\" viewBox=\"0 0 46 46\"><g transform=\"translate(18,23)\"><polygon points=\"0.00,0.00 10.00,5.00 10.00,-5.00 0.00,-10.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,5.00 0.00,10.00 0.00,0.00 10.00,-5.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-10.00 10.00,-5.00 0.00,0.00 -10.00,-5.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,23)\"><polygon points=\"10.00,5.00 20.00,10.00 20.00,0.00 10.00,-5.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,10.00 10.00,15.00 10.00,5.00 20.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-5.00 20.00,0.00 10.00,5.00 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,23)\"><polygon points=\"10.00,-5.00 20.00,0.00 20.00,-10.00 10.00,-15.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"20.00,0.00 10.00,5.00 10.00,-5.00 20.00,-10.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"10.00,-15.00 20.00,-10.00 10.00,-5.00 0.00,-10.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "prompt": "数一数，一共有多少个小正方体？",
+          "answer": 3
+        }
+      ]
+    },
+    {
+      "id": "blocksadd_mxj3oqsa_mbsen8",
+      "type": "blocks-add",
+      "title": "要拼成左边的物体，右边分别需要添加几个□",
+      "score": 6,
+      "config": {
+        "count": 3,
+        "seed": 20261224,
+        "title": "要拼成左边的物体，右边分别需要添加几个□",
+        "score": 6
+      },
+      "targetSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\" viewBox=\"0 0 60 60\"><g transform=\"translate(30,30)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,-11.00 11.00,-5.50 11.00,-16.50 0.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 0.00,0.00 0.00,-11.00 11.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-22.00 11.00,-16.50 0.00,-11.00 -11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,-5.50 0.00,0.00 0.00,-11.00 -11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -11.00,5.50 -11.00,-5.50 0.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-16.50 0.00,-11.00 -11.00,-5.50 -22.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,-5.50 22.00,0.00 22.00,-11.00 11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 11.00,5.50 11.00,-5.50 22.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 22.00,-11.00 11.00,-5.50 0.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+      "items": [
+        {
+          "id": "badd_mxj3oqsa_sf2alz",
+          "partialSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"49\" height=\"55\" viewBox=\"0 0 49 55\"><g transform=\"translate(30,24.5)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,24.5)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,24.5)\"><polygon points=\"-11.00,-5.50 0.00,0.00 0.00,-11.00 -11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -11.00,5.50 -11.00,-5.50 0.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-16.50 0.00,-11.00 -11.00,-5.50 -22.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,24.5)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "need": 4
+        },
+        {
+          "id": "badd_mxj3oqsa_01ae1p",
+          "partialSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"55\" viewBox=\"0 0 60 55\"><g transform=\"translate(30,30)\"><polygon points=\"0.00,-11.00 11.00,-5.50 11.00,-16.50 0.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 0.00,0.00 0.00,-11.00 11.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-22.00 11.00,-16.50 0.00,-11.00 -11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,-5.50 0.00,0.00 0.00,-11.00 -11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 -11.00,5.50 -11.00,-5.50 0.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-16.50 0.00,-11.00 -11.00,-5.50 -22.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,-5.50 22.00,0.00 22.00,-11.00 11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 11.00,5.50 11.00,-5.50 22.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 22.00,-11.00 11.00,-5.50 0.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,0.00 11.00,5.50 11.00,-5.50 0.00,-11.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,5.50 0.00,11.00 0.00,0.00 11.00,-5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-11.00 11.00,-5.50 0.00,0.00 -11.00,-5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "need": 2
+        },
+        {
+          "id": "badd_mxj3oqsa_003i3l",
+          "partialSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"60\" viewBox=\"0 0 60 60\"><g transform=\"translate(30,30)\"><polygon points=\"0.00,-11.00 11.00,-5.50 11.00,-16.50 0.00,-22.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 0.00,0.00 0.00,-11.00 11.00,-16.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,-22.00 11.00,-16.50 0.00,-11.00 -11.00,-16.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"-11.00,5.50 0.00,11.00 0.00,0.00 -11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,11.00 -11.00,16.50 -11.00,5.50 0.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"-11.00,-5.50 0.00,0.00 -11.00,5.50 -22.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,5.50 22.00,11.00 22.00,0.00 11.00,-5.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,11.00 11.00,16.50 11.00,5.50 22.00,0.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-5.50 22.00,0.00 11.00,5.50 0.00,0.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"11.00,-5.50 22.00,0.00 22.00,-11.00 11.00,-16.50\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"22.00,0.00 11.00,5.50 11.00,-5.50 22.00,-11.00\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,-16.50 22.00,-11.00 11.00,-5.50 0.00,-11.00\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g><g transform=\"translate(30,30)\"><polygon points=\"0.00,11.00 11.00,16.50 11.00,5.50 0.00,0.00\" fill=\"#f5f5f5\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"11.00,16.50 0.00,22.00 0.00,11.00 11.00,5.50\" fill=\"#e8e8e8\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><polygon points=\"0.00,0.00 11.00,5.50 0.00,11.00 -11.00,5.50\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>",
+          "need": 3
+        }
+      ]
+    },
+    {
+      "id": "custom_mxj3oqsb_of6xno",
+      "type": "custom",
+      "title": "自定义·看图填空",
+      "stem": "请根据题意选择正确答案。",
+      "score": 6,
+      "items": [
+        {
+          "id": "ci_mxj3oqsb_biuwmr",
+          "stem": "图中一共有几个小正方体？",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": "4",
+          "parts": [],
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"60\"><rect x=\"10\" y=\"20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#111\"/><rect x=\"30\" y=\"20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#111\"/><rect x=\"20\" y=\"5\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#111\"/></svg>"
+        }
+      ],
+      "layout": {
+        "columns": 1,
+        "figureScale": 1,
+        "gapMm": 8,
+        "align": "left",
+        "optionLayout": "row"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec_mxj3oqsa_ojopch",
+      "title": "算一算",
+      "score": 24,
+      "blockIds": [
+        "mental_mxj3oqrz_sy5s3k",
+        "trainblk_mxj3oqs0_f5uq3f",
+        "connect_mxj3oqs0_ifm4dk"
+      ]
+    },
+    {
+      "id": "sec_mxj3oqsa_7o6f3p",
+      "title": "圈一圈，画一画，填一填",
+      "score": 10,
+      "blockIds": [
+        "solids_mxj3oqs0_28icth"
+      ]
+    },
+    {
+      "id": "sec_mxj3oqsa_sou6le",
+      "title": "连一连",
+      "score": 22,
+      "blockIds": [
+        "bmatch_mxj3oqs6_39ck7u",
+        "compose_mxj3oqs8_kf0r7s",
+        "pack_mxj3oqs8_pj2nz9"
+      ]
+    },
+    {
+      "id": "sec_mxj3oqsa_4aoxwa",
+      "title": "接下来应该摆什么？圈出正确答案",
+      "score": 6,
+      "blockIds": [
+        "pattern_mxj3oqs8_78ub7z"
+      ]
+    },
+    {
+      "id": "sec_mxj3oqsa_54bz1c",
+      "title": "积木拼搭",
+      "score": 24,
+      "blockIds": [
+        "bmatch_mxj3oqs7_kjmyuw",
+        "blayer_mxj3oqs9_xefghp",
+        "bconn_mxj3oqsa_b0huvr"
+      ]
+    },
+    {
+      "id": "sec_mxj3oqsa_euoxn2",
+      "title": "数一数，补一补",
+      "score": 14,
+      "blockIds": [
+        "blocks_mxj3oqsa_epkoup",
+        "blocksadd_mxj3oqsa_mbsen8"
+      ]
+    }
+  ]
+}

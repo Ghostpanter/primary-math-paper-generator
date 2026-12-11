@@ -1,7 +1,7 @@
 <template>
   <div class="app">
     <header class="topbar">
-      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.2.0</span></div>
+      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.2.1</span></div>
       <div class="actions">
         <button type="button" @click="loadSample">载入一年级参考卷</button>
         <button type="button" @click="newPaper">新建</button>
@@ -29,6 +29,7 @@
         <button class="add-btn" type="button" @click="add('bconnect')">物体与积木连线</button>
         <button class="add-btn" type="button" @click="add('blocks')">数小正方体</button>
         <button class="add-btn" type="button" @click="add('add')">补积木</button>
+        <button class="add-btn custom" type="button" @click="add('custom')">＋ 自定义题目</button>
         <details class="gen-card" open>
           <summary>口算参数</summary>
           <div class="row2">
@@ -48,18 +49,21 @@
             </select>
           </label>
         </details>
-        <h3 class="mt">模板库</h3>
-        <div v-for="tpl in templates" :key="tpl.id" class="tpl-row">
-          <button type="button" class="add-btn" @click="applyTemplate(tpl)">{{ tpl.name }}</button>
-          <button v-if="!tpl.builtin" type="button" class="danger tiny" @click="removeTemplate(tpl.id)">删</button>
-        </div>
+        <h3 class="mt">按课程内容 · 考卷模型</h3>
+        <details v-for="g in templateGroups" :key="g" class="gen-card" :open="g === '综合卷' || g === '计算'">
+          <summary>{{ g }}（{{ grouped[g]?.length || 0 }}）</summary>
+          <div v-for="tpl in grouped[g]" :key="tpl.id" class="tpl-row">
+            <button type="button" class="add-btn" @click="applyTemplate(tpl)">{{ tpl.name }}</button>
+            <button v-if="!tpl.builtin" type="button" class="danger tiny" @click="removeTemplate(tpl.id)">删</button>
+          </div>
+        </details>
         <button type="button" @click="saveCurrentAsTemplate">保存当前为模板</button>
       </aside>
       <main class="center">
         <PaperPreview
           :paper="paper"
           @select="store.selectedId = $event"
-          @edit="(id) => { store.selectedId = id; editorOpen = true }"
+          @edit="openEditor"
           @regen="regen"
           @remove="remove"
           @reorder="onReorder"
@@ -82,45 +86,72 @@
         <label class="field check"><input v-model="paper.meta.showPinyin" type="checkbox" /> 显示大题拼音（默认关闭）</label>
         <label class="field check"><input v-model="paper.meta.teacherEdition" type="checkbox" /> 教师卷（行内答案）</label>
         <label class="field check"><input v-model="paper.meta.showAnswerPage" type="checkbox" /> 附答案页</label>
+
+        <details class="gen-card" open>
+          <summary>页眉页脚</summary>
+          <label class="field check"><input v-model="chrome.showMetaRow" type="checkbox" /> 首页显示学校/班级等</label>
+          <label class="field">续页前缀 <input v-model="chrome.continuePrefix" placeholder="（续）留空则关闭" /></label>
+          <p class="hint" v-pre>占位符：{{title}} {{page}} {{pages}} {{school}} {{class}} {{name}} {{date}} {{score}} {{continue}}</p>
+          <h4>首页页眉</h4>
+          <div class="row3">
+            <input v-model="chrome.firstHeader.left" placeholder="左" />
+            <input v-model="chrome.firstHeader.center" placeholder="中" />
+            <input v-model="chrome.firstHeader.right" placeholder="右" />
+          </div>
+          <h4>续页页眉</h4>
+          <div class="row3">
+            <input v-model="chrome.continueHeader.left" placeholder="左" />
+            <input v-model="chrome.continueHeader.center" placeholder="中" />
+            <input v-model="chrome.continueHeader.right" placeholder="右" />
+          </div>
+          <h4>首页页脚</h4>
+          <div class="row3">
+            <input v-model="chrome.firstFooter.left" placeholder="左" />
+            <input v-model="chrome.firstFooter.center" placeholder="中" />
+            <input v-model="chrome.firstFooter.right" placeholder="右" />
+          </div>
+          <h4>续页页脚</h4>
+          <div class="row3">
+            <input v-model="chrome.continueFooter.left" placeholder="左" />
+            <input v-model="chrome.continueFooter.center" placeholder="中" />
+            <input v-model="chrome.continueFooter.right" placeholder="右" />
+          </div>
+        </details>
+
         <template v-if="selected">
           <h3 class="mt">当前题块</h3>
           <label class="field">标题 <input v-model="selected.title" /></label>
           <label class="field">拼音 <input v-model="selected.pinyin" :disabled="!paper.meta.showPinyin" placeholder="开启拼音后自动用声调注音" /></label>
           <label class="field">分值 <input v-model.number="selected.score" type="number" /></label>
+          <label class="field">题干 <textarea v-model="selected.stem" rows="2" /></label>
           <p class="hint">{{ selected.type }}</p>
+          <button type="button" class="primary" @click="openEditor(selected.id)">完整编辑…</button>
           <button type="button" @click="regen(selected.id)">重新生成</button>
           <button type="button" class="danger" @click="remove(selected.id)">删除</button>
         </template>
       </aside>
     </div>
-    <div v-if="editorOpen && selected" class="modal-mask" @click.self="editorOpen = false">
-      <div class="modal">
-        <h3>编辑</h3>
-        <label class="field">标题 <input v-model="selected.title" /></label>
-        <label class="field">分值 <input v-model.number="selected.score" type="number" /></label>
-        <div v-if="selected.type === 'mental'" class="item-list">
-          <div v-for="(it, idx) in selected.items" :key="it.id" class="edit-row">
-            <span>{{ idx + 1 }}.</span>
-            <input v-model="it.text" />
-            <input v-model="it.answer" class="ans" />
-          </div>
-        </div>
-        <div class="modal-actions"><button type="button" @click="editorOpen = false">完成</button></div>
-      </div>
-    </div>
+    <BlockEditor
+      v-if="editorOpen && selected"
+      :block="selected"
+      @close="editorOpen = false"
+      @save="onEditorSave"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import PaperPreview from './components/PaperPreview.vue'
-import type { PaperBlock, MentalMode } from './types/paper'
-import { createEmptyPaper, FALLBACK_FONTS } from './types/paper'
+import BlockEditor from './components/BlockEditor.vue'
+import type { PaperBlock, MentalMode, PaperChrome } from './types/paper'
+import { createEmptyPaper, FALLBACK_FONTS, createDefaultChrome, ensureChrome } from './types/paper'
 import { createMentalBlock, regenerateMentalBlock } from './generators/mental-math'
 import { createTrainBlock, regenerateTrainBlock } from './generators/train'
 import { createConnectBlock, regenerateConnectBlock } from './generators/connect'
 import { createBlocksBlock, regenerateBlocksBlock } from './generators/blocks'
+import { createCustomBlock } from './generators/custom'
 import {
   generateSolidsBlock,
   generateBlocksMatchBlock,
@@ -135,11 +166,13 @@ import { buildReferenceSamplePaper } from './generators/sample-paper'
 import { exportPaperToDocxBlob } from './utils/export-word'
 import { usePaperStore } from './stores/paper'
 import {
-  listAllTemplates,
   instantiateTemplate,
   savePaperAsTemplate,
   deleteUserTemplate,
+  templatesByGroup,
+  TEMPLATE_GROUPS,
   type PaperTemplate,
+  type TemplateGroup,
 } from './utils/templates'
 
 const store = usePaperStore()
@@ -154,7 +187,31 @@ const mental = reactive<{ max: number; count: number; columns: number; chainRati
   mode: 'fill',
 })
 const fontOptions = ref<string[]>([...FALLBACK_FONTS])
-const templates = ref<PaperTemplate[]>(listAllTemplates())
+const grouped = ref(templatesByGroup())
+const templateGroups = TEMPLATE_GROUPS
+
+function ensurePaperChrome() {
+  if (!paper.value.meta.chrome) {
+    paper.value.meta.chrome = createDefaultChrome()
+  }
+}
+ensurePaperChrome()
+
+const chrome = computed({
+  get(): PaperChrome {
+    ensurePaperChrome()
+    return paper.value.meta.chrome!
+  },
+  set(v: PaperChrome) {
+    paper.value.meta.chrome = v
+  },
+})
+
+watch(
+  () => paper.value.meta,
+  () => ensurePaperChrome(),
+  { deep: true },
+)
 
 function flash(m: string) {
   status.value = m
@@ -162,7 +219,7 @@ function flash(m: string) {
 }
 
 function refreshTemplates() {
-  templates.value = listAllTemplates()
+  grouped.value = templatesByGroup()
 }
 
 async function loadFonts() {
@@ -231,10 +288,21 @@ function add(kind: string) {
     case 'add':
       b = generateBlocksAddBlock({ seed })
       break
+    case 'custom':
+      b = createCustomBlock({
+        title: '自定义题目',
+        stem: '请根据图意或题意作答。',
+        score: 10,
+      })
+      break
   }
   if (b) {
     store.pushBlock(b)
     flash('已加入题块')
+    if (kind === 'custom') {
+      store.selectedId = b.id
+      editorOpen.value = true
+    }
   }
 }
 
@@ -244,6 +312,17 @@ function remove(id: string) {
 
 function onReorder(blocks: PaperBlock[]) {
   store.reorderBlocks(blocks)
+}
+
+function openEditor(id: string) {
+  store.selectedId = id
+  editorOpen.value = true
+}
+
+function onEditorSave(next: PaperBlock) {
+  store.replaceBlock(next.id, next)
+  editorOpen.value = false
+  flash('题目已更新')
 }
 
 function regen(id: string) {
@@ -265,8 +344,13 @@ function regen(id: string) {
     case 'blocks-connect': next = { ...generateBlocksConnectBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
     case 'blocks': next = regenerateBlocksBlock(b, seed); break
     case 'blocks-add': next = { ...generateBlocksAddBlock({ seed, title: b.title, score: b.score }), id: b.id }; break
+    case 'custom':
+      flash('自定义题请用编辑面板修改')
+      return
   }
   if (next) {
+    next.stem = b.stem
+    next.layout = b.layout
     store.replaceBlock(id, next)
     flash('已重新生成')
   }
@@ -274,7 +358,9 @@ function regen(id: string) {
 
 function loadSample() {
   if (paper.value.blocks.length && !confirm('将替换当前试卷，继续？')) return
-  store.setPaper(buildReferenceSamplePaper())
+  const doc = buildReferenceSamplePaper()
+  doc.meta.chrome = createDefaultChrome()
+  store.setPaper(doc)
   flash('已载入一年级参考卷')
 }
 function newPaper() {
@@ -289,7 +375,8 @@ function applyTemplate(tpl: PaperTemplate) {
 function saveCurrentAsTemplate() {
   const name = prompt('模板名称', paper.value.meta.title || '我的模板')
   if (!name) return
-  savePaperAsTemplate(name, '用户保存', paper.value)
+  const group = (prompt('分组：计算 / 图形与几何 / 观察物体/积木 / 找规律 / 综合卷', '综合卷') || '综合卷') as TemplateGroup
+  savePaperAsTemplate(name, '用户保存', paper.value, TEMPLATE_GROUPS.includes(group) ? group : '综合卷')
   refreshTemplates()
   flash('模板已保存')
 }
@@ -315,7 +402,9 @@ async function openPaper() {
   if (window.electronAPI?.openPaper) {
     const res = await window.electronAPI.openPaper()
     if (res.canceled || !res.content) return
-    store.setPaper(JSON.parse(res.content))
+    const doc = JSON.parse(res.content)
+    if (!doc.meta.chrome) doc.meta.chrome = createDefaultChrome()
+    store.setPaper(doc)
     flash(`已打开：${res.path}`)
     return
   }
@@ -324,7 +413,11 @@ async function openPaper() {
   input.accept = '.json'
   input.onchange = async () => {
     const f = input.files?.[0]
-    if (f) store.setPaper(JSON.parse(await f.text()))
+    if (f) {
+      const doc = JSON.parse(await f.text())
+      if (!doc.meta.chrome) doc.meta.chrome = createDefaultChrome()
+      store.setPaper(doc)
+    }
   }
   input.click()
 }
@@ -372,6 +465,8 @@ function onKey(e: KeyboardEvent) {
 
 onMounted(() => {
   loadFonts()
+  ensureChrome(paper.value.meta)
+  ensurePaperChrome()
   window.addEventListener('keydown', onKey)
 })
 onUnmounted(() => window.removeEventListener('keydown', onKey))
@@ -383,28 +478,27 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 .topbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
 .brand{display:flex;gap:8px;align-items:baseline}.ver{color:#888;font-size:12px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
-.actions button,.panel button,.modal button{padding:6px 10px;border:1px solid #c5c5c5;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
-.actions button.primary{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.actions button,.panel button{padding:6px 10px;border:1px solid #c5c5c5;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
+.actions button.primary,.panel button.primary{background:#2e7d32;color:#fff;border-color:#2e7d32}
 .actions button:disabled{opacity:.45;cursor:not-allowed}
 .status{margin-left:auto;font-size:13px;color:#1565c0}
 .layout{flex:1;display:flex;min-height:0}
-.panel{width:250px;padding:10px;background:#fafafa;overflow:auto;border-right:1px solid #e0e0e0}
-.right{border-right:none;border-left:1px solid #e0e0e0}
+.panel{width:270px;padding:10px;background:#fafafa;overflow:auto;border-right:1px solid #e0e0e0}
+.right{border-right:none;border-left:1px solid #e0e0e0;width:280px}
 .center{flex:1;overflow:auto;background:#cfd8dc}
 .panel h3{margin:8px 0;font-size:14px}.mt{margin-top:16px!important}
+.panel h4{margin:8px 0 4px;font-size:12px;color:#555}
 .add-btn{width:100%;margin:3px 0;background:#e8f5e9!important;border-color:#a5d6a7!important;text-align:left}
+.add-btn.custom{background:#e3f2fd!important;border-color:#90caf9!important;font-weight:600}
 .gen-card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:8px;margin:8px 0}
 .field{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:13px}
 .field.check{flex-direction:row;align-items:center;gap:8px}
-.field input,.field select,.edit-row input{padding:4px 6px;border:1px solid #ccc;border-radius:4px}
+.field input,.field select,.field textarea{padding:4px 6px;border:1px solid #ccc;border-radius:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
-.row2 input{width:100%;box-sizing:border-box;padding:4px;border:1px solid #ccc;border-radius:4px}
+.row2 input,.row3 input{width:100%;box-sizing:border-box;padding:4px;border:1px solid #ccc;border-radius:4px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:6px}
 .hint{font-size:12px;color:#777}.danger{color:#c62828!important}
 .tiny{padding:2px 6px!important;font-size:12px!important}
 .tpl-row{display:flex;gap:4px;align-items:center}
 .tpl-row .add-btn{flex:1}
-.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
-.modal{background:#fff;width:min(560px,92vw);max-height:80vh;overflow:auto;border-radius:10px;padding:16px}
-.edit-row{display:flex;gap:6px;margin:4px 0;align-items:center}.edit-row input{flex:1}.edit-row .ans{width:72px;flex:none}
-.modal-actions{text-align:right;margin-top:12px}
 </style>

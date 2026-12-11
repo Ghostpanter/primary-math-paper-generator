@@ -7,6 +7,36 @@ export type Operator = '+' | '-' | '×' | '÷'
 /** 口算题展示/生成模式 */
 export type MentalMode = 'fill' | 'unknown' | 'compare' | 'vertical'
 
+/** 页眉/页脚一行：左中右，支持占位符 {{title}} {{page}} {{pages}} {{school}} {{class}} {{name}} {{date}} {{score}} {{continue}} */
+export interface ChromeLine {
+  left: string
+  center: string
+  right: string
+}
+
+/** 首页与续页的页眉页脚 */
+export interface PaperChrome {
+  firstHeader: ChromeLine
+  continueHeader: ChromeLine
+  firstFooter: ChromeLine
+  continueFooter: ChromeLine
+  /** 首页是否显示学校/班级/姓名/日期/满分信息行 */
+  showMetaRow: boolean
+  /** 续页前缀，默认「（续）」；置空即关闭 */
+  continuePrefix: string
+}
+
+export interface BlockLayout {
+  /** 每行题数/列数 */
+  columns?: number
+  /** 图形缩放，1 为默认 */
+  figureScale?: number
+  /** 间距 mm 量级的相对值，用于 CSS gap */
+  gapMm?: number
+  align?: 'left' | 'center' | 'right'
+  optionLayout?: 'row' | 'column' | 'grid2'
+}
+
 export interface PaperMeta {
   title: string
   school: string
@@ -22,6 +52,8 @@ export interface PaperMeta {
   teacherEdition?: boolean
   /** 单独附答案页（学生卷也可开） */
   showAnswerPage?: boolean
+  /** 页眉页脚定制 */
+  chrome?: PaperChrome
 }
 
 /** 大题分组：一个大题下可挂多个小题块 */
@@ -48,6 +80,7 @@ export type BlockType =
   | 'pattern'
   | 'shapes'
   | 'graphics'
+  | 'custom'
 
 export interface BaseBlock {
   id: string
@@ -56,6 +89,10 @@ export interface BaseBlock {
   /** 标题上方拼音（可选） */
   pinyin?: string
   score?: number
+  /** 题干说明（可编辑，显示在标题下） */
+  stem?: string
+  /** 布局：列数、图大小、间距、对齐、选项排列 */
+  layout?: BlockLayout
 }
 
 export interface MentalItem {
@@ -330,6 +367,36 @@ export interface PatternBlock extends BaseBlock {
   items: PatternItem[]
 }
 
+/* ---- 自定义题目 ---- */
+export interface CustomPart {
+  id: string
+  kind: 'text' | 'image' | 'svg' | 'blank'
+  text?: string
+  /** SVG 标记或经过矢量化的 SVG */
+  svg?: string
+  /** 原始图片 data URL（可选保留） */
+  imageDataUrl?: string
+}
+
+export interface CustomItem {
+  id: string
+  stem: string
+  options?: string[]
+  answer?: string
+  parts?: CustomPart[]
+  /** 主图 SVG */
+  svg?: string
+}
+
+export interface CustomBlock extends BaseBlock {
+  type: 'custom'
+  /** 大题说明 */
+  stem: string
+  items: CustomItem[]
+  answer?: string
+  layout: BlockLayout
+}
+
 export type PaperBlock =
   | MentalBlock
   | TrainBlock
@@ -345,6 +412,7 @@ export type PaperBlock =
   | PatternBlock
   | ShapesBlock
   | GraphicsBlock
+  | CustomBlock
 
 export interface PaperDocument {
   version: 1
@@ -371,7 +439,28 @@ export function createDefaultMeta(): PaperMeta {
     showPinyin: false,
     teacherEdition: false,
     showAnswerPage: false,
+    chrome: createDefaultChrome(),
   }
+}
+
+export function createDefaultChrome(): PaperChrome {
+  return {
+    firstHeader: { left: '', center: '{{title}}', right: '' },
+    continueHeader: { left: '', center: '{{continue}}{{title}}', right: '' },
+    firstFooter: { left: '', center: '{{page}}', right: '' },
+    continueFooter: { left: '', center: '{{page}}', right: '' },
+    showMetaRow: true,
+    continuePrefix: '（续）',
+  }
+}
+
+export function ensureChrome(meta: PaperMeta): PaperChrome {
+  return meta.chrome ? { ...createDefaultChrome(), ...meta.chrome,
+    firstHeader: { ...createDefaultChrome().firstHeader, ...(meta.chrome.firstHeader || {}) },
+    continueHeader: { ...createDefaultChrome().continueHeader, ...(meta.chrome.continueHeader || {}) },
+    firstFooter: { ...createDefaultChrome().firstFooter, ...(meta.chrome.firstFooter || {}) },
+    continueFooter: { ...createDefaultChrome().continueFooter, ...(meta.chrome.continueFooter || {}) },
+  } : createDefaultChrome()
 }
 
 export function createEmptyPaper(): PaperDocument {

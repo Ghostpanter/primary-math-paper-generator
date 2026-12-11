@@ -1,10 +1,11 @@
 import {
-  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun,
+  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer,
 } from 'docx'
 import type { PaperDocument, PaperBlock } from '../types/paper'
-import { sectionTitle, majorSectionTitle, subQuestionTitle, stripSectionPrefix } from '../types/paper'
+import { sectionTitle, majorSectionTitle, subQuestionTitle, stripSectionPrefix, ensureChrome } from '../types/paper'
 import { toWordPinyinLines } from './pinyin'
 import { collectPaperAnswers } from './answers'
+import { resolveChromeText } from './chrome'
 
 async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null> {
   // 优先主进程 resvg（更稳，可渲染中文 SVG）
@@ -72,6 +73,7 @@ function collectSvgs(block: PaperBlock): string[] {
     case 'blocks-add': return [block.targetSvg, ...block.items.map((i) => i.partialSvg)]
     case 'shapes': return block.items.map((i) => i.svg)
     case 'graphics': return [block.svg]
+    case 'custom': return block.items.map((i) => i.svg).filter(Boolean) as string[]
     default: return []
   }
 }
@@ -99,13 +101,28 @@ function pushPinyinTitle(out: Paragraph[], titleText: string, font: string, show
 
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
   const font = paper.meta.fontFamily
+  const chrome = ensureChrome(paper.meta)
+  const ctx = { page: 1, pages: 1, isFirst: true }
+  const headerCenter = resolveChromeText(chrome.firstHeader.center || '{{title}}', paper.meta, ctx)
   const out: Paragraph[] = [
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: paper.meta.title, bold: true, size: 36, font })],
-      spacing: { after: 200 },
+      children: [new TextRun({ text: headerCenter || paper.meta.title, bold: true, size: 36, font })],
+      spacing: { after: 120 },
     }),
-    new Paragraph({
+  ]
+  const headerSides = [chrome.firstHeader.left, chrome.firstHeader.right]
+    .map((t) => resolveChromeText(t, paper.meta, ctx))
+    .filter(Boolean)
+  if (headerSides.length) {
+    out.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: headerSides.join('　'), size: 18, font })],
+      spacing: { after: 80 },
+    }))
+  }
+  if (chrome.showMetaRow) {
+    out.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       children: [
         new TextRun({
@@ -115,8 +132,8 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
         }),
       ],
       spacing: { after: 240 },
-    }),
-  ]
+    }))
+  }
 
   if (paper.meta.teacherEdition) {
     out.push(new Paragraph({
@@ -158,6 +175,13 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
       pushPinyinTitle(out, title, font, showPy, 24)
     }
 
+    if (block.stem) {
+      out.push(new Paragraph({
+        children: [new TextRun({ text: block.stem, size: 20, font, italics: true })],
+        spacing: { after: 60 },
+      }))
+    }
+
     if (block.type === 'mental') {
       for (let i = 0; i < block.items.length; i++) {
         const ans =
@@ -167,6 +191,22 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
         out.push(new Paragraph({
           children: [new TextRun({ text: `${i + 1}. ${block.items[i].text}${ans}`, size: 22, font })],
         }))
+      }
+      continue
+    }
+    if (block.type === 'custom') {
+      for (let i = 0; i < block.items.length; i++) {
+        const it = block.items[i]
+        const ans = paper.meta.teacherEdition && it.answer ? `  〔${it.answer}〕` : ''
+        out.push(new Paragraph({
+          children: [new TextRun({ text: `${i + 1}. ${it.stem}${ans}`, size: 22, font })],
+        }))
+        if (it.options?.length) {
+          out.push(new Paragraph({
+            children: [new TextRun({ text: it.options.map((o, oi) => `${String.fromCharCode(65 + oi)}. ${o}`).join('　'), size: 20, font })],
+          }))
+        }
+        if (it.svg) out.push(await imgPara(it.svg))
       }
       continue
     }
@@ -201,9 +241,26 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }
   }
 
+  const contHeader = resolveChromeText(chrome.continueHeader.center || '{{continue}}{{title}}', paper.meta, { page: 2, pages: 1, isFirst: false })
   const doc = new Document({
     sections: [{
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
+      headers: {
+        default: new Header({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: contHeader, size: 18, font, color: '666666' })],
+          })],
+        }),
+      },
+      footers: {
+        default: new Footer({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: resolveChromeText(chrome.continueFooter.center || '{{page}}', paper.meta, { page: 1, pages: 1, isFirst: false }), size: 18, font })],
+          })],
+        }),
+      },
       children: out,
     }],
   })

@@ -6,6 +6,7 @@ import {
   sectionTitle,
   majorSectionTitle,
   subQuestionTitle,
+  createDefaultChrome,
   type PaperBlock,
   type PaperDocument,
   type PaperSection,
@@ -13,6 +14,8 @@ import {
 import { paginateBlocks, heightsForPaper } from '../src/utils/pagination'
 import { toRubyHtml } from '../src/utils/pinyin'
 import { collectPaperAnswers } from '../src/utils/answers'
+import { headerForPage, footerForPage } from '../src/utils/chrome'
+import { createCustomBlock, createCustomItem } from '../src/generators/custom'
 
 const outDir = process.env.SAMPLE_OUT || '/workspace/reference-papers/output'
 fs.mkdirSync(outDir, { recursive: true })
@@ -23,6 +26,29 @@ const paper = buildReferenceSamplePaper(20261211)
 paper.meta.showPinyin = withPinyin
 paper.meta.teacherEdition = teacher
 paper.meta.showAnswerPage = teacher || process.env.SAMPLE_ANSWERS === '1'
+paper.meta.chrome = createDefaultChrome()
+paper.meta.chrome.firstHeader = { left: '实验小学', center: '{{title}}', right: '满分{{score}}' }
+paper.meta.chrome.continueHeader = { left: '', center: '{{continue}}{{title}}', right: '第{{page}}页' }
+paper.meta.chrome.firstFooter = { left: '姓名：________', center: '{{page}} / {{pages}}', right: '' }
+paper.meta.chrome.continueFooter = { left: '', center: '{{page}} / {{pages}}', right: '' }
+paper.meta.chrome.continuePrefix = '（续）'
+if (process.env.SAMPLE_CUSTOM === '1') {
+  paper.blocks.push(
+    createCustomBlock({
+      title: '自定义·看图填空',
+      stem: '请根据题意选择正确答案。',
+      score: 6,
+      items: [
+        createCustomItem({
+          stem: '图中一共有几个小正方体？',
+          options: ['3', '4', '5', '6'],
+          answer: '4',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect x="10" y="20" width="20" height="20" fill="none" stroke="#111"/><rect x="30" y="20" width="20" height="20" fill="none" stroke="#111"/><rect x="20" y="5" width="20" height="20" fill="none" stroke="#111"/></svg>',
+        }),
+      ],
+    }),
+  )
+}
 
 function bodyOf(block: PaperBlock): string {
   const showAns = !!paper.meta.teacherEdition
@@ -75,6 +101,15 @@ function bodyOf(block: PaperBlock): string {
       return `<div class="row"><div class="svg">${block.targetSvg}</div><div class="grid2">${block.items
         .map((it, i) => `<div class="media">${i + 1}.${it.partialSvg}<div>${showAns ? `（ ${it.need} ）个` : '（　　）个'}</div></div>`)
         .join('')}</div></div>`
+    case 'custom':
+      return block.items
+        .map((it, i) => {
+          const opts = (it.options || [])
+            .map((o, oi) => `<span class="choice">${String.fromCharCode(65 + oi)}. ${o}</span>`)
+            .join(' ')
+          return `<div class="custom-item"><div>${i + 1}. ${it.stem}</div>${it.svg ? `<div class="svg">${it.svg}</div>` : ''}<div>${opts}</div>${showAns && it.answer ? `<div class="ans">〔${it.answer}〕</div>` : ''}</div>`
+        })
+        .join('')
     default:
       return ''
   }
@@ -121,6 +156,7 @@ const pages = paginateBlocks(
   paper.blocks.map((b) => b.id),
   heightsForPaper(paper.blocks, paper.meta.fontSize),
 )
+const totalPages = pages.length + ((paper.meta.teacherEdition || paper.meta.showAnswerPage) ? 1 : 0)
 
 const pageHtml = pages
   .map((page, pi) => {
@@ -128,18 +164,25 @@ const pageHtml = pages
     const sections = blocks
       .map((b) => {
         const flatIndex = paper.blocks.findIndex((x) => x.id === b.id)
-        return `<section class="keep">${headingHtml(paper, b, flatIndex)}${bodyOf(b)}</section>`
+        const stem = b.stem ? `<p class="stem">${b.stem}</p>` : ''
+        return `<section class="keep">${headingHtml(paper, b, flatIndex)}${stem}${bodyOf(b)}</section>`
       })
       .join('\n')
-    const header =
-      pi === 0
-        ? `<h1>${paper.meta.title}</h1>${paper.meta.teacherEdition ? '<div class="teacher">【教师卷】</div>' : ''}
-<div class="meta">学校：________ 班级：________ 姓名：________ 日期：${paper.meta.date} 满分：${paper.meta.totalScore}</div>`
-        : `<div class="continued">（续）${paper.meta.title}</div>`
+    const ctx = { page: pi + 1, pages: totalPages, isFirst: pi === 0 }
+    const h = headerForPage(paper.meta, ctx)
+    const f = footerForPage(paper.meta, ctx)
+    const chromeHeader = `<div class="chrome-header"><span>${h.left}</span><span class="c">${h.center}</span><span class="r">${h.right}</span></div>`
+    const meta =
+      pi === 0 && (paper.meta.chrome?.showMetaRow !== false)
+        ? `${paper.meta.teacherEdition ? '<div class="teacher">【教师卷】</div>' : ''}
+<div class="meta">学校：${paper.meta.school || '________'} 班级：${paper.meta.className || '________'} 姓名：${paper.meta.studentName || '________'} 日期：${paper.meta.date} 满分：${paper.meta.totalScore}</div>`
+        : ''
+    const chromeFooter = `<div class="footer chrome-footer"><span>${f.left}</span><span class="c">${f.center}</span><span class="r">${f.right}</span></div>`
     return `<div class="page">
-${header}
+${chromeHeader}
+${meta}
 ${sections}
-<div class="footer">${pi + 1}</div>
+${chromeFooter}
 </div>`
   })
   .join('\n')
@@ -182,6 +225,13 @@ h1 { text-align: center; margin: 0 0 8px; font-size: 22px; }
 .teacher { text-align:center; color:#b71c1c; font-weight:700; margin-bottom:6px; }
 .meta { text-align: center; border-bottom: 1px solid #999; padding-bottom: 8px; margin-bottom: 12px; }
 .continued { text-align: center; color: #666; margin-bottom: 10px; }
+.chrome-header, .chrome-footer { display:grid; grid-template-columns:1fr 2fr 1fr; gap:6px; font-size:12px; margin-bottom:8px; }
+.chrome-header .c, .chrome-footer .c { text-align:center; }
+.chrome-header .r, .chrome-footer .r { text-align:right; }
+.chrome-header { border-bottom:1px solid #ddd; padding-bottom:4px; }
+.stem { margin:0 0 6px; color:#333; font-size:13px; }
+.custom-item { margin:8px 0; }
+.choice { margin-right:10px; }
 .major { margin: 10px 0 6px; font-size: 16px; }
 .sub { margin: 6px 0 8px; font-size: 14px; font-weight: 600; }
 h3 { margin: 10px 0 6px; font-size: 15px; }
@@ -191,7 +241,7 @@ h3 { margin: 10px 0 6px; font-size: 15px; }
 .opt, .cand, .pack-item, .media { border: 1.5px solid #333; border-radius: 10px; padding: 4px; text-align: center; }
 .pack-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: flex-end; margin: 8px 0; }
 .keep { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8px; }
-.footer { position: absolute; bottom: 8mm; left: 0; right: 0; text-align: center; font-size: 13px; }
+.footer { position: absolute; bottom: 8mm; left: 14mm; right: 14mm; font-size: 13px; }
 .svg { display: inline-flex; }
 .center { justify-content: center; width: 100%; }
 .ans { color: #c62828; }
