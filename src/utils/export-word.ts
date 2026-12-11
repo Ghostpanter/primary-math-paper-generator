@@ -2,7 +2,7 @@ import {
   Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun,
 } from 'docx'
 import type { PaperDocument, PaperBlock } from '../types/paper'
-import { sectionTitle } from '../types/paper'
+import { sectionTitle, majorSectionTitle, subQuestionTitle } from '../types/paper'
 
 async function svgToPngBytes(svg: string, scale = 2): Promise<Uint8Array | null> {
   try {
@@ -61,7 +61,7 @@ function collectSvgs(block: PaperBlock): string[] {
 
 export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob> {
   const font = paper.meta.fontFamily
-  const children: Paragraph[] = [
+  const out: Paragraph[] = [
     new Paragraph({
       alignment: AlignmentType.CENTER,
       children: [new TextRun({ text: paper.meta.title, bold: true, size: 36, font })],
@@ -80,16 +80,53 @@ export async function exportPaperToDocxBlob(paper: PaperDocument): Promise<Blob>
     }),
   ]
 
-  const out: Paragraph[] = children.slice(0, 2)
+  const showPy = !!paper.meta.showPinyin
+  const sectionOf = new Map<string, { si: number; pos: number; multi: boolean; title: string; score?: number; pinyin?: string }>()
+  paper.sections?.forEach((sec, si) => {
+    sec.blockIds.forEach((id, pos) => {
+      sectionOf.set(id, {
+        si,
+        pos,
+        multi: sec.blockIds.length > 1,
+        title: sec.title,
+        score: sec.score,
+        pinyin: sec.pinyin,
+      })
+    })
+  })
+
   for (let index = 0; index < paper.blocks.length; index++) {
     const block = paper.blocks[index]
-    if (block.pinyin) {
-      out.push(new Paragraph({ children: [new TextRun({ text: block.pinyin, size: 16, font, color: '555555' })] }))
+    const info = sectionOf.get(block.id)
+    if (info) {
+      if (info.pos === 0) {
+        if (showPy && info.pinyin) {
+          out.push(new Paragraph({ children: [new TextRun({ text: info.pinyin, size: 16, font, color: '555555' })] }))
+        }
+        out.push(
+          new Paragraph({
+            children: [new TextRun({ text: majorSectionTitle(info.si, info.title, info.score), bold: true, size: 24, font })],
+            spacing: { before: 160, after: 80 },
+          }),
+        )
+      }
+      if (info.multi) {
+        out.push(
+          new Paragraph({
+            children: [new TextRun({ text: subQuestionTitle(info.pos + 1, block.title, block.score), bold: true, size: 22, font })],
+            spacing: { before: 100, after: 80 },
+          }),
+        )
+      }
+    } else {
+      if (showPy && block.pinyin) {
+        out.push(new Paragraph({ children: [new TextRun({ text: block.pinyin, size: 16, font, color: '555555' })] }))
+      }
+      const title = /^[一二三四五六七八九十]+、/.test(block.title)
+        ? (block.score != null && !/（\d+分）/.test(block.title) ? `${block.title}（${block.score}分）` : block.title)
+        : sectionTitle(index, block.title, block.score)
+      out.push(new Paragraph({ children: [new TextRun({ text: title, bold: true, size: 24, font })], spacing: { before: 160, after: 100 } }))
     }
-    const title = /^[一二三四五六七八九十]+、/.test(block.title)
-      ? (block.score != null && !/（\d+分）/.test(block.title) ? `${block.title}（${block.score}分）` : block.title)
-      : sectionTitle(index, block.title, block.score)
-    out.push(new Paragraph({ children: [new TextRun({ text: title, bold: true, size: 24, font })], spacing: { before: 160, after: 100 } }))
 
     if (block.type === 'mental') {
       for (let i = 0; i < block.items.length; i++) {

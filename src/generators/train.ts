@@ -93,7 +93,7 @@ export function createTrainBlock(
     id: uid('trainblk'),
     type: 'train',
     title: partial?.title ?? '看谁算得又对又快',
-    pinyin: partial?.pinyin ?? 'kàn shuí suàn de yòu duì yòu kuài',
+    pinyin: partial?.pinyin,
     score: partial?.score ?? 8,
     config,
     items: generateTrainItems(config),

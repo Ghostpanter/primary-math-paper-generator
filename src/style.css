@@ -72,3 +72,12 @@ body.printing .paper-page {
   size: A4;
   margin: 12mm;
 }
+
+.keep-together {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+body.printing .paper-page {
+  page-break-after: always;
+  break-after: page;
+}

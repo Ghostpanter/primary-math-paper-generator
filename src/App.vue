@@ -1,7 +1,7 @@
 <template>
   <div class="app">
     <header class="topbar">
-      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.1.0</span></div>
+      <div class="brand"><strong>小学数学试卷生成器</strong><span class="ver">v1.1.1</span></div>
       <div class="actions">
         <button type="button" @click="loadSample">载入一年级参考卷</button>
         <button type="button" @click="newPaper">新建</button>
@@ -63,10 +63,11 @@
           </select>
         </label>
         <label class="field">字号 <input v-model.number="paper.meta.fontSize" type="number" min="10" max="28" /></label>
+        <label class="field check"><input v-model="paper.meta.showPinyin" type="checkbox" /> 显示大题拼音（默认关闭）</label>
         <template v-if="selected">
           <h3 class="mt">当前题块</h3>
           <label class="field">标题 <input v-model="selected.title" /></label>
-          <label class="field">拼音 <input v-model="selected.pinyin" /></label>
+          <label class="field">拼音 <input v-model="selected.pinyin" :disabled="!paper.meta.showPinyin" /></label>
           <label class="field">分值 <input v-model.number="selected.score" type="number" /></label>
           <p class="hint">{{ selected.type }}</p>
           <button type="button" @click="regen(selected.id)">重新生成</button>
@@ -290,6 +291,7 @@ async function exportWord() {
 .add-btn{width:100%;margin:3px 0;background:#e8f5e9!important;border-color:#a5d6a7!important;text-align:left}
 .gen-card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:8px;margin:8px 0}
 .field{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:13px}
+.field.check{flex-direction:row;align-items:center;gap:8px}
 .field input,.field select,.edit-row input{padding:4px 6px;border:1px solid #ccc;border-radius:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
 .row2 input{width:100%;box-sizing:border-box;padding:4px;border:1px solid #ccc;border-radius:4px}

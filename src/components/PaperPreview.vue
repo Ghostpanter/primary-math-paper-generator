@@ -22,18 +22,29 @@
         :animation="160"
         @change="emit('reorder', pageBlocks.flat())"
       >
-        <template #item="{ element, index }">
-          <section class="block" @click.stop="$emit('select', element.id)">
+        <template #item="{ element }">
+          <section class="block keep-together" @click.stop="$emit('select', element.id)">
             <div class="block-toolbar no-print">
               <span class="drag-handle">☰</span>
               <button type="button" @click.stop="$emit('edit', element.id)">编辑</button>
               <button type="button" @click.stop="$emit('regen', element.id)">重生成</button>
               <button type="button" class="danger" @click.stop="$emit('remove', element.id)">删除</button>
             </div>
-            <div v-if="element.pinyin" class="pinyin">{{ element.pinyin }}</div>
-            <h3 class="block-title">
-              {{ titled(element, globalIndex(element.id)) }}
-            </h3>
+
+            <template v-if="sectionInfo(element.id)">
+              <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
+                <div
+                  v-if="paper.meta.showPinyin && sectionInfo(element.id)!.section.pinyin"
+                  class="pinyin"
+                >{{ sectionInfo(element.id)!.section.pinyin }}</div>
+                <h2 class="major-title">{{ sectionInfo(element.id)!.major }}</h2>
+              </div>
+              <h3 v-if="sectionInfo(element.id)!.sub" class="sub-title">{{ sectionInfo(element.id)!.sub }}</h3>
+            </template>
+            <template v-else>
+              <div v-if="paper.meta.showPinyin && element.pinyin" class="pinyin">{{ element.pinyin }}</div>
+              <h3 class="block-title">{{ titled(element, globalIndex(element.id)) }}</h3>
+            </template>
 
             <div v-if="element.type === 'mental'" class="mental-grid" :style="{ gridTemplateColumns: `repeat(${element.config.columns}, 1fr)` }">
               <div v-for="(it, idx) in element.items" :key="it.id">{{ idx + 1 }}. {{ it.text }}</div>
@@ -45,9 +56,6 @@
 
             <div v-else-if="element.type === 'connect'" class="connect">
               <div v-html="element.item.svg"></div>
-              <div class="answers">
-                <span v-for="(a, i) in element.item.answers" :key="i" class="circ">{{ a }}</span>
-              </div>
             </div>
 
             <div v-else-if="element.type === 'solids'" class="solids">
@@ -81,13 +89,13 @@
             </div>
 
             <div v-else-if="element.type === 'packaging'" class="pack">
-              <div class="col">
+              <div class="pack-row">
                 <div v-for="(s, i) in element.itemSvgs" :key="'i'+i" class="pack-item">
                   <div v-html="s"></div>
                   <div>{{ element.itemLabels[i] }}</div>
                 </div>
               </div>
-              <div class="col">
+              <div class="pack-row">
                 <div v-for="(s, i) in element.boxSvgs" :key="'b'+i" class="pack-item">
                   <div v-html="s"></div>
                   <div>{{ element.boxLabels[i] }}</div>
@@ -170,9 +178,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import type { PaperDocument, PaperBlock } from '../types/paper'
-import { FONT_CSS, sectionTitle } from '../types/paper'
-import { paginateBlocks, estimateMentalHeightMm, estimateItemGridHeightMm } from '../utils/pagination'
+import type { PaperDocument, PaperBlock, PaperSection } from '../types/paper'
+import { FONT_CSS, sectionTitle, majorSectionTitle, subQuestionTitle } from '../types/paper'
+import { paginateBlocks, heightsForPaper } from '../utils/pagination'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -201,26 +209,33 @@ function titled(block: PaperBlock, index: number): string {
   return sectionTitle(Math.max(0, index), block.title, block.score)
 }
 
-function heights(): Record<string, number> {
-  const map: Record<string, number> = {}
-  for (const b of props.paper.blocks) {
-    if (b.type === 'mental') map[b.id] = estimateMentalHeightMm(b.items.length, b.config.columns, props.paper.meta.fontSize)
-    else if (b.type === 'blocks') map[b.id] = estimateItemGridHeightMm(b.items.length, 2, 42, 12)
-    else if (b.type === 'train') map[b.id] = 16 + b.items.length * 24
-    else if (b.type === 'pattern') map[b.id] = 18 + b.items.length * 30
-    else map[b.id] = 70
-  }
-  return map
+function sectionInfo(blockId: string): { section: PaperSection; major: string; sub: string | null; isStart: boolean } | null {
+  const sections = props.paper.sections
+  if (!sections?.length) return null
+  const si = sections.findIndex((s) => s.blockIds.includes(blockId))
+  if (si < 0) return null
+  const section = sections[si]
+  const pos = section.blockIds.indexOf(blockId)
+  const block = props.paper.blocks.find((b) => b.id === blockId)
+  const major = majorSectionTitle(si, section.title, section.score)
+  const multi = section.blockIds.length > 1
+  const sub = multi && block ? subQuestionTitle(pos + 1, block.title, block.score) : null
+  return { section, major, sub, isStart: pos === 0 }
 }
 
-const pages = computed(() => paginateBlocks(props.paper.blocks.map((b) => b.id), heights()))
+const pages = computed(() =>
+  paginateBlocks(
+    props.paper.blocks.map((b) => b.id),
+    heightsForPaper(props.paper.blocks, props.paper.meta.fontSize),
+  ),
+)
 const pageBlocks = ref<PaperBlock[][]>([])
 
 function sync() {
   const byId = new Map(props.paper.blocks.map((b) => [b.id, b]))
   pageBlocks.value = pages.value.map((p) => p.blockIds.map((id) => byId.get(id)!).filter(Boolean))
 }
-watch(() => [props.paper.blocks, props.paper.meta.fontSize] as const, sync, { immediate: true, deep: true })
+watch(() => [props.paper.blocks, props.paper.meta.fontSize, props.paper.sections] as const, sync, { immediate: true, deep: true })
 </script>
 
 <style scoped>
@@ -229,8 +244,11 @@ watch(() => [props.paper.blocks, props.paper.meta.fontSize] as const, sync, { im
 .paper-title { text-align:center; font-size:1.55em; margin:0 0 8px; }
 .paper-meta { display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; margin-bottom:12px; border-bottom:1px solid #bbb; padding-bottom:8px; font-size:.92em; }
 .paper-continued { text-align:center; color:#666; margin-bottom:10px; }
-.pinyin { font-size:11px; color:#444; }
-.block { margin-bottom:10px; padding:4px; border:1px dashed transparent; border-radius:4px; }
+.pinyin { font-size:11px; color:#444; letter-spacing:1px; margin-bottom:2px; }
+.section-head { margin:10px 0 4px; }
+.major-title { margin:0 0 6px; font-size:1.12em; }
+.sub-title { margin:6px 0 8px; font-size:1.02em; font-weight:600; }
+.block { margin-bottom:10px; padding:4px; border:1px dashed transparent; border-radius:4px; break-inside:avoid; page-break-inside:avoid; }
 .block:hover { border-color:#bbdefb; }
 .block-toolbar { display:flex; gap:6px; align-items:center; }
 .drag-handle { cursor:grab; color:#666; padding:0 4px; }
@@ -239,16 +257,16 @@ watch(() => [props.paper.blocks, props.paper.meta.fontSize] as const, sync, { im
 .block-title { margin:4px 0 8px; font-size:1.05em; }
 .mental-grid { display:grid; gap:8px 10px; }
 .stack { display:flex; flex-direction:column; gap:10px; }
-.answers { display:flex; justify-content:space-around; margin-top:8px; }
-.circ { width:34px; height:34px; border:2px solid #111; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0; }
 .col { display:flex; flex-direction:column; gap:8px; }
 .cand, .opt, .pack-item, .media { border:1px solid #ddd; border-radius:8px; padding:4px 6px; text-align:center; }
 .opt { border-radius:12px; border-width:1.5px; border-color:#333; }
 .media-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.pack { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.pack { display:flex; flex-direction:column; gap:14px; }
+.pack-row { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; align-items:flex-end; }
 .pattern-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
 .choice { border:1px solid #ccc; padding:2px; border-radius:6px; }
 .empty { text-align:center; color:#999; padding:40px; border:2px dashed #ddd; border-radius:8px; }
 .page-footer { position:absolute; bottom:8mm; left:0; right:0; text-align:center; font-size:13px; }
+.target { text-align:center; margin-bottom:6px; }
 </style>

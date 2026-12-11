@@ -12,6 +12,17 @@ export interface PaperMeta {
   totalScore: string
   fontFamily: FontFamily
   fontSize: number
+  /** 是否在大题标题上方显示拼音；默认关闭（避免无声调/错位拼音） */
+  showPinyin?: boolean
+}
+
+/** 大题分组：一个大题下可挂多个小题块 */
+export interface PaperSection {
+  id: string
+  title: string
+  score?: number
+  pinyin?: string
+  blockIds: string[]
 }
 
 export type BlockType =
@@ -321,6 +332,8 @@ export interface PaperDocument {
   version: 1
   meta: PaperMeta
   blocks: PaperBlock[]
+  /** 可选大题分组；有则按「大题 + 小题」层级渲染 */
+  sections?: PaperSection[]
 }
 
 export function createDefaultMeta(): PaperMeta {
@@ -337,6 +350,7 @@ export function createDefaultMeta(): PaperMeta {
     totalScore: '100',
     fontFamily: '宋体',
     fontSize: 14,
+    showPinyin: false,
   }
 }
 
@@ -364,6 +378,39 @@ export function sectionTitle(index: number, title: string, score?: number, strip
   if (score != null && !/（\d+分）/.test(head)) return `${head}。（${score}分）`
   if (score != null) return head
   return `${head}`
+}
+
+
+
+export function stripSectionPrefix(title: string): string {
+  return title
+    .replace(/^[一二三四五六七八九十]+[、.．]\s*/, '')
+    .replace(/（\d+分）\.?/g, '')
+    .replace(/·/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function scoreSuffix(title: string, score?: number): string {
+  if (score == null) return /[？?！!。．]$/.test(title) ? '' : '。'
+  const punct = /[？?！!]$/.test(title) ? '' : '。'
+  return `${punct}（${score}分）`
+}
+
+export function majorSectionTitle(index: number, title: string, score?: number): string {
+  const t = stripSectionPrefix(title).replace(/[。．.]+$/g, '')
+  const head = `${CN_SECTION[index] || String(index + 1)}、${t}`
+  return `${head}${scoreSuffix(t, score)}`
+}
+
+export function subQuestionTitle(index: number, title: string, score?: number): string {
+  const t = stripSectionPrefix(title).replace(/[。．.]+$/g, '')
+  return `${index}. ${t}${scoreSuffix(t, score)}`
+}
+
+export function findSectionIndex(doc: PaperDocument, blockId: string): number {
+  if (!doc.sections?.length) return -1
+  return doc.sections.findIndex((s) => s.blockIds.includes(blockId))
 }
 
 export const FONT_CSS: Record<FontFamily, string> = {

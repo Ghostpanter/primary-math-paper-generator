@@ -63,8 +63,9 @@ ipcMain.handle('export-pdf', async (_evt, defaultName = '试卷.pdf') => {
       printBackground: true,
       landscape: false,
       pageSize: 'A4',
-      margins: { marginType: 'default' },
+      margins: { marginType: 'none' },
       preferCSSPageSize: true,
+      displayHeaderFooter: false,
     })
     await win.webContents.executeJavaScript(`document.body.classList.remove('printing')`)
     fs.writeFileSync(filePath, pdf)
