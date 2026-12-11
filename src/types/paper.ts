@@ -14,12 +14,28 @@ export interface PaperMeta {
   fontSize: number
 }
 
-export type BlockType = 'mental' | 'blocks' | 'shapes' | 'graphics'
+export type BlockType =
+  | 'mental'
+  | 'train'
+  | 'connect'
+  | 'solids'
+  | 'blocks'
+  | 'blocks-match'
+  | 'blocks-layers'
+  | 'blocks-add'
+  | 'blocks-connect'
+  | 'compose'
+  | 'packaging'
+  | 'pattern'
+  | 'shapes'
+  | 'graphics'
 
 export interface BaseBlock {
   id: string
   type: BlockType
   title: string
+  /** 标题上方拼音（可选） */
+  pinyin?: string
   score?: number
 }
 
@@ -28,10 +44,10 @@ export interface MentalItem {
   left: number
   op: Operator
   right: number
-  /** 答案（导出时可隐藏） */
   answer: number | string
-  /** 显示文本，如 "12 + 8 = ______" */
   text: string
+  /** 多步运算表达式，如 ["5","+","4","-","4"] */
+  tokens?: string[]
 }
 
 export interface MentalConfig {
@@ -40,14 +56,12 @@ export interface MentalConfig {
   max: number
   count: number
   columns: number
-  /** 加法是否要求进位；null 表示不限制 */
   requireCarry: boolean | null
-  /** 减法是否要求退位；null 表示不限制 */
   requireBorrow: boolean | null
-  /** 乘法最大乘数 */
   mulMax?: number
-  /** 除法要求整除 */
   divExact?: boolean
+  /** 生成连加连减两步题的比例 0~1 */
+  chainRatio?: number
   seed?: number
 }
 
@@ -59,7 +73,6 @@ export interface MentalBlock extends BaseBlock {
 
 export interface BlocksItem {
   id: string
-  /** SVG 内容 */
   svg: string
   prompt: string
   answer: number
@@ -69,6 +82,8 @@ export interface BlocksConfig {
   count: number
   minCubes: number
   maxCubes: number
+  /** 仅等距立体线稿 */
+  isoOnly?: boolean
   seed?: number
 }
 
@@ -106,20 +121,201 @@ export type GraphicKind = 'clock' | 'grid' | 'number-line' | 'blank-axes'
 export interface GraphicsBlock extends BaseBlock {
   type: 'graphics'
   kind: GraphicKind
-  /** 钟表：小时、分钟 */
   hour?: number
   minute?: number
-  /** 方格：行列 */
   rows?: number
   cols?: number
-  /** 数轴范围 */
   axisMin?: number
   axisMax?: number
   prompt?: string
   svg: string
 }
 
-export type PaperBlock = MentalBlock | BlocksBlock | ShapesBlock | GraphicsBlock
+/* ---- 火车算式 ---- */
+export interface TrainConfig {
+  count: number
+  cars: number
+  minStart: number
+  maxStart: number
+  maxStep: number
+  allowZero: boolean
+  seed?: number
+}
+
+export interface TrainItem {
+  id: string
+  start: number
+  ops: { op: '+' | '-'; value: number }[]
+  answers: number[]
+  svg: string
+}
+
+export interface TrainBlock extends BaseBlock {
+  type: 'train'
+  config: TrainConfig
+  items: TrainItem[]
+}
+
+/* ---- 算式连一连 ---- */
+export interface ConnectConfig {
+  count: number
+  max: number
+  chain: boolean
+  seed?: number
+}
+
+export interface ConnectItem {
+  id: string
+  expressions: { text: string; answer: number }[]
+  answers: number[]
+  svg: string
+}
+
+export interface ConnectBlock extends BaseBlock {
+  type: 'connect'
+  config: ConnectConfig
+  item: ConnectItem
+}
+
+/* ---- 立体图形 ---- */
+export type SolidKind = 'cube' | 'cuboid' | 'sphere' | 'cylinder'
+
+export interface SolidsConfig {
+  count: number
+  seed?: number
+}
+
+export interface SolidsBlock extends BaseBlock {
+  type: 'solids'
+  config: SolidsConfig
+  kinds: SolidKind[]
+  svg: string
+  questions: { id: string; text: string; answer: string }[]
+}
+
+/* ---- 积木拼合 ---- */
+export interface BlocksMatchConfig {
+  mode: 'piles' | 'pieces'
+  candidates: number
+  seed?: number
+}
+
+export interface BlocksMatchBlock extends BaseBlock {
+  type: 'blocks-match'
+  config: BlocksMatchConfig
+  targetSvg: string
+  candidateSvgs: string[]
+  labels: string[]
+  answerIndexes: number[]
+}
+
+/* ---- 分层 ---- */
+export interface BlocksLayersConfig {
+  candidates: number
+  seed?: number
+}
+
+export interface BlocksLayersBlock extends BaseBlock {
+  type: 'blocks-layers'
+  config: BlocksLayersConfig
+  sourceSvg: string
+  candidateSvgs: string[]
+  answerIndexes: number[]
+}
+
+/* ---- 补积木 ---- */
+export interface BlocksAddConfig {
+  count: number
+  seed?: number
+}
+
+export interface BlocksAddBlock extends BaseBlock {
+  type: 'blocks-add'
+  config: BlocksAddConfig
+  targetSvg: string
+  items: { id: string; partialSvg: string; need: number }[]
+}
+
+/* ---- 物体与积木连线 ---- */
+export interface BlocksConnectConfig {
+  count: number
+  seed?: number
+}
+
+export interface BlocksConnectBlock extends BaseBlock {
+  type: 'blocks-connect'
+  config: BlocksConnectConfig
+  topSvgs: string[]
+  bottomSvgs: string[]
+  answerMap: number[]
+}
+
+/* ---- 组合图形拆分 ---- */
+export interface ComposeConfig {
+  count: number
+  seed?: number
+}
+
+export interface ComposeBlock extends BaseBlock {
+  type: 'compose'
+  config: ComposeConfig
+  targetSvgs: string[]
+  optionSvgs: string[]
+  optionLabels: string[]
+  answerIndexes: number[]
+}
+
+/* ---- 包装盒 ---- */
+export interface PackagingConfig {
+  count: number
+  seed?: number
+}
+
+export interface PackagingBlock extends BaseBlock {
+  type: 'packaging'
+  config: PackagingConfig
+  itemLabels: string[]
+  itemSvgs: string[]
+  boxSvgs: string[]
+  boxLabels: string[]
+  answerIndexes: number[]
+}
+
+/* ---- 找规律 ---- */
+export interface PatternConfig {
+  count: number
+  seed?: number
+}
+
+export interface PatternItem {
+  id: string
+  sequenceSvg: string
+  choiceSvgs: string[]
+  answerIndex: number
+  kind: 'solids' | 'blocks'
+}
+
+export interface PatternBlock extends BaseBlock {
+  type: 'pattern'
+  config: PatternConfig
+  items: PatternItem[]
+}
+
+export type PaperBlock =
+  | MentalBlock
+  | TrainBlock
+  | ConnectBlock
+  | SolidsBlock
+  | BlocksBlock
+  | BlocksMatchBlock
+  | BlocksLayersBlock
+  | BlocksAddBlock
+  | BlocksConnectBlock
+  | ComposeBlock
+  | PackagingBlock
+  | PatternBlock
+  | ShapesBlock
+  | GraphicsBlock
 
 export interface PaperDocument {
   version: 1
@@ -154,6 +350,20 @@ export function createEmptyPaper(): PaperDocument {
 
 export function uid(prefix = 'id'): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+}
+
+/** 中文大题编号 */
+export const CN_SECTION = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
+
+export function sectionTitle(index: number, title: string, score?: number, stripExisting = true): string {
+  let t = title
+  if (stripExisting) {
+    t = t.replace(/^[一二三四五六七八九十]+[、.．]\s*/, '')
+  }
+  const head = `${CN_SECTION[index] || String(index + 1)}、${t}`
+  if (score != null && !/（\d+分）/.test(head)) return `${head}。（${score}分）`
+  if (score != null) return head
+  return `${head}`
 }
 
 export const FONT_CSS: Record<FontFamily, string> = {
