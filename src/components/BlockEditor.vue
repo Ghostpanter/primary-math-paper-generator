@@ -85,11 +85,17 @@
             <input :value="(it.options || []).join('，')" @change="onOptionsChange(it, ($event.target as HTMLInputElement).value)" />
           </label>
           <div class="fig-row">
-            <div v-if="it.svg" class="thumb" v-html="it.svg"></div>
-            <label class="btn-file">插入图片并矢量化
+            <div v-if="previewCustomFig(it)" class="thumb" v-html="previewCustomFig(it)"></div>
+            <label class="field check" style="flex-direction:row;align-items:center;gap:6px;margin:0">
+              <input v-model="vectorizeOnInsert" type="checkbox" /> 转成矢量图（仅适合简笔画）
+            </label>
+            <label class="btn-file">插入图片
               <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" hidden @change="onCustomImage(it, $event)" />
             </label>
-            <button v-if="it.svg" type="button" class="tiny" @click="it.svg = undefined">清除图</button>
+            <button v-if="it.imageDataUrl && it.svg" type="button" class="tiny" @click="toggleVector(it)">
+              {{ it.preferVector ? '改回原图' : '改用矢量图' }}
+            </button>
+            <button v-if="it.svg || it.imageDataUrl" type="button" class="tiny" @click="clearCustomFig(it)">清除图</button>
           </div>
           <label class="field">或粘贴 SVG
             <textarea v-model="it.svg" rows="2" placeholder="<svg>...</svg>" />
@@ -97,7 +103,7 @@
         </div>
         <button type="button" @click="local.items.push(emptyItem())">加小题</button>
         <p v-if="traceError" class="err">{{ traceError }}</p>
-        <p v-if="tracing" class="hint">正在转换为矢量图…</p>
+        <p v-if="tracing" class="hint">正在处理图片…</p>
       </div>
 
       <!-- 积木计数 -->
@@ -166,7 +172,10 @@
         <p class="hint">图形 SVG 可在「高级」中直接改；也可用下方插入图片替换目标图。</p>
         <div v-if="hasTargetSvg" class="fig-row">
           <div class="thumb" v-html="targetSvgHtml"></div>
-          <label class="btn-file">替换目标图（矢量化）
+          <label class="field check" style="flex-direction:row;align-items:center;gap:6px;margin:0">
+            <input v-model="vectorizeOnInsert" type="checkbox" /> 转成矢量图（仅适合简笔画）
+          </label>
+          <label class="btn-file">替换目标图
             <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" hidden @change="onReplaceTarget($event)" />
           </label>
         </div>
@@ -204,6 +213,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import type { PaperBlock, CustomItem, BlockLayout, TrainItem } from '../types/paper'
 import { uid } from '../types/paper'
 import { fileToLineSvg } from '../utils/image-to-svg'
+import { readFileAsDataUrl, displayFigureHtml, rasterFigureHtml } from '../utils/image-insert'
 import { createCustomItem, defaultCustomLayout } from '../generators/custom'
 import { usePaperStore } from '../stores/paper'
 import { fieldRangeKey, getFieldRanges, setFieldRanges } from '../utils/pinyin-scope'
@@ -241,6 +251,9 @@ if (local.type === 'mental' && layout.columns == null) layout.columns = local.co
 const tracing = ref(false)
 const traceError = ref('')
 const advancedJson = ref('')
+/** 插入图片时是否矢量化；默认关闭，保留原图 */
+const vectorizeOnInsert = ref(false)
+const lastRasterDataUrl = ref<string | null>(null)
 
 watch(
   () => props.block,
@@ -310,6 +323,21 @@ const targetSvgHtml = computed(() => {
   return b.targetSvg || b.sourceSvg || b.svg || ''
 })
 
+function previewCustomFig(it: CustomItem): string {
+  return displayFigureHtml(it) || ''
+}
+
+function clearCustomFig(it: CustomItem) {
+  it.svg = undefined
+  it.imageDataUrl = undefined
+  it.preferVector = false
+}
+
+function toggleVector(it: CustomItem) {
+  if (!it.svg || !it.imageDataUrl) return
+  it.preferVector = !it.preferVector
+}
+
 async function onCustomImage(it: CustomItem, ev: Event) {
   const input = ev.target as HTMLInputElement
   const file = input.files?.[0]
@@ -317,9 +345,17 @@ async function onCustomImage(it: CustomItem, ev: Event) {
   tracing.value = true
   traceError.value = ''
   try {
-    it.svg = await fileToLineSvg(file)
+    const dataUrl = await readFileAsDataUrl(file)
+    it.imageDataUrl = dataUrl
+    if (vectorizeOnInsert.value) {
+      it.svg = await fileToLineSvg(file)
+      it.preferVector = true
+    } else {
+      it.preferVector = false
+      // 保留原有 svg 时不强制清掉，便于以后勾选矢量化再转
+    }
   } catch (e) {
-    traceError.value = `矢量化失败：${e}`
+    traceError.value = `插入图片失败：${e}`
   } finally {
     tracing.value = false
     input.value = ''
@@ -333,13 +369,22 @@ async function onReplaceTarget(ev: Event) {
   tracing.value = true
   traceError.value = ''
   try {
-    const svg = await fileToLineSvg(file)
+    const dataUrl = await readFileAsDataUrl(file)
+    lastRasterDataUrl.value = dataUrl
     const b = local as any
-    if ('targetSvg' in b) b.targetSvg = svg
-    else if ('sourceSvg' in b) b.sourceSvg = svg
-    else if ('svg' in b) b.svg = svg
+    if (vectorizeOnInsert.value) {
+      const svg = await fileToLineSvg(file)
+      if ('targetSvg' in b) b.targetSvg = svg
+      else if ('sourceSvg' in b) b.sourceSvg = svg
+      else if ('svg' in b) b.svg = svg
+    } else {
+      const html = rasterFigureHtml(dataUrl)
+      if ('targetSvg' in b) b.targetSvg = html
+      else if ('sourceSvg' in b) b.sourceSvg = html
+      else if ('svg' in b) b.svg = html
+    }
   } catch (e) {
-    traceError.value = `矢量化失败：${e}`
+    traceError.value = `替换图片失败：${e}`
   } finally {
     tracing.value = false
     input.value = ''

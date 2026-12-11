@@ -1,7 +1,7 @@
 {
   "name": "primary-math-paper-generator",
-  "version": "1.2.1",
-  "description": "小学数学试卷生成器 v1.2.1 - 可编辑页眉页脚/自定义题/图片矢量化/全题型编辑/课程模型分组",
+  "version": "1.3.0",
+  "description": "小学数学试卷生成器 v1.3.0 - 按年级细分 / 页面内编辑 / 图片可选矢量化 / 安装包+免安装版",
   "main": "electron/main.js",
   "author": "Ghostpanter",
   "license": "MIT",

@@ -414,8 +414,12 @@ export interface CustomItem {
   options?: string[]
   answer?: string
   parts?: CustomPart[]
-  /** 主图 SVG */
+  /** 主图 SVG（手绘/矢量化结果） */
   svg?: string
+  /** 原始光栅图 data URL；默认插入图片时保留，矢量化后也可保留以便还原 */
+  imageDataUrl?: string
+  /** 当前展示是否使用矢量化 SVG；false/缺省且有 imageDataUrl 时显示原图 */
+  preferVector?: boolean
 }
 
 export interface CustomBlock extends BaseBlock {

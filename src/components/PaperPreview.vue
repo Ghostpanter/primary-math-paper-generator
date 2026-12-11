@@ -21,12 +21,18 @@
 
       <div v-if="pi === 0" class="paper-header">
         <div v-if="paper.meta.teacherEdition" class="teacher-badge">【教师卷】</div>
+        <h1
+          class="paper-title editable"
+          contenteditable="true"
+          spellcheck="false"
+          @blur="onEditTitle"
+        >{{ paper.meta.title }}</h1>
         <div v-if="chrome.showMetaRow" class="paper-meta">
-          <span>学校：{{ paper.meta.school || '________' }}</span>
-          <span>班级：{{ paper.meta.className || '________' }}</span>
-          <span>姓名：{{ paper.meta.studentName || '________' }}</span>
-          <span>日期：{{ paper.meta.date || '________' }}</span>
-          <span>满分：{{ paper.meta.totalScore }}</span>
+          <span>学校：<input class="inline-input" v-model="paper.meta.school" placeholder="________" /></span>
+          <span>班级：<input class="inline-input" v-model="paper.meta.className" placeholder="________" /></span>
+          <span>姓名：<input class="inline-input" v-model="paper.meta.studentName" placeholder="________" /></span>
+          <span>日期：<input class="inline-input" v-model="paper.meta.date" placeholder="________" /></span>
+          <span>满分：<input class="inline-input narrow" v-model="paper.meta.totalScore" /></span>
         </div>
       </div>
 
@@ -51,30 +57,54 @@
             <template v-if="sectionInfo(element.id)">
               <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
                 <h2
-                  class="major-title"
+                  class="major-title editable"
+                  contenteditable="true"
+                  spellcheck="false"
+                  @blur="onEditSectionTitle(sectionInfo(element.id)!.section.id, $event)"
                   v-html="majorTitleHtml(sectionInfo(element.id)!)"
                 ></h2>
+                <div class="section-tools no-print">
+                  <button type="button" class="tiny" @click.stop="emit('add-custom', sectionInfo(element.id)!.section.id)">＋ 自定义题</button>
+                </div>
               </div>
               <h3
                 v-if="sectionInfo(element.id)!.sub"
-                class="sub-title"
+                class="sub-title editable"
+                contenteditable="true"
+                spellcheck="false"
+                @blur="onEditBlockTitle(element.id, $event)"
                 v-html="subTitleHtml(element, sectionInfo(element.id)!)"
               ></h3>
             </template>
             <template v-else>
               <h3
-                class="block-title"
+                class="block-title editable"
+                contenteditable="true"
+                spellcheck="false"
+                @blur="onEditBlockTitle(element.id, $event)"
                 v-html="blockTitleHtml(element, globalIndex(element.id))"
               ></h3>
             </template>
 
-            <p v-if="element.stem" class="stem" v-html="stemHtml(element)"></p>
-            <BlockBody :paper="paper" :element="element" :show-answers="!!paper.meta.teacherEdition" />
+            <p
+              class="stem editable"
+              contenteditable="true"
+              spellcheck="false"
+              data-placeholder="点击添加题干说明…"
+              @blur="onEditStem(element.id, $event)"
+              v-html="element.stem ? stemHtml(element) : ''"
+            ></p>
+            <BlockBody
+              :paper="paper"
+              :element="element"
+              :show-answers="!!paper.meta.teacherEdition"
+              @patch-item="onPatchItem"
+            />
           </section>
         </template>
       </draggable>
 
-      <div v-if="!pageBlocks[pi]?.length && pi === 0" class="empty no-print">从左侧生成题目，或点「载入一年级参考卷」</div>
+      <div v-if="!pageBlocks[pi]?.length && pi === 0" class="empty no-print">从左侧选择年级试卷，或点「载入一年级下册期末」</div>
       <div class="page-footer chrome-footer">
         <span class="ch-left" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
         <span class="ch-center" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
@@ -104,6 +134,7 @@ import { annotateHtml, fieldRangeKey } from '../utils/pinyin-scope'
 import { collectPaperAnswers, type AnswerEntry } from '../utils/answers'
 import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
 import { blockLayout, layoutStyle } from '../utils/layout'
+import { displayFigureHtml } from '../utils/image-insert'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -112,6 +143,7 @@ const emit = defineEmits<{
   regen: [id: string]
   remove: [id: string]
   reorder: [blocks: PaperBlock[]]
+  'add-custom': [sectionId: string]
 }>()
 
 const measureRoot = ref<HTMLElement | null>(null)
@@ -274,6 +306,67 @@ onMounted(() => {
   measureHeights()
 })
 
+function plainFromEditable(ev: Event): string {
+  const el = ev.target as HTMLElement
+  return (el.innerText || '').replace(/\u00a0/g, ' ').trim()
+}
+
+function stripSectionScorePrefix(text: string): string {
+  return text
+    .replace(/^[一二三四五六七八九十百]+[、.．]\s*/, '')
+    .replace(/（\d+分）\s*$/, '')
+    .replace(/\(\d+分\)\s*$/, '')
+    .trim()
+}
+
+function onEditTitle(ev: Event) {
+  const t = plainFromEditable(ev)
+  if (t) props.paper.meta.title = t
+}
+
+function onEditSectionTitle(sectionId: string, ev: Event) {
+  const sec = props.paper.sections?.find((s) => s.id === sectionId)
+  if (!sec) return
+  const t = stripSectionScorePrefix(plainFromEditable(ev))
+  if (t) sec.title = t
+}
+
+function onEditBlockTitle(blockId: string, ev: Event) {
+  const block = props.paper.blocks.find((b) => b.id === blockId)
+  if (!block) return
+  let t = plainFromEditable(ev)
+  t = t.replace(/^\d+\.\s*/, '')
+  t = stripSectionScorePrefix(t)
+  if (t) block.title = t
+}
+
+function onEditStem(blockId: string, ev: Event) {
+  const block = props.paper.blocks.find((b) => b.id === blockId)
+  if (!block) return
+  block.stem = plainFromEditable(ev)
+}
+
+function onPatchItem(payload: { blockId: string; itemId: string; field: string; value: string }) {
+  const block = props.paper.blocks.find((b) => b.id === payload.blockId)
+  if (!block) return
+  if (block.type === 'mental') {
+    const it = block.items.find((x) => x.id === payload.itemId)
+    if (!it) return
+    if (payload.field === 'text') it.text = payload.value
+    if (payload.field === 'answer') it.answer = payload.value
+  } else if (block.type === 'custom') {
+    const it = block.items.find((x) => x.id === payload.itemId)
+    if (!it) return
+    if (payload.field === 'stem') it.stem = payload.value
+    if (payload.field === 'answer') it.answer = payload.value
+    if (payload.field.startsWith('option.')) {
+      const oi = Number(payload.field.slice(7))
+      if (!it.options) it.options = []
+      it.options[oi] = payload.value
+    }
+  }
+}
+
 function figWrap(svgHtml: string, scale: number) {
   return h('div', {
     class: 'fig',
@@ -289,7 +382,8 @@ const BlockBody = defineComponent({
     element: { type: Object as PropType<PaperBlock>, required: true },
     showAnswers: { type: Boolean, default: false },
   },
-  setup(p) {
+  emits: ['patch-item'],
+  setup(p, { emit: bbEmit }) {
     const qHtml = (text: string, itemKey: string) =>
       annotateHtml(text, p.paper.meta, 'questionText', fieldRangeKey('block', p.element.id, itemKey)).html
     const qNode = (text: string, itemKey: string) =>
@@ -313,8 +407,35 @@ const BlockBody = defineComponent({
           el.items.map((it, idx) =>
             h('div', { class: vertical ? 'vert-item' : undefined, key: it.id }, [
               vertical
-                ? h('pre', { class: 'vert-pre', innerHTML: `${idx + 1}.\n${qHtml(it.text, `item.${it.id}.text`)}` })
-                : h('span', [ `${idx + 1}. `, qNode(it.text, `item.${it.id}.text`) ]),
+                ? h('pre', {
+                    class: 'vert-pre editable',
+                    contenteditable: 'true',
+                    spellcheck: false,
+                    onBlur: (ev: FocusEvent) =>
+                      bbEmit('patch-item', {
+                        blockId: el.id,
+                        itemId: it.id,
+                        field: 'text',
+                        value: ((ev.target as HTMLElement).innerText || '').replace(/^\d+\.\s*/, '').trim(),
+                      }),
+                    innerHTML: `${idx + 1}.\n${qHtml(it.text, `item.${it.id}.text`)}`,
+                  })
+                : h('span', { class: 'editable-line' }, [
+                    `${idx + 1}. `,
+                    h('span', {
+                      class: 'editable',
+                      contenteditable: 'true',
+                      spellcheck: false,
+                      onBlur: (ev: FocusEvent) =>
+                        bbEmit('patch-item', {
+                          blockId: el.id,
+                          itemId: it.id,
+                          field: 'text',
+                          value: ((ev.target as HTMLElement).innerText || '').trim(),
+                        }),
+                      innerHTML: qHtml(it.text, `item.${it.id}.text`),
+                    }),
+                  ]),
               p.showAnswers ? h('span', { class: 'ans-inline' }, ` 〔${it.answer}〕`) : null,
             ]),
           ),
@@ -326,16 +447,30 @@ const BlockBody = defineComponent({
         return h(
           'div',
           { class: 'custom-block', style: { ...style, gridTemplateColumns: `repeat(${lay.columns || 1}, 1fr)`, display: 'grid' } },
-          el.items.map((it, idx) =>
-            h('div', { class: 'custom-item', key: it.id }, [
+          el.items.map((it, idx) => {
+            const fig = displayFigureHtml(it)
+            return h('div', { class: 'custom-item', key: it.id }, [
               h('div', { class: 'custom-stem' }, [
                 `${idx + 1}. `,
-                qNode(it.stem, `item.${it.id}.stem`),
+                h('span', {
+                  class: 'editable',
+                  contenteditable: 'true',
+                  spellcheck: false,
+                  onBlur: (ev: FocusEvent) =>
+                    bbEmit('patch-item', {
+                      blockId: el.id,
+                      itemId: it.id,
+                      field: 'stem',
+                      value: ((ev.target as HTMLElement).innerText || '').trim(),
+                    }),
+                  innerHTML: qHtml(it.stem, `item.${it.id}.stem`),
+                }),
               ]),
-              it.svg ? figWrap(it.svg, scale) : null,
+              fig ? figWrap(fig, scale) : null,
               ...(it.parts || []).map((part) => {
                 if (part.kind === 'text') return h('div', { innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
                 if (part.kind === 'blank') return h('div', '（　　）')
+                if (part.kind === 'image' && part.imageDataUrl) return figWrap(displayFigureHtml({ imageDataUrl: part.imageDataUrl, preferVector: false }) || '', scale)
                 if (part.svg) return figWrap(part.svg, scale)
                 return null
               }),
@@ -346,14 +481,26 @@ const BlockBody = defineComponent({
                     it.options.map((op, oi) =>
                       h('span', { class: 'choice-opt', key: oi }, [
                         `${String.fromCharCode(65 + oi)}. `,
-                        qNode(op, `item.${it.id}.option.${oi}`),
+                        h('span', {
+                          class: 'editable',
+                          contenteditable: 'true',
+                          spellcheck: false,
+                          onBlur: (ev: FocusEvent) =>
+                            bbEmit('patch-item', {
+                              blockId: el.id,
+                              itemId: it.id,
+                              field: `option.${oi}`,
+                              value: ((ev.target as HTMLElement).innerText || '').trim(),
+                            }),
+                          innerHTML: qHtml(op, `item.${it.id}.option.${oi}`),
+                        }),
                       ]),
                     ),
                   )
                 : null,
               p.showAnswers && it.answer ? h('div', { class: 'ans-inline' }, `答案：${it.answer}`) : null,
-            ]),
-          ),
+            ])
+          }),
         )
       }
       if (el.type === 'train') {
@@ -597,6 +744,19 @@ const BlockBody = defineComponent({
 .answer-page p { margin:0 0 8px; }
 .custom-item { margin-bottom: 10px; }
 .custom-stem { margin-bottom: 4px; }
+.editable { outline: none; border-radius: 3px; min-width: 1em; }
+.editable:hover { background: rgba(46, 125, 50, 0.06); }
+.editable:focus { background: #fffde7; box-shadow: inset 0 0 0 1px #c0ca33; }
+.inline-input {
+  border: none; border-bottom: 1px dashed #999; background: transparent;
+  font: inherit; min-width: 4em; max-width: 10em; padding: 0 2px;
+}
+.inline-input.narrow { max-width: 3.5em; min-width: 2em; }
+.inline-input:focus { background: #fffde7; outline: none; }
+.paper-title { text-align: center; font-size: 1.35em; margin: 0 0 8px; font-weight: 700; }
+.section-tools { margin: 2px 0 6px; }
+.stem:empty:before { content: attr(data-placeholder); color: #bbb; }
+.stem.editable { min-height: 1.2em; }
 .opt-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
 .opt-col { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
 .opt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:6px; }
