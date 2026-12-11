@@ -36,12 +36,12 @@ function formatItem(left: number, op: Operator, right: number, answer: number | 
     op,
     right,
     answer,
-    text: `${left} ${op} ${right} = ______`,
+    text: `${left}${op}${right}=______`,
   }
 }
 
 function formatChain(tokens: string[], answer: number): MentalItem {
-  const text = `${tokens.join('')} = ______`
+  const text = `${tokens.join('')}=______`
   return {
     id: uid('q'),
     left: Number(tokens[0]) || 0,
