@@ -981,8 +981,9 @@ const BlockBody = defineComponent({
 .section-tools {
   position: absolute;
   right: 0;
-  top: 0;
+  top: 28px;
   margin: 0;
+  z-index: 2;
 }
 .stem:empty:before { content: attr(data-placeholder); color: #bbb; }
 .stem.editable { min-height: 1.2em; }
