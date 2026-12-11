@@ -1,24 +1,28 @@
 /**
- * 生成参考题型样卷 HTML → Chrome 无头打印 PDF → pdftoppm 出图
- * 使用动态 import 编译后的逻辑：先用 vite-node 不方便，这里内联调用 dist 不可行。
- * 改为启动临时 vite preview + 注入脚本，或直接用 puppeteer-less chrome 打开 file HTML。
- *
- * 本脚本读取预先由 generate-sample-html.mjs 写出的 HTML。
+ * 生成参考题型样卷 HTML → Chrome 无头打印 PDF（无页眉页脚）→ pdftoppm 出图
  */
-import { spawnSync } from 'node:child_process'
+import { spawnSync, execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const root = path.resolve(__dirname, '..')
 const outDir = '/workspace/reference-papers/output'
 const htmlPath = path.join(outDir, 'sample-paper.html')
 const pdfPath = path.join(outDir, 'sample-paper.pdf')
+
+fs.mkdirSync(outDir, { recursive: true })
+
+// 先生成 HTML
+const tsx = path.join(root, 'node_modules/.bin/tsx')
+const gen = path.join(root, 'scripts/generate-sample-html.ts')
+execSync(`"${tsx}" "${gen}"`, { cwd: root, stdio: 'inherit' })
 
 if (!fs.existsSync(htmlPath)) {
   console.error('missing', htmlPath)
   process.exit(1)
 }
-
-fs.mkdirSync(outDir, { recursive: true })
 
 const chrome = '/usr/bin/google-chrome'
 const r = spawnSync(
@@ -28,8 +32,8 @@ const r = spawnSync(
     '--disable-gpu',
     '--no-sandbox',
     '--allow-file-access-from-files',
+    '--no-pdf-header-footer',
     `--print-to-pdf=${pdfPath}`,
-    '--print-to-pdf-no-header',
     `file://${htmlPath}`,
   ],
   { encoding: 'utf8' },
@@ -41,9 +45,33 @@ if (r.status !== 0) {
   process.exit(r.status || 1)
 }
 
-const ppm = spawnSync('pdftoppm', ['-png', '-r', '120', pdfPath, path.join(outDir, 'page')], {
+// 清理旧图
+for (const f of fs.readdirSync(outDir)) {
+  if (/^page-\d+\.png$/.test(f) || /^sample-page-\d+\.png$/.test(f)) {
+    fs.unlinkSync(path.join(outDir, f))
+  }
+}
+
+const ppm = spawnSync('pdftoppm', ['-png', '-r', 140, pdfPath, path.join(outDir, 'page')], {
   encoding: 'utf8',
 })
 console.log(ppm.stdout || '')
 console.error(ppm.stderr || '')
-console.log('done', fs.readdirSync(outDir).filter((f) => f.endsWith('.png') || f.endsWith('.pdf')))
+
+// 规范化文件名 page-1.png ...
+for (const f of fs.readdirSync(outDir)) {
+  const m = /^page-0*(\d+)\.png$/.test(f) && f.match(/^page-0*(\d+)\.png$/)
+  if (m) {
+    const n = Number(m[1])
+    const dest = path.join(outDir, `page-${n}.png`)
+    const src = path.join(outDir, f)
+    if (src !== dest) {
+      fs.renameSync(src, dest)
+    }
+  }
+}
+
+console.log(
+  'done',
+  fs.readdirSync(outDir).filter((f) => f.endsWith('.png') || f.endsWith('.pdf') || f.endsWith('.html')),
+)

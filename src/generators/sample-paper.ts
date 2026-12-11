@@ -1,5 +1,5 @@
-import type { PaperDocument } from '../types/paper'
-import { createDefaultMeta } from '../types/paper'
+import type { PaperDocument, PaperSection } from '../types/paper'
+import { createDefaultMeta, uid } from '../types/paper'
 import { createMentalBlock } from './mental-math'
 import { createTrainBlock } from './train'
 import { createConnectBlock } from './connect'
@@ -41,6 +41,9 @@ export function buildReferenceSamplePaper(seed = 20261211): PaperDocument {
     allowZero: true,
     seed: seed + 2,
   })
+  // 不写默认拼音，避免无声调/错位
+  delete (train as { pinyin?: string }).pinyin
+
   const connect = createConnectBlock({
     title: '连一连',
     score: 4,
@@ -49,17 +52,15 @@ export function buildReferenceSamplePaper(seed = 20261211): PaperDocument {
     chain: true,
     seed: seed + 3,
   })
-  // 把口算+火车+连一连包成“算一算”风格：作为独立大题块保留
-  mental.title = '算一算 · 直接写出得数'
-  mental.score = 12
 
   const solids = generateSolidsBlock({
     title: '圈一圈，画一画，填一填',
-    pinyin: 'quān yī quān ， huà yī huà ， tián yī tián',
     score: 10,
     count: 8,
     seed: seed + 4,
   })
+  delete (solids as { pinyin?: string }).pinyin
+
   const match1 = generateBlocksMatchBlock({
     title: '哪两块可以拼成？',
     mode: 'pieces',
@@ -84,11 +85,12 @@ export function buildReferenceSamplePaper(seed = 20261211): PaperDocument {
   })
   const pattern = generatePatternBlock({
     title: '接下来应该摆什么？圈出正确答案',
-    pinyin: 'jiē xià lái yīng gāi bǎi shén me',
     score: 6,
     count: 2,
     seed: seed + 9,
   })
+  delete (pattern as { pinyin?: string }).pinyin
+
   const layers = generateBlocksLayersBlock({
     title: '把左边积木的上下层分开，能得到右边哪两个物体？',
     score: 8,
@@ -114,6 +116,61 @@ export function buildReferenceSamplePaper(seed = 20261211): PaperDocument {
     seed: seed + 13,
   })
 
+  const blocks = [
+    mental,
+    train,
+    connect,
+    solids,
+    match1,
+    compose,
+    packaging,
+    pattern,
+    match2,
+    layers,
+    bconnect,
+    countBlocks,
+    addBlocks,
+  ]
+
+  const sections: PaperSection[] = [
+    {
+      id: uid('sec'),
+      title: '算一算',
+      score: 24,
+      blockIds: [mental.id, train.id, connect.id],
+    },
+    {
+      id: uid('sec'),
+      title: '圈一圈，画一画，填一填',
+      score: 10,
+      blockIds: [solids.id],
+    },
+    {
+      id: uid('sec'),
+      title: '连一连',
+      score: 22,
+      blockIds: [match1.id, compose.id, packaging.id],
+    },
+    {
+      id: uid('sec'),
+      title: '接下来应该摆什么？圈出正确答案',
+      score: 6,
+      blockIds: [pattern.id],
+    },
+    {
+      id: uid('sec'),
+      title: '积木拼搭',
+      score: 24,
+      blockIds: [match2.id, layers.id, bconnect.id],
+    },
+    {
+      id: uid('sec'),
+      title: '数一数，补一补',
+      score: 14,
+      blockIds: [countBlocks.id, addBlocks.id],
+    },
+  ]
+
   return {
     version: 1,
     meta: {
@@ -122,21 +179,9 @@ export function buildReferenceSamplePaper(seed = 20261211): PaperDocument {
       totalScore: '100',
       fontFamily: '宋体',
       fontSize: 14,
+      showPinyin: false,
     },
-    blocks: [
-      mental,
-      train,
-      connect,
-      solids,
-      match1,
-      compose,
-      packaging,
-      pattern,
-      match2,
-      layers,
-      bconnect,
-      countBlocks,
-      addBlocks,
-    ],
+    blocks,
+    sections,
   }
 }

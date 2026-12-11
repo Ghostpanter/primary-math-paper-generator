@@ -117,7 +117,7 @@ export function generateSolidsBlock(
     id: uid('solids'),
     type: 'solids',
     title: partial?.title ?? '圈一圈，画一画，填一填',
-    pinyin: partial?.pinyin ?? 'quān yī quān ， huà yī huà ， tián yī tián',
+    pinyin: partial?.pinyin,
     score: partial?.score ?? 10,
     config,
     kinds,
@@ -251,26 +251,46 @@ export function generateBlocksLayersBlock(
   }
   const rng = createRng(config.seed!)
   // 构造明确上下两层
-  const lower = normalizeVoxels(boxVoxels(3, 1, 2))
-  const upper = normalizeVoxels(boxVoxels(2, 1, 1).map((v) => ({ ...v, y: 1 })))
-  const whole = normalizeVoxels(unionVoxels(lower, upper))
-  const { upper: u, lower: l } = splitLayers(whole)
-
-  const decoys = [PRESET_SHAPES.single(), PRESET_SHAPES.bar3(), PRESET_SHAPES.L()]
-  const candidates = shuffle(rng, [u, l, ...decoys]).slice(0, config.candidates)
-  // 确保 u,l 都在候选中
-  const need = [u, l]
-  need.forEach((n) => {
+  const baseLower = normalizeVoxels(boxVoxels(3, 1, 2))
+  const baseUpper = normalizeVoxels(boxVoxels(2, 1, 1).map((v) => ({ ...v, y: 1 })))
+  const whole = normalizeVoxels(unionVoxels(baseLower, baseUpper))
+  const split = splitLayers(whole)
+  const upper = normalizeVoxels(split.upper)
+  const lower = normalizeVoxels(split.lower)
+  if (!countVoxels(upper) || !countVoxels(lower)) {
+    // 兜底：保证上下层都有体素
+    upper.splice(0, upper.length, ...baseUpper)
+    lower.splice(0, lower.length, ...baseLower)
+  }
+  const decoys = [
+    PRESET_SHAPES.single(),
+    PRESET_SHAPES.bar3(),
+    PRESET_SHAPES.L(),
+    PRESET_SHAPES.square2(),
+    PRESET_SHAPES.tower3(),
+  ].filter((c) => countVoxels(c) > 0)
+  const pool = [upper, lower, ...decoys].filter((c) => countVoxels(c) > 0)
+  const candidates = shuffle(rng, pool).slice(0, Math.max(4, config.candidates))
+  // 确保 upper/lower 都在候选中
+  for (const n of [upper, lower]) {
     const key = JSON.stringify(normalizeVoxels(n))
     if (!candidates.some((c) => JSON.stringify(normalizeVoxels(c)) === key)) {
-      candidates[candidates.length - 1] = n
+      const idx = candidates.findIndex((c) => {
+        const ck = JSON.stringify(normalizeVoxels(c))
+        return ck !== JSON.stringify(normalizeVoxels(upper)) && ck !== JSON.stringify(normalizeVoxels(lower))
+      })
+      candidates[idx >= 0 ? idx : candidates.length - 1] = n
     }
-  })
+  }
+  while (candidates.length < config.candidates) {
+    candidates.push(PRESET_SHAPES.bar2())
+  }
+  const finalCandidates = candidates.slice(0, config.candidates).map((c) => normalizeVoxels(c))
 
   const answerIndexes: number[] = []
-  candidates.forEach((c, i) => {
-    const k = JSON.stringify(normalizeVoxels(c))
-    if (k === JSON.stringify(normalizeVoxels(u)) || k === JSON.stringify(normalizeVoxels(l))) {
+  finalCandidates.forEach((c, i) => {
+    const k = JSON.stringify(c)
+    if (k === JSON.stringify(normalizeVoxels(upper)) || k === JSON.stringify(normalizeVoxels(lower))) {
       answerIndexes.push(i)
     }
   })
@@ -283,7 +303,7 @@ export function generateBlocksLayersBlock(
     score: partial?.score ?? 8,
     config,
     sourceSvg: renderIsoVoxels(whole),
-    candidateSvgs: candidates.map((c) => renderIsoVoxels(c)),
+    candidateSvgs: finalCandidates.map((c) => renderIsoVoxels(c)),
     answerIndexes,
   }
 }
@@ -367,7 +387,7 @@ export function generatePatternBlock(
     id: uid('pattern'),
     type: 'pattern',
     title: partial?.title ?? '接下来应该摆什么？圈出正确答案',
-    pinyin: partial?.pinyin ?? 'jiē xià lái yīng gāi bǎi shén me',
+    pinyin: partial?.pinyin,
     score: partial?.score ?? 6,
     config,
     items,
@@ -610,7 +630,7 @@ export function generateComposeBlock(
         <g transform="translate(8,6)">${inner}</g>
       </svg>`
     }),
-    optionLabels: options.map((o) => o.key),
+    optionLabels: options.map((_, i) => String.fromCharCode(65 + i)),
     answerIndexes,
   }
 }
