@@ -44,6 +44,8 @@ export function createTextBox(
     groupId: partial.groupId ?? null,
     zIndex: partial.zIndex ?? 1,
     sourceRef: partial.sourceRef,
+    fromFlow: partial.fromFlow,
+    userPlaced: partial.userPlaced,
   }
 }
 

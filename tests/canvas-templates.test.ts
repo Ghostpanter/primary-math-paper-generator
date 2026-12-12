@@ -26,6 +26,7 @@ import {
 import { savePaperAsTemplate, loadUserTemplates, deleteUserTemplate } from '../src/utils/templates'
 import { buildGrade1LowerFinal } from '../src/generators/grade-papers'
 import { exportPaperToDocxBuffer } from '../src/utils/export-word'
+import { listFlowTextElements, seedCanvasFromFlowApprox, syncCanvasBoxToPaper, applyFlowMeasures } from '../src/utils/flatten-canvas'
 
 describe('canvas text boxes & fragment templates', () => {
   beforeEach(() => {
@@ -143,3 +144,53 @@ describe('canvas text boxes & fragment templates', () => {
     expect(paper.canvasGroups).toHaveLength(0)
   })
 })
+
+
+describe('flatten existing paper elements to text boxes', () => {
+  it('lists title/stem/items/figures as flow text elements', () => {
+    const paper = buildGrade1LowerFinal()
+    const descs = listFlowTextElements(paper)
+    expect(descs.some((d) => d.sourceRef === 'meta.title')).toBe(true)
+    expect(descs.some((d) => d.sourceRef.startsWith('section.'))).toBe(true)
+    expect(descs.some((d) => d.sourceRef.includes('.stem') || d.sourceRef.includes('.title'))).toBe(true)
+    expect(descs.some((d) => d.kind === 'svg' || d.sourceRef.includes('.figure.'))).toBe(true)
+    expect(descs.length).toBeGreaterThan(20)
+  })
+
+  it('seedCanvasFromFlowApprox creates movable fromFlow boxes and enables canvasLayout', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    expect(paper.meta.canvasLayout).toBe(true)
+    expect((paper.canvasBoxes || []).length).toBeGreaterThan(10)
+    expect((paper.canvasBoxes || []).every((b) => b.fromFlow)).toBe(true)
+    const title = paper.canvasBoxes!.find((b) => b.sourceRef === 'meta.title')!
+    title.x = 200
+    title.userPlaced = true
+    expect(title.content.length).toBeGreaterThan(0)
+  })
+
+  it('syncCanvasBoxToPaper writes title edits back', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    const title = paper.canvasBoxes!.find((b) => b.sourceRef === 'meta.title')!
+    title.content = '新标题ABC'
+    syncCanvasBoxToPaper(paper, title)
+    expect(paper.meta.title).toBe('新标题ABC')
+  })
+
+  it('applyFlowMeasures preserves userPlaced geometry', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    const title = paper.canvasBoxes!.find((b) => b.sourceRef === 'meta.title')!
+    title.x = 333
+    title.y = 444
+    title.userPlaced = true
+    applyFlowMeasures(paper, [
+      { sourceRef: 'meta.title', pageIndex: 0, x: 10, y: 10, width: 100, height: 30, content: title.content },
+    ])
+    const again = paper.canvasBoxes!.find((b) => b.sourceRef === 'meta.title')!
+    expect(again.x).toBe(333)
+    expect(again.y).toBe(444)
+  })
+})
+

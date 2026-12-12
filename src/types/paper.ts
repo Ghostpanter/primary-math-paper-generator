@@ -88,6 +88,11 @@ export interface PaperMeta {
   showAnswerPage?: boolean
   /** 页眉页脚定制 */
   chrome?: PaperChrome
+  /**
+   * 画布排版：预览以绝对定位文本框为主。
+   * 打开年级卷后会自动把标题/题干/题目/选项/图等提升为文本框。
+   */
+  canvasLayout?: boolean
 }
 
 /** 大题分组：一个大题下可挂多个小题块 */
@@ -495,6 +500,10 @@ export interface CanvasTextBox {
   zIndex?: number
   /** 对应试卷元素的引用（可选）；自由框可无 */
   sourceRef?: string
+  /** 用户已拖动/缩放过：重新测量时不再覆盖位置尺寸 */
+  userPlaced?: boolean
+  /** 由试卷流式元素提升而来 */
+  fromFlow?: boolean
 }
 
 export interface CanvasGroup {

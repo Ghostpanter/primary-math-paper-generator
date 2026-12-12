@@ -1,0 +1,558 @@
+/**
+ * 将试卷流式元素提升为画布文本框，并在编辑时写回试卷模型。
+ */
+import type {
+  PaperDocument,
+  PaperBlock,
+  CanvasTextBox,
+  CanvasBoxKind,
+  CustomBlock,
+  MentalBlock,
+} from '../types/paper'
+import { uid, ensureChrome, majorSectionTitle, subQuestionTitle, sectionTitle } from '../types/paper'
+import { blockFigureEntries, blockFigureWidth, resolveFigureSize, aspectFromSvg } from './figure-size'
+import { blockLayout } from './layout'
+import { ensureCanvas, createTextBox } from './canvas-templates'
+import { prefersRasterDisplay } from './image-insert'
+
+export interface FlowMeasure {
+  sourceRef: string
+  pageIndex: number
+  x: number
+  y: number
+  width: number
+  height: number
+  content?: string
+  kind?: CanvasBoxKind
+  svg?: string
+  imageDataUrl?: string
+  fontSize?: number
+  fontWeight?: string | number
+  textAlign?: 'left' | 'center' | 'right'
+}
+
+export interface FlowDesc {
+  sourceRef: string
+  kind: CanvasBoxKind
+  content: string
+  svg?: string
+  imageDataUrl?: string
+  style?: CanvasTextBox['style']
+  /** 粗略占位，无 DOM 测量时用 */
+  approx?: { width: number; height: number }
+}
+
+function pushText(
+  out: FlowDesc[],
+  sourceRef: string,
+  content: string,
+  style?: FlowDesc['style'],
+  approx?: FlowDesc['approx'],
+) {
+  if (content == null) return
+  out.push({
+    sourceRef,
+    kind: 'text',
+    content: String(content),
+    style,
+    approx: approx || { width: 400, height: 28 },
+  })
+}
+
+/** 列出应成为文本框的全部逻辑元素（不含坐标） */
+export function listFlowTextElements(paper: PaperDocument): FlowDesc[] {
+  const out: FlowDesc[] = []
+  const fontSize = paper.meta.fontSize || 14
+
+  pushText(out, 'meta.title', paper.meta.title || '试卷', {
+    fontSize: Math.round(fontSize * 1.35),
+    fontWeight: 700,
+    textAlign: 'center',
+  }, { width: 480, height: 40 })
+
+  if (ensureChrome(paper.meta).showMetaRow) {
+    pushText(out, 'meta.school', `学校：${paper.meta.school || '________'}`, { fontSize }, { width: 160, height: 24 })
+    pushText(out, 'meta.className', `班级：${paper.meta.className || '________'}`, { fontSize }, { width: 140, height: 24 })
+    pushText(out, 'meta.studentName', `姓名：${paper.meta.studentName || '________'}`, { fontSize }, { width: 140, height: 24 })
+    pushText(out, 'meta.date', `日期：${paper.meta.date || '________'}`, { fontSize }, { width: 140, height: 24 })
+    pushText(out, 'meta.totalScore', `满分：${paper.meta.totalScore || ''}`, { fontSize }, { width: 100, height: 24 })
+  }
+
+  const sections = paper.sections || []
+  const sectionOf = new Map<string, { si: number; pos: number; multi: boolean }>()
+  sections.forEach((sec, si) => {
+    sec.blockIds.forEach((id, pos) => sectionOf.set(id, { si, pos, multi: sec.blockIds.length > 1 }))
+  })
+
+  paper.blocks.forEach((block, index) => {
+    const info = sectionOf.get(block.id)
+    if (info && info.pos === 0) {
+      const sec = sections[info.si]
+      const major = majorSectionTitle(info.si, sec.title, sec.score)
+      pushText(out, `section.${sec.id}.title`, major, { fontSize: Math.round(fontSize * 1.1), fontWeight: 700 }, { width: 520, height: 32 })
+    }
+    if (info) {
+      if (block.title.trim()) {
+        const sub = info.multi
+          ? subQuestionTitle(info.pos + 1, block.title, block.score)
+          : block.title
+        pushText(out, `block.${block.id}.title`, sub, { fontSize, fontWeight: 600 }, { width: 500, height: 28 })
+      }
+    } else {
+      const t = /^[一二三四五六七八九十]+、/.test(block.title)
+        ? block.title
+        : sectionTitle(index, block.title, block.score)
+      pushText(out, `block.${block.id}.title`, t, { fontSize, fontWeight: 700 }, { width: 520, height: 30 })
+    }
+
+    if (block.stem) {
+      pushText(out, `block.${block.id}.stem`, block.stem, { fontSize: fontSize * 0.95 }, { width: 520, height: 28 })
+    }
+
+    appendBlockBody(out, paper, block, fontSize)
+  })
+
+  return out
+}
+
+function appendBlockBody(out: FlowDesc[], paper: PaperDocument, block: PaperBlock, fontSize: number) {
+  const lay = blockLayout(block)
+  const scale = lay.figureScale ?? 1
+
+  if (block.type === 'mental') {
+    for (const it of block.items) {
+      pushText(out, `block.${block.id}.item.${it.id}.text`, it.text, { fontSize }, { width: 140, height: 26 })
+    }
+    return
+  }
+
+  if (block.type === 'custom') {
+    for (const it of block.items) {
+      if (it.stem) pushText(out, `block.${block.id}.item.${it.id}.stem`, it.stem, { fontSize }, { width: 480, height: 28 })
+      ;(it.options || []).forEach((opt, oi) => {
+        pushText(out, `block.${block.id}.item.${it.id}.option.${oi}`, opt, { fontSize }, { width: 200, height: 24 })
+      })
+      if (it.parts?.length) {
+        for (const part of it.parts) {
+          if (part.kind === 'text' && part.text) {
+            pushText(out, `block.${block.id}.item.${it.id}.part.${part.id}.text`, part.text, { fontSize }, { width: 200, height: 24 })
+          } else if (part.kind === 'blank') {
+            pushText(out, `block.${block.id}.item.${it.id}.part.${part.id}.blank`, part.text || '______', { fontSize }, { width: 80, height: 24 })
+          } else if (part.kind === 'svg' && part.svg) {
+            const size = resolveFigureSize({
+              figureScale: scale,
+              figureWidthPx: part.figureWidthPx,
+              aspect: aspectFromSvg(part.svg),
+              kind: 'svg',
+            })
+            out.push({
+              sourceRef: `block.${block.id}.item.${it.id}.part.${part.id}.svg`,
+              kind: 'svg',
+              content: '',
+              svg: part.svg,
+              approx: size,
+            })
+          } else if (part.kind === 'image' && part.imageDataUrl) {
+            const size = resolveFigureSize({
+              figureScale: scale,
+              figureWidthPx: part.figureWidthPx,
+              kind: 'raster',
+            })
+            out.push({
+              sourceRef: `block.${block.id}.item.${it.id}.part.${part.id}.image`,
+              kind: 'image',
+              content: '',
+              imageDataUrl: part.imageDataUrl,
+              approx: size,
+            })
+          }
+        }
+      }
+      if (it.imageDataUrl && prefersRasterDisplay(it)) {
+        const size = resolveFigureSize({
+          figureScale: scale,
+          figureWidthPx: it.figureWidthPx,
+          kind: 'raster',
+        })
+        out.push({
+          sourceRef: `block.${block.id}.item.${it.id}.image`,
+          kind: 'image',
+          content: '',
+          imageDataUrl: it.imageDataUrl,
+          approx: size,
+        })
+      } else if (it.svg) {
+        const size = resolveFigureSize({
+          figureScale: scale,
+          figureWidthPx: it.figureWidthPx,
+          aspect: aspectFromSvg(it.svg),
+          kind: 'svg',
+        })
+        out.push({
+          sourceRef: `block.${block.id}.item.${it.id}.svg`,
+          kind: 'svg',
+          content: '',
+          svg: it.svg,
+          approx: size,
+        })
+      }
+    }
+    return
+  }
+
+  // 图形类：每张图一个框；旁注文字另框
+  for (const { key, svg } of blockFigureEntries(block)) {
+    const w = blockFigureWidth(block, key)
+    const size = resolveFigureSize({
+      figureScale: scale,
+      figureWidthPx: w,
+      aspect: aspectFromSvg(svg),
+      kind: 'svg',
+    })
+    out.push({
+      sourceRef: `block.${block.id}.figure.${key}`,
+      kind: 'svg',
+      content: '',
+      svg,
+      approx: size,
+    })
+  }
+
+  if (block.type === 'solids') {
+    for (const q of block.questions) {
+      pushText(out, `block.${block.id}.question.${q.id}.text`, q.text, { fontSize }, { width: 480, height: 26 })
+    }
+  }
+  if (block.type === 'blocks') {
+    for (const it of block.items) {
+      pushText(out, `block.${block.id}.item.${it.id}.prompt`, it.prompt, { fontSize }, { width: 200, height: 24 })
+    }
+  }
+  if (block.type === 'shapes') {
+    for (const it of block.items) {
+      pushText(out, `block.${block.id}.item.${it.id}.prompt`, it.prompt, { fontSize }, { width: 200, height: 24 })
+    }
+  }
+  if (block.type === 'graphics' && block.prompt) {
+    pushText(out, `block.${block.id}.prompt`, block.prompt, { fontSize }, { width: 480, height: 26 })
+  }
+  if (block.type === 'blocks-match') {
+    block.labels.forEach((lab, i) => {
+      pushText(out, `block.${block.id}.label.${i}`, lab, { fontSize }, { width: 80, height: 22 })
+    })
+  }
+  if (block.type === 'compose') {
+    block.optionLabels.forEach((lab, i) => {
+      pushText(out, `block.${block.id}.optionLabel.${i}`, lab, { fontSize }, { width: 80, height: 22 })
+    })
+  }
+  if (block.type === 'packaging') {
+    block.itemLabels.forEach((lab, i) => {
+      pushText(out, `block.${block.id}.itemLabel.${i}`, lab, { fontSize }, { width: 80, height: 22 })
+    })
+    block.boxLabels.forEach((lab, i) => {
+      pushText(out, `block.${block.id}.boxLabel.${i}`, lab, { fontSize }, { width: 80, height: 22 })
+    })
+  }
+}
+
+/**
+ * 用 DOM 测量结果写入/更新 canvasBoxes，并开启 canvasLayout。
+ * 已 userPlaced 的框只更新内容与媒体，不改位置尺寸。
+ */
+export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[]): CanvasTextBox[] {
+  const { boxes } = ensureCanvas(paper)
+  const descs = new Map(listFlowTextElements(paper).map((d) => [d.sourceRef, d]))
+  const seen = new Set<string>()
+
+  for (const m of measures) {
+    seen.add(m.sourceRef)
+    const desc = descs.get(m.sourceRef)
+    const existing = boxes.find((b) => b.sourceRef === m.sourceRef)
+    const content = m.content ?? desc?.content ?? existing?.content ?? ''
+    const kind = m.kind || desc?.kind || existing?.kind || 'text'
+    if (existing) {
+      if (!existing.userPlaced) {
+        existing.x = Math.round(m.x)
+        existing.y = Math.round(m.y)
+        existing.width = Math.max(16, Math.round(m.width))
+        existing.height = Math.max(14, Math.round(m.height))
+        existing.pageIndex = m.pageIndex
+      }
+      existing.content = content
+      existing.kind = kind
+      if (m.svg || desc?.svg) existing.svg = m.svg || desc?.svg
+      if (m.imageDataUrl || desc?.imageDataUrl) existing.imageDataUrl = m.imageDataUrl || desc?.imageDataUrl
+      existing.fromFlow = true
+      if (!existing.style) existing.style = {}
+      if (m.fontSize) existing.style.fontSize = m.fontSize
+      if (m.fontWeight != null) existing.style.fontWeight = m.fontWeight
+      if (m.textAlign) existing.style.textAlign = m.textAlign
+      continue
+    }
+    boxes.push(
+      createTextBox({
+        kind,
+        content,
+        x: Math.round(m.x),
+        y: Math.round(m.y),
+        width: Math.max(16, Math.round(m.width)),
+        height: Math.max(14, Math.round(m.height)),
+        pageIndex: m.pageIndex,
+        svg: m.svg || desc?.svg,
+        imageDataUrl: m.imageDataUrl || desc?.imageDataUrl,
+        sourceRef: m.sourceRef,
+        fromFlow: true,
+        style: {
+          fontSize: m.fontSize || desc?.style?.fontSize || paper.meta.fontSize || 14,
+          fontWeight: m.fontWeight ?? desc?.style?.fontWeight,
+          textAlign: m.textAlign || desc?.style?.textAlign || 'left',
+          showBorder: true,
+        },
+      }),
+    )
+  }
+
+  // 补上未测到的描述（DOM 未挂 data-tb-ref 的题项等）
+  const have = new Set((paper.canvasBoxes || []).map((b) => b.sourceRef).filter(Boolean) as string[])
+  let y = 8
+  for (const d of descs.values()) {
+    if (have.has(d.sourceRef)) continue
+    const last = paper.canvasBoxes![paper.canvasBoxes!.length - 1]
+    const pageIndex = last?.pageIndex ?? 0
+    y = last ? last.y + last.height + 8 : 8
+    paper.canvasBoxes!.push(
+      createTextBox({
+        kind: d.kind,
+        content: d.content,
+        x: 8,
+        y,
+        width: d.approx?.width || 220,
+        height: d.approx?.height || 28,
+        pageIndex,
+        svg: d.svg,
+        imageDataUrl: d.imageDataUrl,
+        sourceRef: d.sourceRef,
+        fromFlow: true,
+        style: { ...(d.style || {}), showBorder: true },
+      }),
+    )
+  }
+
+  // 保留用户自由框；fromFlow 仅保留仍存在于试卷描述中的
+  paper.canvasBoxes = (paper.canvasBoxes || []).filter((b) => {
+    if (!b.fromFlow || !b.sourceRef) return true
+    return descs.has(b.sourceRef)
+  })
+
+  paper.meta.canvasLayout = true
+  return paper.canvasBoxes
+}
+
+/** 无 DOM 时按估算生成初始框（测试/导出兜底） */
+export function seedCanvasFromFlowApprox(paper: PaperDocument, pageWidth = 182 * 3.78): void {
+  if (paper.canvasBoxes?.some((b) => b.fromFlow || b.userPlaced)) {
+    paper.meta.canvasLayout = true
+    return
+  }
+  const descs = listFlowTextElements(paper)
+  ensureCanvas(paper)
+  let y = 8
+  let pageIndex = 0
+  const pageH = 268 * 3.78
+  for (const d of descs) {
+    const w = Math.min(pageWidth - 16, d.approx?.width || 400)
+    const h = d.approx?.height || 28
+    if (y + h > pageH) {
+      pageIndex += 1
+      y = 8
+    }
+    paper.canvasBoxes!.push(
+      createTextBox({
+        kind: d.kind,
+        content: d.content,
+        x: d.style?.textAlign === 'center' ? Math.max(0, (pageWidth - w) / 2) : 8,
+        y,
+        width: w,
+        height: h,
+        pageIndex,
+        svg: d.svg,
+        imageDataUrl: d.imageDataUrl,
+        sourceRef: d.sourceRef,
+        fromFlow: true,
+        style: { ...(d.style || {}), showBorder: true },
+      }),
+    )
+    y += h + 8
+  }
+  paper.meta.canvasLayout = true
+}
+
+/** canvasLayout 已开启后：同步内容、补新框、删旧框（不再用 DOM 测位置） */
+export function refreshFlowBoxContents(paper: PaperDocument): void {
+  const descs = listFlowTextElements(paper)
+  const { boxes } = ensureCanvas(paper)
+  const byRef = new Map(boxes.filter((b) => b.sourceRef).map((b) => [b.sourceRef!, b]))
+  const descMap = new Map(descs.map((d) => [d.sourceRef, d]))
+
+  for (const d of descs) {
+    const existing = byRef.get(d.sourceRef)
+    if (existing) {
+      if (d.kind === 'text' || d.kind === 'blank') existing.content = d.content
+      if (d.svg) existing.svg = d.svg
+      if (d.imageDataUrl) existing.imageDataUrl = d.imageDataUrl
+      existing.kind = d.kind
+      continue
+    }
+    const last = boxes[boxes.length - 1]
+    const y = last ? last.y + last.height + 10 : 40
+    const pageIndex = last?.pageIndex ?? 0
+    boxes.push(
+      createTextBox({
+        kind: d.kind,
+        content: d.content,
+        x: 24,
+        y: Math.min(y, 900),
+        width: d.approx?.width || 220,
+        height: d.approx?.height || 36,
+        pageIndex,
+        svg: d.svg,
+        imageDataUrl: d.imageDataUrl,
+        sourceRef: d.sourceRef,
+        fromFlow: true,
+        style: { ...(d.style || {}), showBorder: true },
+      }),
+    )
+  }
+
+  paper.canvasBoxes = boxes.filter((b) => {
+    if (!b.fromFlow || !b.sourceRef) return true
+    return descMap.has(b.sourceRef)
+  })
+  paper.meta.canvasLayout = true
+}
+
+/** 文本框内容写回试卷模型 */
+export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): void {
+  const ref = box.sourceRef
+  if (!ref) return
+
+  if (ref === 'meta.title') {
+    paper.meta.title = box.content
+    return
+  }
+  if (ref === 'meta.school') {
+    paper.meta.school = stripLabel(box.content, '学校')
+    return
+  }
+  if (ref === 'meta.className') {
+    paper.meta.className = stripLabel(box.content, '班级')
+    return
+  }
+  if (ref === 'meta.studentName') {
+    paper.meta.studentName = stripLabel(box.content, '姓名')
+    return
+  }
+  if (ref === 'meta.date') {
+    paper.meta.date = stripLabel(box.content, '日期')
+    return
+  }
+  if (ref === 'meta.totalScore') {
+    paper.meta.totalScore = stripLabel(box.content, '满分')
+    return
+  }
+
+  const secTitle = ref.match(/^section\.([^.]+)\.title$/)
+  if (secTitle) {
+    const sec = paper.sections?.find((s) => s.id === secTitle[1])
+    if (sec) sec.title = stripSectionNumber(box.content)
+    return
+  }
+
+  const blockTitle = ref.match(/^block\.([^.]+)\.title$/)
+  if (blockTitle) {
+    const block = paper.blocks.find((b) => b.id === blockTitle[1])
+    if (block) block.title = stripSectionNumber(box.content)
+    return
+  }
+
+  const stem = ref.match(/^block\.([^.]+)\.stem$/)
+  if (stem) {
+    const block = paper.blocks.find((b) => b.id === stem[1])
+    if (block) block.stem = box.content
+    return
+  }
+
+  const mental = ref.match(/^block\.([^.]+)\.item\.([^.]+)\.text$/)
+  if (mental) {
+    const block = paper.blocks.find((b) => b.id === mental[1]) as MentalBlock | undefined
+    const it = block?.type === 'mental' ? block.items.find((x) => x.id === mental[2]) : undefined
+    if (it) it.text = box.content
+    return
+  }
+
+  const customStem = ref.match(/^block\.([^.]+)\.item\.([^.]+)\.stem$/)
+  if (customStem) {
+    const block = paper.blocks.find((b) => b.id === customStem[1]) as CustomBlock | undefined
+    const it = block?.type === 'custom' ? block.items.find((x) => x.id === customStem[2]) : undefined
+    if (it) it.stem = box.content
+    return
+  }
+
+  const opt = ref.match(/^block\.([^.]+)\.item\.([^.]+)\.option\.(\d+)$/)
+  if (opt) {
+    const block = paper.blocks.find((b) => b.id === opt[1]) as CustomBlock | undefined
+    const it = block?.type === 'custom' ? block.items.find((x) => x.id === opt[2]) : undefined
+    if (it) {
+      if (!it.options) it.options = []
+      it.options[Number(opt[3])] = box.content
+    }
+    return
+  }
+
+  const qtext = ref.match(/^block\.([^.]+)\.question\.([^.]+)\.text$/)
+  if (qtext) {
+    const block = paper.blocks.find((b) => b.id === qtext[1])
+    if (block && block.type === 'solids') {
+      const q = block.questions.find((x) => x.id === qtext[2])
+      if (q) q.text = box.content
+    }
+    return
+  }
+
+  const prompt = ref.match(/^block\.([^.]+)\.item\.([^.]+)\.prompt$/)
+  if (prompt) {
+    const block = paper.blocks.find((b) => b.id === prompt[1])
+    if (block && (block.type === 'blocks' || block.type === 'shapes')) {
+      const it = block.items.find((x) => x.id === prompt[2]) as { prompt?: string } | undefined
+      if (it && 'prompt' in it) it.prompt = box.content
+    }
+    return
+  }
+
+  const gprompt = ref.match(/^block\.([^.]+)\.prompt$/)
+  if (gprompt) {
+    const block = paper.blocks.find((b) => b.id === gprompt[1])
+    if (block && block.type === 'graphics') block.prompt = box.content
+  }
+}
+
+function stripLabel(text: string, label: string): string {
+  return text.replace(new RegExp(`^${label}[:：]?\s*`), '').replace(/_/g, '').trim()
+}
+
+function stripSectionNumber(text: string): string {
+  return text
+    .replace(/^[一二三四五六七八九十]+[、.．]\s*/, '')
+    .replace(/^\d+[、.．]\s*/, '')
+    .replace(/（\d+分）\.?/g, '')
+    .replace(/[。．.]+$/g, '')
+    .trim()
+}
+
+export function markUserPlaced(paper: PaperDocument, ids: string[]): void {
+  const set = new Set(ids)
+  for (const b of paper.canvasBoxes || []) {
+    if (set.has(b.id)) b.userPlaced = true
+  }
+}

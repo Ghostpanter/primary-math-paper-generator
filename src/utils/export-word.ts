@@ -1,5 +1,5 @@
 import {
-  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer,
+  Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer, Textbox,
   Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, PageNumber, Tab, TabStopType,
   TableLayoutType, VerticalAlignTable,
   type IBorderOptions, type ParagraphChild,
@@ -419,7 +419,7 @@ export interface ExportWordOptions {
   heightsMm?: Record<string, number>
 }
 
-/** 画布文本框：按页追加到 Word（用缩进/段前距近似预览位置） */
+/** 画布文本框：用 docx Textbox 按预览绝对位置/尺寸输出 */
 async function appendCanvasBoxes(
   out: (Paragraph | Table)[],
   paper: PaperDocument,
@@ -429,58 +429,79 @@ async function appendCanvasBoxes(
     (a, b) => a.pageIndex - b.pageIndex || a.y - b.y || a.x - b.x,
   )
   if (!boxes.length) return
-  const DXA_PER_PX = 15 // 约 96dpi → twips/dxa
+  const pxToIn = 1 / 96
+
   let lastPage = -1
   for (const box of boxes) {
     if (box.pageIndex !== lastPage) {
-      if (lastPage >= 0 || paper.blocks.length) {
-        // 非首页框：若与上一页不同则分页（首页框跟在标题后）
-        if (box.pageIndex > 0 && box.pageIndex !== lastPage) {
-          out.push(new Paragraph({ children: [new PageBreak()] }))
-        }
+      if (lastPage >= 0 && box.pageIndex > lastPage) {
+        out.push(new Paragraph({ children: [new PageBreak()] }))
       }
       lastPage = box.pageIndex
-      out.push(new Paragraph({
-        children: [new TextRun({ text: '', size: 2 })],
-        spacing: { before: 60, after: 40 },
-      }))
     }
-    const indent = Math.max(0, Math.round(box.x * DXA_PER_PX))
-    const before = Math.max(0, Math.round(box.y * 0.15)) // 粗略段前距，避免叠得太狠
+    const widthIn = Math.max(0.3, (box.width || 100) * pxToIn).toFixed(3) + 'in'
+    const heightIn = Math.max(0.2, (box.height || 40) * pxToIn).toFixed(3) + 'in'
+    const leftIn = Math.max(0, (box.x || 0) * pxToIn).toFixed(3) + 'in'
+    const topIn = Math.max(0, (box.y || 0) * pxToIn).toFixed(3) + 'in'
     const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
+    const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
     const align =
       box.style?.textAlign === 'center'
         ? AlignmentType.CENTER
         : box.style?.textAlign === 'right'
           ? AlignmentType.RIGHT
           : AlignmentType.LEFT
-    const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
 
+    const children: Paragraph[] = []
     if (box.kind === 'svg' && box.svg) {
       const png = await svgToPngBytes(box.svg)
       if (png) {
-        out.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
+        children.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
       }
-      continue
-    }
-    if (box.kind === 'image' && box.imageDataUrl) {
+    } else if (box.kind === 'image' && box.imageDataUrl) {
       const bytes = dataUrlToBytes(box.imageDataUrl)
       const kind = dataUrlImageType(box.imageDataUrl)
       if (bytes && kind) {
-        out.push(await imgParaFromPng(bytes, Math.max(24, box.width), Math.max(16, box.height), kind === 'jpg' ? 'jpg' : 'png', align))
+        children.push(
+          await imgParaFromPng(
+            bytes,
+            Math.max(24, box.width),
+            Math.max(16, box.height),
+            kind === 'jpg' ? 'jpg' : 'png',
+            align,
+          ),
+        )
       }
-      continue
+    } else {
+      const text = box.content || (box.kind === 'blank' ? '　　' : '')
+      children.push(
+        new Paragraph({
+          alignment: align,
+          children: [new TextRun({ text, size, font, bold })],
+        }),
+      )
     }
-    const text = box.content || (box.kind === 'blank' ? '　　' : '')
-    out.push(new Paragraph({
-      alignment: align,
-      indent: { left: indent },
-      spacing: { before: Math.min(before, 200), after: 40 },
-      children: [new TextRun({ text, size, font, bold })],
-    }))
+    if (!children.length) continue
+
+    out.push(
+      new Paragraph({
+        children: [
+          new Textbox({
+            style: {
+              width: widthIn as any,
+              height: heightIn as any,
+              position: 'absolute',
+              left: leftIn as any,
+              top: topIn as any,
+              wrapStyle: 'square',
+            },
+            children,
+          }) as unknown as TextRun,
+        ],
+      }),
+    )
   }
 }
-
 export async function exportPaperToDocxBlob(
   paper: PaperDocument,
   options?: ExportWordOptions,

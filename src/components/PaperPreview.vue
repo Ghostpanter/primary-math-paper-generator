@@ -26,27 +26,27 @@
       </section>
     </div>
 
-    <div v-for="(page, pi) in pages" :key="pi" class="paper-page">
+    <div v-for="(page, pi) in pages" :key="pi" class="paper-page" :class="{ 'canvas-mode': canvasLayout }" :data-page-index="pi">
       <div class="chrome-header" :class="{ empty: headerEmpty(pi) }">
-        <span class="ch-left" v-html="chromeHtml(headerLine(pi).left, 'chrome.firstHeader.left', pi === 0)"></span>
-        <span class="ch-center" v-html="chromeHtml(headerLine(pi).center, pi === 0 ? 'chrome.firstHeader.center' : 'chrome.continueHeader.center', pi === 0)"></span>
-        <span class="ch-right" v-html="chromeHtml(headerLine(pi).right, pi === 0 ? 'chrome.firstHeader.right' : 'chrome.continueHeader.right', pi === 0)"></span>
+        <span class="ch-left" :data-tb-ref="pi === 0 ? 'chrome.firstHeader.left' : 'chrome.continueHeader.left'" v-html="chromeHtml(headerLine(pi).left, 'chrome.firstHeader.left', pi === 0)"></span>
+        <span class="ch-center" :data-tb-ref="pi === 0 ? 'chrome.firstHeader.center' : 'chrome.continueHeader.center'" v-html="chromeHtml(headerLine(pi).center, pi === 0 ? 'chrome.firstHeader.center' : 'chrome.continueHeader.center', pi === 0)"></span>
+        <span class="ch-right" :data-tb-ref="pi === 0 ? 'chrome.firstHeader.right' : 'chrome.continueHeader.right'" v-html="chromeHtml(headerLine(pi).right, pi === 0 ? 'chrome.firstHeader.right' : 'chrome.continueHeader.right', pi === 0)"></span>
       </div>
 
-      <div v-if="pi === 0" class="paper-header">
+      <div v-if="pi === 0" class="paper-header flow-layer">
         <div v-if="paper.meta.teacherEdition" class="teacher-badge">【教师卷】</div>
         <h1
-          class="paper-title editable flow-textbox"
+          class="paper-title editable flow-textbox" data-tb-ref="meta.title"
           contenteditable="true"
           spellcheck="false"
           @blur="onEditTitle"
         >{{ paper.meta.title }}</h1>
         <div v-if="chrome.showMetaRow" class="paper-meta">
-          <span>学校：<input class="inline-input" v-model="paper.meta.school" placeholder="________" /></span>
-          <span>班级：<input class="inline-input" v-model="paper.meta.className" placeholder="________" /></span>
-          <span>姓名：<input class="inline-input" v-model="paper.meta.studentName" placeholder="________" /></span>
-          <span>日期：<input class="inline-input" v-model="paper.meta.date" placeholder="________" /></span>
-          <span>满分：<input class="inline-input narrow" v-model="paper.meta.totalScore" /></span>
+          <span data-tb-ref="meta.school">学校：<input class="inline-input" v-model="paper.meta.school" placeholder="________" /></span>
+          <span data-tb-ref="meta.className">班级：<input class="inline-input" v-model="paper.meta.className" placeholder="________" /></span>
+          <span data-tb-ref="meta.studentName">姓名：<input class="inline-input" v-model="paper.meta.studentName" placeholder="________" /></span>
+          <span data-tb-ref="meta.date">日期：<input class="inline-input" v-model="paper.meta.date" placeholder="________" /></span>
+          <span data-tb-ref="meta.totalScore">满分：<input class="inline-input narrow" v-model="paper.meta.totalScore" /></span>
         </div>
       </div>
 
@@ -55,7 +55,7 @@
         item-key="id"
         group="paper"
         handle=".drag-handle"
-        class="page-blocks"
+        class="page-blocks flow-layer"
         :animation="160"
         @change="emit('reorder', pageBlocks.flat())"
       >
@@ -71,7 +71,7 @@
             <template v-if="sectionInfo(element.id)">
               <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
                 <h2
-                  class="major-title editable flow-textbox"
+                  class="major-title editable flow-textbox" :data-tb-ref="'section.' + sectionInfo(element.id)!.section.id + '.title'"
                   contenteditable="true"
                   spellcheck="false"
                   @blur="onEditSectionTitle(sectionInfo(element.id)!.section.id, $event)"
@@ -83,7 +83,7 @@
               </div>
               <h3
                 v-if="sectionInfo(element.id)!.sub"
-                class="sub-title editable flow-textbox"
+                class="sub-title editable flow-textbox" :data-tb-ref="'block.' + element.id + '.title'"
                 contenteditable="true"
                 spellcheck="false"
                 @blur="onEditBlockTitle(element.id, $event)"
@@ -92,7 +92,7 @@
             </template>
             <template v-else>
               <h3
-                class="block-title editable flow-textbox"
+                class="block-title editable flow-textbox" :data-tb-ref="'block.' + element.id + '.title'"
                 contenteditable="true"
                 spellcheck="false"
                 @blur="onEditBlockTitle(element.id, $event)"
@@ -101,7 +101,7 @@
             </template>
 
             <p
-              class="stem editable flow-textbox"
+              class="stem editable flow-textbox" :data-tb-ref="'block.' + element.id + '.stem'"
               contenteditable="true"
               spellcheck="false"
               data-placeholder="点击添加题干说明…"
@@ -124,7 +124,7 @@
         :boxes="pageCanvasBoxes(pi)"
         :selected-ids="canvasSelectedIds"
         :page-index="pi"
-        :interactive-backdrop="canvasMarqueeMode || (!paper.blocks.length && (paper.canvasBoxes?.length ?? 0) > 0)"
+        :interactive-backdrop="canvasMarqueeMode || canvasLayout || (!paper.blocks.length && (paper.canvasBoxes?.length ?? 0) > 0)"
         @select="onCanvasSelect"
         @clear-select="onCanvasClearSelect"
         @update="onCanvasUpdate"
@@ -172,6 +172,14 @@ import {
   removeCanvasBoxes,
   createTextBox,
 } from '../utils/canvas-templates'
+import {
+  applyFlowMeasures,
+  syncCanvasBoxToPaper,
+  refreshFlowBoxContents,
+  markUserPlaced,
+  seedCanvasFromFlowApprox,
+  type FlowMeasure,
+} from '../utils/flatten-canvas'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -348,6 +356,22 @@ watch(
 
 watch(pages, syncPages, { immediate: true })
 
+watch(
+  [pages, measuredPx, () => props.paper.blocks.map((b) => b.id).join(',')],
+  async () => {
+    if (props.paper.meta.canvasLayout && !promoting.value) {
+      if ((props.paper.canvasBoxes || []).some((b) => b.fromFlow)) {
+        refreshFlowBoxContents(props.paper)
+      }
+      return
+    }
+    await nextTick()
+    await promoteFlowToCanvas()
+  },
+  { flush: 'post' },
+)
+
+
 function onCanvasKeydown(ev: KeyboardEvent) {
   const t = ev.target as HTMLElement | null
   if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return
@@ -472,6 +496,68 @@ function clearFigSelection() {
 
 const canvasSelectedIds = ref<string[]>([])
 const canvasMarqueeMode = ref(false)
+const canvasLayout = computed(() => !!props.paper.meta.canvasLayout)
+const promoting = ref(false)
+
+async function promoteFlowToCanvas() {
+  if (promoting.value) return
+  if (!props.paper.blocks.length && !(props.paper.canvasBoxes && props.paper.canvasBoxes.length)) return
+  if (props.paper.meta.canvasLayout && (props.paper.canvasBoxes || []).some((b) => b.userPlaced)) {
+    refreshFlowBoxContents(props.paper)
+    emit('canvas-change')
+    return
+  }
+  promoting.value = true
+  try {
+    await nextTick()
+    await new Promise<void>((r) => requestAnimationFrame(() => r()))
+    const pageEls = Array.from(document.querySelectorAll<HTMLElement>('.paper-page[data-page-index]'))
+    const measures: FlowMeasure[] = []
+    for (const pageEl of pageEls) {
+      if (pageEl.classList.contains('answer-page')) continue
+      const pi = Number(pageEl.getAttribute('data-page-index') || 0)
+      const origin = pageEl.getBoundingClientRect()
+      const cs = getComputedStyle(pageEl)
+      const padL = parseFloat(cs.paddingLeft) || 0
+      const padT = parseFloat(cs.paddingTop) || 0
+      const nodes = pageEl.querySelectorAll<HTMLElement>('[data-tb-ref]')
+      nodes.forEach((el) => {
+        const sourceRef = el.getAttribute('data-tb-ref') || ''
+        if (!sourceRef) return
+        const r = el.getBoundingClientRect()
+        if (r.width < 2 && r.height < 2) return
+        const kindAttr = el.getAttribute('data-tb-kind') as FlowMeasure['kind'] | null
+        const svgEl = el.querySelector('svg')
+        let svg: string | undefined
+        if (svgEl) svg = svgEl.outerHTML
+        const img = el.querySelector('img') as HTMLImageElement | null
+        measures.push({
+          sourceRef,
+          pageIndex: pi,
+          x: r.left - origin.left - padL,
+          y: r.top - origin.top - padT,
+          width: r.width,
+          height: r.height,
+          content: (el.innerText || '').replace(/\u00a0/g, ' ').trim(),
+          kind: kindAttr || (svg ? 'svg' : img ? 'image' : 'text'),
+          svg,
+          imageDataUrl: img?.src?.startsWith('data:') ? img.src : undefined,
+        })
+      })
+    }
+    if (measures.length) {
+      applyFlowMeasures(props.paper, measures)
+    } else if (!props.paper.meta.canvasLayout) {
+      seedCanvasFromFlowApprox(props.paper)
+    } else {
+      refreshFlowBoxContents(props.paper)
+    }
+    emit('canvas-change')
+  } finally {
+    promoting.value = false
+  }
+}
+
 
 function pageCanvasBoxes(pi: number): CanvasTextBox[] {
   return boxesForPage(props.paper, pi)
@@ -504,6 +590,14 @@ function onCanvasClearSelect() {
 function onCanvasUpdate(id: string, patch: Partial<CanvasTextBox>) {
   ensureCanvas(props.paper)
   updateCanvasBox(props.paper, id, patch)
+  const geo = patch.x != null || patch.y != null || patch.width != null || patch.height != null
+  if (geo) markUserPlaced(props.paper, [id])
+  const box = (props.paper.canvasBoxes || []).find((b) => b.id === id)
+  if (box && patch.content != null) syncCanvasBoxToPaper(props.paper, box)
+  if (box?.sourceRef?.startsWith('block.')) {
+    const mid = box.sourceRef.split('.')[1]
+    if (mid) emit('select', mid)
+  }
   emit('canvas-change')
 }
 
@@ -553,6 +647,8 @@ defineExpose({
   canvasSelectedIds,
   canvasMarqueeMode,
   getCanvasSelection: () => canvasSelectedIds.value.slice(),
+  promoteFlowToCanvas,
+  canvasLayout,
 })
 
 
@@ -584,6 +680,7 @@ function figWrap(
     figKey?: string
     kind?: 'svg' | 'raster'
     onResizeWidth?: (w: number) => void
+    tbRef?: string
   },
 ) {
   if (!svgHtml) return null
@@ -598,6 +695,8 @@ function figWrap(
     'div',
     {
       class: ['fig', 'fig-resizable', selected ? 'fig-selected' : ''],
+      'data-tb-ref': opts?.tbRef,
+      'data-tb-kind': opts?.kind === 'raster' ? 'image' : 'svg',
       style: {
         width: `${width}px`,
         maxWidth: '100%',
@@ -654,6 +753,7 @@ const BlockBody = defineComponent({
           widthPx: blockFigureWidth(el, key),
           figKey: `${el.id}:fig:${key}`,
           kind: 'svg',
+          tbRef: `block.${el.id}.figure.${key}`,
           onResizeWidth: (w: number) => bbEmit('patch-figure', { blockId: el.id, key, width: w }),
         })
 
@@ -668,7 +768,7 @@ const BlockBody = defineComponent({
             style: vertical ? style : { ...style, gridTemplateColumns: `repeat(${cols}, 1fr)` },
           },
           el.items.map((it, idx) =>
-            h('div', { class: vertical ? 'vert-item' : 'mental-item', key: it.id }, [
+            h('div', { class: vertical ? 'vert-item' : 'mental-item', key: it.id, 'data-tb-ref': `block.${el.id}.item.${it.id}.text` }, [
               vertical
                 ? h('pre', {
                     class: 'vert-pre editable',
@@ -1023,6 +1123,9 @@ const BlockBody = defineComponent({
 .measure-block { padding: 4px; }
 .measure-stem { min-height: 1.2em; }
 .measure-stem:empty { display: block; min-height: 1.2em; margin: 0 0 8px; }
+.paper-page.canvas-mode .flow-layer { display: none !important; }
+.paper-page.canvas-mode .empty { display: none !important; }
+.paper-page.canvas-mode .block-toolbar { display: none !important; }
 .paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }
 .chrome-header, .chrome-footer {
   display:grid;

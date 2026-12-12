@@ -26,6 +26,8 @@
       <button type="button" @click="add('mental')">＋ 口算</button>
       <span class="sep">|</span>
       <button type="button" class="primary-lite" @click="addTextBox">＋ 文本框</button>
+      <button type="button" @click="addImageBox">＋ 图片框</button>
+      <button type="button" @click="addSvgBox">＋ 矢量框</button>
       <button type="button" :class="{ on: marqueeMode }" @click="toggleMarqueeMode" title="框选多个文本框">框选</button>
       <button type="button" :disabled="!canvasSelection.length" @click="groupSelection">组合</button>
       <button type="button" :disabled="canvasSelection.length < 1" @click="saveSelectionAsMyTemplate">保存选中为模板</button>
@@ -311,6 +313,8 @@ import {
   createBlankCanvasPaper,
   groupBoxes,
   expandSelectionWithGroups,
+  ensureCanvas,
+  createTextBox,
   type FragmentTemplate,
 } from './utils/canvas-templates'
 
@@ -373,6 +377,62 @@ function onCanvasChange() {
 function addTextBox() {
   previewRef.value?.addCanvasTextBox?.(0)
   flash('已添加文本框：可拖动位置、拖角缩放，双击编辑')
+}
+
+function addImageBox() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/png,image/jpeg,image/gif,image/bmp,image/webp'
+  input.onchange = async () => {
+    const file = input.files?.[0]
+    if (!file) return
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(file)
+    })
+    ensureCanvas(paper.value)
+    const box = createTextBox({
+      kind: 'image',
+      content: '',
+      imageDataUrl: dataUrl,
+      pageIndex: 0,
+      x: 60,
+      y: 80,
+      width: 220,
+      height: 160,
+      style: { showBorder: true },
+    })
+    paper.value.canvasBoxes!.push(box)
+    paper.value.meta.canvasLayout = true
+    canvasSelection.value = [box.id]
+    flash('已添加图片文本框')
+  }
+  input.click()
+}
+
+function addSvgBox() {
+  const sample = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><rect x="10" y="10" width="100" height="60" fill="none" stroke="#333" stroke-width="2"/><text x="60" y="48" text-anchor="middle" font-size="14">图形</text></svg>'
+  const raw = prompt('粘贴 SVG 标记（可直接回车使用示例方框）', sample)
+  if (raw == null) return
+  const svg = raw.trim() || sample
+  ensureCanvas(paper.value)
+  const box = createTextBox({
+    kind: 'svg',
+    content: '',
+    svg,
+    pageIndex: 0,
+    x: 80,
+    y: 100,
+    width: 160,
+    height: 100,
+    style: { showBorder: true },
+  })
+  paper.value.canvasBoxes!.push(box)
+  paper.value.meta.canvasLayout = true
+  canvasSelection.value = [box.id]
+  flash('已添加矢量文本框')
 }
 
 function toggleMarqueeMode() {
