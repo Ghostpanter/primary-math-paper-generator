@@ -250,3 +250,43 @@ describe('Word pagination shares preview assignment', () => {
     expect(withSec[first]).toBeGreaterThan(bare[first])
   })
 })
+
+describe('canvasLayout Word export', () => {
+  it('emits each box once via page-anchored textboxes without flow title duplicate', async () => {
+    const { buildGrade1LowerFinal } = await import('../src/generators/grade-papers')
+    const { seedCanvasFromFlowApprox } = await import('../src/utils/flatten-canvas')
+    const paper = buildGrade1LowerFinal(20261212)
+    seedCanvasFromFlowApprox(paper)
+    expect(paper.meta.canvasLayout).toBe(true)
+    expect((paper.canvasBoxes || []).length).toBeGreaterThan(10)
+
+    const oral = (paper.canvasBoxes || []).filter((b) => b.sourceRef?.includes('.item.') && b.sourceRef.includes('.text'))
+    oral.slice(0, 8).forEach((b, i) => {
+      b.pageIndex = 0
+      b.x = (i % 4) * 140
+      b.y = 120 + Math.floor(i / 4) * 36
+      b.width = 120
+      b.height = 28
+      b.userPlaced = true
+    })
+
+    const xml = await docXml(paper)
+    const textboxCount = (xml.match(/<v:textbox/g) || []).length
+    expect(textboxCount).toBe((paper.canvasBoxes || []).length)
+
+    expect(xml).toMatch(/mso-position-horizontal-relative:page/)
+    expect(xml).toMatch(/mso-position-vertical-relative:page/)
+
+    const pagesUsed = new Set((paper.canvasBoxes || []).map((b) => b.pageIndex || 0)).size
+    const pageBreaks = (xml.match(/w:br[^>]*w:type="page"/g) || []).length
+    expect(pageBreaks).toBe(pagesUsed - 1)
+
+    const title = paper.meta.title
+    const titleHits = xml.split(title).length - 1
+    expect(titleHits).toBeLessThanOrEqual(2)
+
+    // Distinct horizontal offsets for oral columns
+    const lefts = [...xml.matchAll(/(?:^|;|\s)left:([0-9.]+)in/g)].map((m) => m[1])
+    expect(new Set(lefts).size).toBeGreaterThan(2)
+  })
+})

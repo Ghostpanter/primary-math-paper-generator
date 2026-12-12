@@ -132,9 +132,9 @@
       />
 
       <div class="page-footer chrome-footer">
-        <span class="ch-left" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
-        <span class="ch-center" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
-        <span class="ch-right" v-html="chromeHtml(footerLine(pi).right, pi === 0 ? 'chrome.firstFooter.right' : 'chrome.continueFooter.right', pi === 0)"></span>
+        <span class="ch-left" :data-tb-ref="pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left'" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
+        <span class="ch-center" :data-tb-ref="pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center'" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
+        <span class="ch-right" :data-tb-ref="pi === 0 ? 'chrome.firstFooter.right' : 'chrome.continueFooter.right'" v-html="chromeHtml(footerLine(pi).right, pi === 0 ? 'chrome.firstFooter.right' : 'chrome.continueFooter.right', pi === 0)"></span>
       </div>
     </div>
 
@@ -826,7 +826,7 @@ const BlockBody = defineComponent({
                 value: String(w),
               })
             return h('div', { class: 'custom-item', key: it.id }, [
-              h('div', { class: 'custom-stem' }, [
+              h('div', { class: 'custom-stem', 'data-tb-ref': `block.${el.id}.item.${it.id}.stem` }, [
                 showNo ? `${idx + 1}. ` : '',
                 h('span', {
                   class: 'editable',
@@ -847,12 +847,13 @@ const BlockBody = defineComponent({
                     widthPx: it.figureWidthPx,
                     figKey: `${el.id}:${it.id}:main`,
                     kind: raster ? 'raster' : 'svg',
+                    tbRef: raster ? `block.${el.id}.item.${it.id}.image` : `block.${el.id}.item.${it.id}.svg`,
                     onResizeWidth: resizeMain,
                   })
                 : null,
               ...(it.parts || []).map((part) => {
-                if (part.kind === 'text') return h('div', { innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
-                if (part.kind === 'blank') return h('div', '（　　）')
+                if (part.kind === 'text') return h('div', { 'data-tb-ref': `block.${el.id}.item.${it.id}.part.${part.id}.text`, innerHTML: qHtml(part.text || '', `item.${it.id}.part`) })
+                if (part.kind === 'blank') return h('div', { 'data-tb-ref': `block.${el.id}.item.${it.id}.part.${part.id}.blank` }, '（　　）')
                 if (part.kind === 'image' && part.imageDataUrl) {
                   const pw = resolveFigureWidth({
                     figureScale: scale,
@@ -869,6 +870,7 @@ const BlockBody = defineComponent({
                       widthPx: part.figureWidthPx,
                       figKey: `${el.id}:${it.id}:part:${part.id}`,
                       kind: 'raster',
+                      tbRef: `block.${el.id}.item.${it.id}.part.${part.id}.image`,
                       onResizeWidth: (w: number) =>
                         bbEmit('patch-item', {
                           blockId: el.id,
@@ -885,6 +887,7 @@ const BlockBody = defineComponent({
                     widthPx: part.figureWidthPx,
                     figKey: `${el.id}:${it.id}:part:${part.id}`,
                     kind: 'svg',
+                    tbRef: `block.${el.id}.item.${it.id}.part.${part.id}.svg`,
                     onResizeWidth: (w: number) =>
                       bbEmit('patch-item', {
                         blockId: el.id,
@@ -903,7 +906,7 @@ const BlockBody = defineComponent({
                     { class: optClass },
                     it.options.map((op, oi) => {
                       const box = lay.optionMark === 'box'
-                      return h('span', { class: 'choice-opt', key: oi }, [
+                      return h('span', { class: 'choice-opt', key: oi, 'data-tb-ref': `block.${el.id}.item.${it.id}.option.${oi}` }, [
                         box ? null : `${String.fromCharCode(65 + oi)}. `,
                         h('span', {
                           class: 'editable',
@@ -1123,6 +1126,10 @@ const BlockBody = defineComponent({
 .measure-stem { min-height: 1.2em; }
 .measure-stem:empty { display: block; min-height: 1.2em; margin: 0 0 8px; }
 .paper-page.canvas-mode .flow-layer :deep([data-tb-ref]) {
+  visibility: hidden !important;
+}
+.paper-page.canvas-mode .chrome-header :deep([data-tb-ref]),
+.paper-page.canvas-mode .chrome-footer :deep([data-tb-ref]) {
   visibility: hidden !important;
 }
 

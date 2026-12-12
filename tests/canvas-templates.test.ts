@@ -151,6 +151,7 @@ describe('flatten existing paper elements to text boxes', () => {
     const paper = buildGrade1LowerFinal()
     const descs = listFlowTextElements(paper)
     expect(descs.some((d) => d.sourceRef === 'meta.title')).toBe(true)
+    expect(descs.some((d) => d.sourceRef.startsWith('chrome.'))).toBe(true)
     expect(descs.some((d) => d.sourceRef.startsWith('section.'))).toBe(true)
     expect(descs.some((d) => d.sourceRef.includes('.stem') || d.sourceRef.includes('.title'))).toBe(true)
     expect(descs.some((d) => d.kind === 'svg' || d.sourceRef.includes('.figure.'))).toBe(true)
@@ -176,6 +177,18 @@ describe('flatten existing paper elements to text boxes', () => {
     title.content = '新标题ABC'
     syncCanvasBoxToPaper(paper, title)
     expect(paper.meta.title).toBe('新标题ABC')
+  })
+
+
+  it('syncCanvasBoxToPaper writes chrome header edits back', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    const box = paper.canvasBoxes!.find((b) => b.sourceRef === 'chrome.firstHeader.center')
+    if (box) {
+      box.content = '自定义页眉'
+      syncCanvasBoxToPaper(paper, box)
+      expect(paper.meta.chrome?.firstHeader.center).toBe('自定义页眉')
+    }
   })
 
   it('applyFlowMeasures preserves userPlaced geometry', () => {

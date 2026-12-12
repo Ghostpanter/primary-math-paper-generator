@@ -419,87 +419,77 @@ export interface ExportWordOptions {
   heightsMm?: Record<string, number>
 }
 
-/** 画布文本框：用 docx Textbox 按预览绝对位置/尺寸输出 */
+/** 画布文本框：每页一个锚点段落，全部 Textbox 相对页面定位，避免斜排/重复流式内容 */
 async function appendCanvasBoxes(
   out: (Paragraph | Table)[],
   paper: PaperDocument,
   font: string,
 ): Promise<void> {
-  const boxes = [...(paper.canvasBoxes || [])].sort(
-    (a, b) => a.pageIndex - b.pageIndex || a.y - b.y || a.x - b.x,
-  )
+  const boxes = [...(paper.canvasBoxes || [])]
   if (!boxes.length) return
   const pxToIn = 1 / 96
-
-  let lastPage = -1
+  const byPage = new Map<number, typeof boxes>()
   for (const box of boxes) {
-    if (box.pageIndex !== lastPage) {
-      if (lastPage >= 0 && box.pageIndex > lastPage) {
-        out.push(new Paragraph({ children: [new PageBreak()] }))
+    const pi = box.pageIndex || 0
+    if (!byPage.has(pi)) byPage.set(pi, [])
+    byPage.get(pi)!.push(box)
+  }
+  const pages = [...byPage.keys()].sort((a, b) => a - b)
+  for (let pi = 0; pi < pages.length; pi++) {
+    const pageIndex = pages[pi]
+    if (pi > 0) out.push(new Paragraph({ children: [new PageBreak()] }))
+    const pageBoxes = byPage.get(pageIndex)!.slice().sort((a, b) => a.y - b.y || a.x - b.x)
+    const runs: any[] = []
+    for (const box of pageBoxes) {
+      const widthIn = Math.max(0.3, (box.width || 100) * pxToIn).toFixed(3) + 'in'
+      const heightIn = Math.max(0.2, (box.height || 40) * pxToIn).toFixed(3) + 'in'
+      // 预览坐标相对内容区；Word 页边距约 0.5in，叠加到 page 相对坐标
+      const leftIn = (0.5 + Math.max(0, (box.x || 0) * pxToIn)).toFixed(3) + 'in'
+      const topIn = (0.5 + Math.max(0, (box.y || 0) * pxToIn)).toFixed(3) + 'in'
+      const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
+      const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
+      const align =
+        box.style?.textAlign === 'center'
+          ? AlignmentType.CENTER
+          : box.style?.textAlign === 'right'
+            ? AlignmentType.RIGHT
+            : AlignmentType.LEFT
+      const children: Paragraph[] = []
+      if (box.kind === 'svg' && box.svg) {
+        const png = await svgToPngBytes(box.svg)
+        if (png) children.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
+      } else if (box.kind === 'image' && box.imageDataUrl) {
+        const bytes = dataUrlToBytes(box.imageDataUrl)
+        const kind = dataUrlImageType(box.imageDataUrl)
+        if (bytes && kind) {
+          children.push(await imgParaFromPng(bytes, Math.max(24, box.width), Math.max(16, box.height), kind === 'jpg' ? 'jpg' : 'png', align))
+        }
+      } else {
+        const text = box.content || (box.kind === 'blank' ? '　　' : '')
+        children.push(new Paragraph({ alignment: align, children: [new TextRun({ text, size, font, bold })] }))
       }
-      lastPage = box.pageIndex
-    }
-    const widthIn = Math.max(0.3, (box.width || 100) * pxToIn).toFixed(3) + 'in'
-    const heightIn = Math.max(0.2, (box.height || 40) * pxToIn).toFixed(3) + 'in'
-    const leftIn = Math.max(0, (box.x || 0) * pxToIn).toFixed(3) + 'in'
-    const topIn = Math.max(0, (box.y || 0) * pxToIn).toFixed(3) + 'in'
-    const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
-    const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
-    const align =
-      box.style?.textAlign === 'center'
-        ? AlignmentType.CENTER
-        : box.style?.textAlign === 'right'
-          ? AlignmentType.RIGHT
-          : AlignmentType.LEFT
-
-    const children: Paragraph[] = []
-    if (box.kind === 'svg' && box.svg) {
-      const png = await svgToPngBytes(box.svg)
-      if (png) {
-        children.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
-      }
-    } else if (box.kind === 'image' && box.imageDataUrl) {
-      const bytes = dataUrlToBytes(box.imageDataUrl)
-      const kind = dataUrlImageType(box.imageDataUrl)
-      if (bytes && kind) {
-        children.push(
-          await imgParaFromPng(
-            bytes,
-            Math.max(24, box.width),
-            Math.max(16, box.height),
-            kind === 'jpg' ? 'jpg' : 'png',
-            align,
-          ),
-        )
-      }
-    } else {
-      const text = box.content || (box.kind === 'blank' ? '　　' : '')
-      children.push(
-        new Paragraph({
-          alignment: align,
-          children: [new TextRun({ text, size, font, bold })],
+      if (!children.length) continue
+      runs.push(
+        new Textbox({
+          style: {
+            width: widthIn as any,
+            height: heightIn as any,
+            position: 'absolute',
+            left: leftIn as any,
+            top: topIn as any,
+            positionHorizontal: 'absolute',
+            positionVertical: 'absolute',
+            positionHorizontalRelative: 'page',
+            positionVerticalRelative: 'page',
+            wrapStyle: 'none',
+            zIndex: box.zIndex ?? 1,
+          },
+          children,
         }),
       )
     }
-    if (!children.length) continue
-
-    out.push(
-      new Paragraph({
-        children: [
-          new Textbox({
-            style: {
-              width: widthIn as any,
-              height: heightIn as any,
-              position: 'absolute',
-              left: leftIn as any,
-              top: topIn as any,
-              wrapStyle: 'square',
-            },
-            children,
-          }) as unknown as TextRun,
-        ],
-      }),
-    )
+    // 单锚点：同页所有文本框挂在同一段落上
+    out.push(new Paragraph({ children: runs.length ? runs : [] }))
   }
 }
 export async function exportPaperToDocxBlob(
@@ -518,6 +508,46 @@ export async function exportPaperToDocxBlob(
     fieldRangeKey('meta', 'title'),
   )
   const out: (Paragraph | Table)[] = []
+  const canvasOnly = !!(paper.meta.canvasLayout && paper.canvasBoxes && paper.canvasBoxes.length)
+  if (canvasOnly) {
+    await appendCanvasBoxes(out, paper, font)
+    if (paper.meta.teacherEdition || paper.meta.showAnswerPage) {
+      out.push(new Paragraph({
+        children: [new TextRun({ text: '参考答案', bold: true, size: 28, font })],
+        spacing: { before: 400, after: 160 },
+      }))
+      for (const entry of collectPaperAnswers(paper)) {
+        out.push(new Paragraph({
+          children: [new TextRun({ text: entry.label, bold: true, size: 20, font })],
+          spacing: { before: 120, after: 40 },
+        }))
+        out.push(new Paragraph({
+          children: [new TextRun({ text: entry.answers.join('；') || '（略）', size: 20, font })],
+          spacing: { after: 80 },
+        }))
+      }
+    }
+    const emptyLine = { left: '', center: '', right: '' }
+    const docCanvas = new Document({
+      sections: [{
+        properties: {
+          titlePage: true,
+          page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } },
+        },
+        headers: {
+          first: chromeHeader(emptyLine, paper.meta, true, font),
+          default: chromeHeader(emptyLine, paper.meta, false, font),
+        },
+        footers: {
+          first: chromeFooter(emptyLine, paper.meta, true, font),
+          default: chromeFooter(emptyLine, paper.meta, false, font),
+        },
+        children: out,
+      }],
+    })
+    return Packer.toBlob(docCanvas)
+  }
+
   if (titleAnn.annotated) {
     out.push(new Paragraph({
       alignment: AlignmentType.CENTER,

@@ -14,6 +14,7 @@ import { blockFigureEntries, blockFigureWidth, resolveFigureSize, aspectFromSvg 
 import { blockLayout } from './layout'
 import { ensureCanvas, createTextBox } from './canvas-templates'
 import { prefersRasterDisplay } from './image-insert'
+import { resolveChromeText } from './chrome'
 
 export interface FlowMeasure {
   sourceRef: string
@@ -69,6 +70,32 @@ export function listFlowTextElements(paper: PaperDocument): FlowDesc[] {
     fontWeight: 700,
     textAlign: 'center',
   }, { width: 480, height: 40 })
+
+
+  // 页眉/页脚：可编辑可移动的文本框（预览用 DOM 实测坐标）
+  const chrome = ensureChrome(paper.meta)
+  const ctxFirst = { page: 1, pages: 1, isFirst: true }
+  const ctxCont = { page: 2, pages: 2, isFirst: false }
+  const chromeFields: Array<{ ref: string; raw: string; align: 'left' | 'center' | 'right'; ctx: typeof ctxFirst }> = [
+    { ref: 'chrome.firstHeader.left', raw: chrome.firstHeader.left, align: 'left', ctx: ctxFirst },
+    { ref: 'chrome.firstHeader.center', raw: chrome.firstHeader.center, align: 'center', ctx: ctxFirst },
+    { ref: 'chrome.firstHeader.right', raw: chrome.firstHeader.right, align: 'right', ctx: ctxFirst },
+    { ref: 'chrome.continueHeader.left', raw: chrome.continueHeader.left, align: 'left', ctx: ctxCont },
+    { ref: 'chrome.continueHeader.center', raw: chrome.continueHeader.center, align: 'center', ctx: ctxCont },
+    { ref: 'chrome.continueHeader.right', raw: chrome.continueHeader.right, align: 'right', ctx: ctxCont },
+    { ref: 'chrome.firstFooter.left', raw: chrome.firstFooter.left, align: 'left', ctx: ctxFirst },
+    { ref: 'chrome.firstFooter.center', raw: chrome.firstFooter.center, align: 'center', ctx: ctxFirst },
+    { ref: 'chrome.firstFooter.right', raw: chrome.firstFooter.right, align: 'right', ctx: ctxFirst },
+    { ref: 'chrome.continueFooter.left', raw: chrome.continueFooter.left, align: 'left', ctx: ctxCont },
+    { ref: 'chrome.continueFooter.center', raw: chrome.continueFooter.center, align: 'center', ctx: ctxCont },
+    { ref: 'chrome.continueFooter.right', raw: chrome.continueFooter.right, align: 'right', ctx: ctxCont },
+  ]
+  for (const f of chromeFields) {
+    if (!String(f.raw || '').trim()) continue
+    const resolved = resolveChromeText(f.raw, paper.meta, f.ctx)
+    pushText(out, f.ref, resolved || f.raw, { fontSize: Math.round(fontSize * 0.92), textAlign: f.align }, { width: f.align === 'center' ? 220 : 140, height: 22 })
+  }
+
 
   if (ensureChrome(paper.meta).showMetaRow) {
     pushText(out, 'meta.school', `学校：${paper.meta.school || '________'}`, { fontSize }, { width: 160, height: 24 })
@@ -454,6 +481,17 @@ export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): 
     paper.meta.totalScore = stripLabel(box.content, '满分')
     return
   }
+
+
+  const chromeRef = ref.match(/^chrome\.(firstHeader|continueHeader|firstFooter|continueFooter)\.(left|center|right)$/)
+  if (chromeRef) {
+    const chrome = ensureChrome(paper.meta)
+    paper.meta.chrome = chrome
+    const line = chrome[chromeRef[1] as 'firstHeader' | 'continueHeader' | 'firstFooter' | 'continueFooter']
+    line[chromeRef[2] as 'left' | 'center' | 'right'] = box.content
+    return
+  }
+
 
   const secTitle = ref.match(/^section\.([^.]+)\.title$/)
   if (secTitle) {
