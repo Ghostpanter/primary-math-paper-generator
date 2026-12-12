@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openPaper: () => ipcRenderer.invoke('open-paper'),
   saveBinary: (base64, defaultName, filters) =>
     ipcRenderer.invoke('save-binary', base64, defaultName, filters),
+  captureRect: (rect) => ipcRenderer.invoke('capture-rect', rect),
   svgToPng: (svg, scale) => ipcRenderer.invoke('svg-to-png', svg, scale),
   listFonts: () => ipcRenderer.invoke('list-fonts'),
 })

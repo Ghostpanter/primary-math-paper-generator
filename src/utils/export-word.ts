@@ -421,6 +421,17 @@ export interface ExportWordOptions {
   pageBlockIds?: string[][]
   /** 已换算的高度 mm；与 measuredHeightsPx 二选一或组合 */
   heightsMm?: Record<string, number>
+  /**
+   * 画布布局下的整页预览图（无编辑虚线框）。
+   * 有值时 Word 按页贴图，保证与软件预览视觉一致（LibreOffice/Word 不再重排文本框）。
+   */
+  pageImages?: Array<{
+    png: Uint8Array
+    /** 显示宽（px，96dpi）；默认按 A4 宽 794 */
+    widthPx?: number
+    /** 显示高（px，96dpi）；默认按 A4 高 1123 */
+    heightPx?: number
+  }>
 }
 
 
@@ -445,6 +456,40 @@ async function fixDocxTextboxFit(blob: Blob): Promise<Blob> {
   return zip.generateAsync({ type: 'blob' })
 }
 
+
+
+/** A4 96dpi：210mm≈793.7px，297mm≈1122.5px；高度取 1122 避免贴图高出一页产生空白页 */
+const A4_PX_W = 794
+const A4_PX_H = 1122
+
+/** 画布布局：每页一张与预览一致的整页图，避免 VML 文本框被 LO/Word 重排 */
+function appendCanvasPageImages(
+  out: (Paragraph | Table)[],
+  pageImages: NonNullable<ExportWordOptions['pageImages']>,
+): void {
+  for (let i = 0; i < pageImages.length; i++) {
+    if (i > 0) out.push(new Paragraph({ children: [new PageBreak()] }))
+    const img = pageImages[i]
+    let w = Math.max(1, Math.round(img.widthPx || A4_PX_W))
+    let h = Math.max(1, Math.round(img.heightPx || A4_PX_H))
+    // 等比缩进 A4，防止 LibreOffice 因 1px 溢出插入空白页
+    const scale = Math.min(A4_PX_W / w, A4_PX_H / h, 1)
+    w = Math.max(1, Math.floor(w * scale))
+    h = Math.max(1, Math.floor(h * scale))
+    out.push(
+      new Paragraph({
+        spacing: { before: 0, after: 0 },
+        children: [
+          new ImageRun({
+            type: 'png',
+            data: img.png,
+            transformation: { width: w, height: h },
+          }),
+        ],
+      }),
+    )
+  }
+}
 
 /** 同行选择题选项合并为一个文本框，避免 Word/LO 窄框字外溢互相叠盖 */
 function mergeRowOptionBoxes<T extends { sourceRef?: string; x: number; y: number; width: number; height: number; content?: string; kind?: string; style?: any; zIndex?: number; pageIndex?: number }>(
@@ -657,8 +702,13 @@ export async function exportPaperToDocxBlob(
   )
   const out: (Paragraph | Table)[] = []
   const canvasOnly = !!(paper.meta.canvasLayout && paper.canvasBoxes && paper.canvasBoxes.length)
+  const pageImages = options?.pageImages
   if (canvasOnly) {
-    await appendCanvasBoxes(out, paper, font)
+    if (pageImages && pageImages.length) {
+      appendCanvasPageImages(out, pageImages)
+    } else {
+      await appendCanvasBoxes(out, paper, font)
+    }
     if (paper.meta.teacherEdition || paper.meta.showAnswerPage) {
       out.push(new Paragraph({
         children: [new TextRun({ text: '参考答案', bold: true, size: 28, font })],
@@ -676,24 +726,33 @@ export async function exportPaperToDocxBlob(
       }
     }
     const emptyLine = { left: '', center: '', right: '' }
+    const usePageImages = !!(pageImages && pageImages.length)
+    const margin = usePageImages
+      ? { top: 0, bottom: 0, left: 0, right: 0 }
+      : { top: 720, bottom: 720, left: 720, right: 720 }
     const docCanvas = new Document({
       sections: [{
         properties: {
           titlePage: true,
-          page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 720, right: 720 } },
+          page: { size: { width: 11906, height: 16838 }, margin },
         },
-        headers: {
-          first: chromeHeader(emptyLine, paper.meta, true, font),
-          default: chromeHeader(emptyLine, paper.meta, false, font),
-        },
-        footers: {
-          first: chromeFooter(emptyLine, paper.meta, true, font),
-          default: chromeFooter(emptyLine, paper.meta, false, font),
-        },
+        headers: usePageImages
+          ? undefined
+          : {
+              first: chromeHeader(emptyLine, paper.meta, true, font),
+              default: chromeHeader(emptyLine, paper.meta, false, font),
+            },
+        footers: usePageImages
+          ? undefined
+          : {
+              first: chromeFooter(emptyLine, paper.meta, true, font),
+              default: chromeFooter(emptyLine, paper.meta, false, font),
+            },
         children: out,
       }],
     })
-    return fixDocxTextboxFit(await Packer.toBlob(docCanvas))
+    const blob = await Packer.toBlob(docCanvas)
+    return usePageImages ? blob : fixDocxTextboxFit(blob)
   }
 
   if (titleAnn.annotated) {

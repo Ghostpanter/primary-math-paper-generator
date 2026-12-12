@@ -500,10 +500,14 @@ const canvasMarqueeMode = ref(false)
 const canvasLayout = computed(() => !!props.paper.meta.canvasLayout)
 const promoting = ref(false)
 
-async function promoteFlowToCanvas() {
+async function promoteFlowToCanvas(forceRemeasure = false) {
   if (promoting.value) return
   if (!props.paper.blocks.length && !(props.paper.canvasBoxes && props.paper.canvasBoxes.length)) return
-  if (props.paper.meta.canvasLayout && (props.paper.canvasBoxes || []).some((b) => b.userPlaced)) {
+  if (
+    !forceRemeasure &&
+    props.paper.meta.canvasLayout &&
+    (props.paper.canvasBoxes || []).some((b) => b.userPlaced)
+  ) {
     refreshFlowBoxContents(props.paper)
     emit('canvas-change')
     return
@@ -539,6 +543,21 @@ async function promoteFlowToCanvas() {
         const parsedFs = parseFloat(cs.fontSize || '')
         if (Number.isFinite(parsedFs) && parsedFs > 0) fontSize = parsedFs
         const fw = cs.fontWeight
+        const contentText = (el.innerText || '').replace(/\u00a0/g, ' ').replace(/\n+/g, '').trim()
+        let measuredTextWidth: number | undefined
+        if (contentText && !svg && !img) {
+          try {
+            const canvas = document.createElement('canvas')
+            const ctx = canvas.getContext('2d')
+            if (ctx) {
+              const weight = fw && fw !== '400' && fw !== 'normal' ? String(fw) : 'normal'
+              const family = cs.fontFamily || 'sans-serif'
+              const px = fontSize || parseFloat(cs.fontSize) || 14
+              ctx.font = `${weight} ${px}px ${family}`
+              measuredTextWidth = Math.ceil(ctx.measureText(contentText).width + 8)
+            }
+          } catch { /* ignore */ }
+        }
         measures.push({
           sourceRef,
           pageIndex: pi,
@@ -548,7 +567,8 @@ async function promoteFlowToCanvas() {
           height: r.height,
           naturalWidth: naturalW,
           naturalHeight: naturalH,
-          content: (el.innerText || '').replace(/\u00a0/g, ' ').replace(/\n+/g, '').trim(),
+          measuredTextWidth,
+          content: contentText,
           kind: kindAttr || (svg ? 'svg' : img ? 'image' : 'text'),
           svg,
           imageDataUrl: img?.src?.startsWith('data:') ? img.src : undefined,
@@ -649,6 +669,102 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onCanvasKeydown)
 })
 
+
+/** 截取每页预览图（去掉编辑虚线框），供 Word 整页贴图导出 */
+async function capturePagesForExport(): Promise<Array<{ png: Uint8Array; widthPx: number; heightPx: number }>> {
+  const root = document.documentElement
+  root.classList.add('capturing-export')
+  canvasSelectedIds.value = []
+  await nextTick()
+  await new Promise<void>((r) => requestAnimationFrame(() => r()))
+  await new Promise<void>((r) => requestAnimationFrame(() => r()))
+  const pages = Array.from(document.querySelectorAll<HTMLElement>('.paper-page:not(.answer-page)'))
+  const out: Array<{ png: Uint8Array; widthPx: number; heightPx: number }> = []
+
+  async function dataUrlToPng(dataUrl: string): Promise<Uint8Array> {
+    const bin = atob(dataUrl.split(',')[1] || '')
+    const png = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) png[i] = bin.charCodeAt(i)
+    return png
+  }
+
+  async function captureOne(el: HTMLElement): Promise<{ png: Uint8Array; widthPx: number; heightPx: number }> {
+    el.scrollIntoView({ block: 'nearest' })
+    await new Promise<void>((r) => requestAnimationFrame(() => r()))
+    const widthPx = Math.max(1, Math.round(el.offsetWidth || el.getBoundingClientRect().width))
+    const heightPx = Math.max(1, Math.round(el.offsetHeight || el.getBoundingClientRect().height))
+
+    // Electron：原生截取最稳
+    const api = (window as any).electronAPI
+    if (api?.captureRect) {
+      const rect = el.getBoundingClientRect()
+      const res = await api.captureRect({
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      })
+      if (res?.ok && res.base64) {
+        const png = Uint8Array.from(atob(res.base64), (c: string) => c.charCodeAt(0))
+        if (png.length >= 500) return { png, widthPx, heightPx }
+      }
+    }
+
+    const filter = (node: Node) => {
+      if (!(node instanceof HTMLElement)) return true
+      if (node.classList.contains('box-handle')) return false
+      if (node.classList.contains('marquee')) return false
+      if (node.classList.contains('block-toolbar')) return false
+      if (node.classList.contains('section-tools')) return false
+      if (node.classList.contains('flow-layer')) return false
+      return true
+    }
+
+    try {
+      const { domToPng } = await import('modern-screenshot')
+      const dataUrl = await domToPng(el, {
+        width: widthPx,
+        height: heightPx,
+        scale: 2,
+        backgroundColor: '#ffffff',
+        style: { boxShadow: 'none', transform: 'none' },
+        filter,
+      })
+      const png = await dataUrlToPng(dataUrl)
+      if (png.length >= 500) return { png, widthPx, heightPx }
+    } catch (e) {
+      console.warn('modern-screenshot failed', e)
+    }
+
+    try {
+      const { toPng } = await import('html-to-image')
+      const dataUrl = await toPng(el, {
+        width: widthPx,
+        height: heightPx,
+        pixelRatio: 2,
+        cacheBust: true,
+        backgroundColor: '#ffffff',
+        filter: filter as any,
+      })
+      const png = await dataUrlToPng(dataUrl)
+      if (png.length >= 500) return { png, widthPx, heightPx }
+    } catch (e) {
+      console.warn('html-to-image failed', e)
+    }
+
+    throw new Error('page capture produced empty image')
+  }
+
+  try {
+    for (const el of pages) {
+      out.push(await captureOne(el))
+    }
+  } finally {
+    root.classList.remove('capturing-export')
+  }
+  return out
+}
+
 defineExpose({
   getPagination,
   measureHeights,
@@ -658,6 +774,7 @@ defineExpose({
   canvasMarqueeMode,
   getCanvasSelection: () => canvasSelectedIds.value.slice(),
   promoteFlowToCanvas,
+  capturePagesForExport,
   canvasLayout,
 })
 
@@ -1148,6 +1265,9 @@ const BlockBody = defineComponent({
 .paper-page.canvas-mode .empty { display: none !important; }
 .paper-page.canvas-mode .block-toolbar { display: none !important; }
 .paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }
+:global(html.capturing-export) .paper-page {
+  box-shadow: none !important;
+}
 .chrome-header, .chrome-footer {
   display:grid;
   grid-template-columns: 1fr 2fr 1fr;

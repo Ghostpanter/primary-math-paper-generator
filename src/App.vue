@@ -326,6 +326,8 @@ const previewRef = ref<{
   deleteSelectedCanvasBoxes?: () => void
   canvasMarqueeMode?: { value: boolean }
   getCanvasSelection?: () => string[]
+  promoteFlowToCanvas?: (forceRemeasure?: boolean) => Promise<void>
+  capturePagesForExport?: () => Promise<Array<{ png: Uint8Array; widthPx: number; heightPx: number }>>
 } | null>(null)
 const { paper, selected } = storeToRefs(store)
 const editorOpen = ref(false)
@@ -869,10 +871,23 @@ async function exportWord() {
   try {
     // 与预览实测分页对齐（含大题/小题标题高度）
     await previewRef.value?.measureHeights?.()
+    // 画布布局：重新按 DOM 实测（含选项文字宽），避免选项互叠
+    if (paper.value.meta.canvasLayout) {
+      await previewRef.value?.promoteFlowToCanvas?.(true)
+    }
     const pag = previewRef.value?.getPagination?.()
-    const blob = await exportPaperToDocxBlob(paper.value, pag
-      ? { measuredHeightsPx: pag.measuredPx, pageBlockIds: pag.pages, heightsMm: pag.heightsMm }
-      : undefined)
+    let pageImages: Array<{ png: Uint8Array; widthPx: number; heightPx: number }> | undefined
+    try {
+      pageImages = await previewRef.value?.capturePagesForExport?.()
+    } catch (capErr) {
+      console.warn('page capture failed, fallback to textboxes', capErr)
+    }
+    const blob = await exportPaperToDocxBlob(paper.value, {
+      ...(pag
+        ? { measuredHeightsPx: pag.measuredPx, pageBlockIds: pag.pages, heightsMm: pag.heightsMm }
+        : {}),
+      ...(pageImages && pageImages.length ? { pageImages } : {}),
+    })
     const name = `${paper.value.meta.title || '试卷'}.docx`
     if (window.electronAPI?.saveBinary) {
       const bytes = new Uint8Array(await blob.arrayBuffer())

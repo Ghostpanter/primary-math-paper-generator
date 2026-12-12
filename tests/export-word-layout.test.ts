@@ -294,4 +294,39 @@ describe('canvasLayout Word export', () => {
     const lefts = [...xml.matchAll(/(?:^|;|\s)left:([0-9.]+)in/g)].map((m) => m[1])
     expect(new Set(lefts).size).toBeGreaterThan(2)
   })
+
+
+  it('canvasLayout with pageImages embeds full-page PNGs and skips textboxes', async () => {
+    const { buildGrade1LowerFinal } = await import('../src/generators/grade-papers')
+    const { seedCanvasFromFlowApprox } = await import('../src/utils/flatten-canvas')
+    const paper = buildGrade1LowerFinal(20261212)
+    seedCanvasFromFlowApprox(paper)
+
+    // 1x1 PNG
+    const png = Uint8Array.from(
+      Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    )
+    const blob = await exportPaperToDocxBlob(paper, {
+      pageImages: [
+        { png, widthPx: 794, heightPx: 1123 },
+        { png, widthPx: 794, heightPx: 1123 },
+      ],
+    })
+    const JSZip = (await import('jszip')).default
+    const zip = await JSZip.loadAsync(Buffer.from(await blob.arrayBuffer()))
+    const xml = await zip.file('word/document.xml')!.async('string')
+    expect(xml).not.toMatch(/<v:textbox/)
+    expect(xml).toMatch(/a:blip|v:imagedata|Drawing|pic:pic/)
+    const media = Object.keys(zip.files).filter((f) => f.startsWith('word/media/'))
+    expect(media.length).toBeGreaterThanOrEqual(1)
+    // 两页各嵌一张图（相同 png 可能只存一份 media）
+    const blips = (xml.match(/a:blip /g) || []).length + (xml.match(/<w:drawing>/g) || []).length
+    expect(blips).toBeGreaterThanOrEqual(2)
+    const pageBreaks = (xml.match(/w:br[^>]*w:type="page"/g) || []).length
+    expect(pageBreaks).toBe(1)
+  })
+
 })

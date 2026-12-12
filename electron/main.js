@@ -126,6 +126,22 @@ ipcMain.handle('save-binary', async (_evt, base64, defaultName, filters) => {
 })
 
 /** 主进程 SVG→PNG（@resvg/resvg-js），供 Word 导出嵌入 */
+ipcMain.handle('capture-rect', async (evt, rect) => {
+  try {
+    const win = BrowserWindow.fromWebContents(evt.sender)
+    if (!win) return { ok: false, error: 'no window' }
+    const img = await win.capturePage({
+      x: Math.max(0, Math.round(rect.x || 0)),
+      y: Math.max(0, Math.round(rect.y || 0)),
+      width: Math.max(1, Math.round(rect.width || 1)),
+      height: Math.max(1, Math.round(rect.height || 1)),
+    })
+    return { ok: true, base64: img.toPNG().toString('base64') }
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) }
+  }
+})
+
 ipcMain.handle('svg-to-png', async (_evt, svg, scale = 2) => {
   try {
     const { Resvg } = require('@resvg/resvg-js')

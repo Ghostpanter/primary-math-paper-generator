@@ -262,3 +262,25 @@ describe('flatten existing paper elements to text boxes', () => {
   })
 })
 
+
+
+describe('relayoutOptionRowMeasures', () => {
+  it('widens tight option boxes and inserts gaps', async () => {
+    const { relayoutOptionRowMeasures, estimateTextWidthPx } = await import('../src/utils/flatten-canvas')
+    const measures = [
+      { sourceRef: 'block.a.item.i.option.0', pageIndex: 0, x: 58, y: 569, width: 51, height: 22, content: '28＋7□', fontSize: 14 },
+      { sourceRef: 'block.a.item.i.option.1', pageIndex: 0, x: 109, y: 569, width: 51, height: 22, content: '35－9□', fontSize: 14 },
+      { sourceRef: 'block.a.item.i.option.2', pageIndex: 0, x: 161, y: 569, width: 51, height: 22, content: '40－6□', fontSize: 14 },
+      { sourceRef: 'block.a.item.i.stem', pageIndex: 0, x: 58, y: 545, width: 678, height: 22, content: 'stem' },
+    ]
+    const out = relayoutOptionRowMeasures(measures as any, 14)
+    const opts = out.filter((m) => m.sourceRef.includes('.option.')).sort((a, b) => a.x - b.x)
+    expect(opts).toHaveLength(3)
+    for (let i = 0; i < opts.length; i++) {
+      expect(opts[i].width).toBeGreaterThanOrEqual(estimateTextWidthPx(opts[i].content || '', 14))
+      if (i > 0) {
+        expect(opts[i].x).toBeGreaterThanOrEqual(opts[i - 1].x + opts[i - 1].width + 14)
+      }
+    }
+  })
+})

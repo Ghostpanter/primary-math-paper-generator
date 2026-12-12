@@ -12,6 +12,7 @@
         selected: selectedIds.includes(box.id),
         grouped: !!box.groupId,
         blank: box.kind === 'blank',
+        editing: editingId === box.id,
       }"
       :style="boxStyle(box)"
       :data-box-id="box.id"
@@ -316,7 +317,8 @@ onBeforeUnmount(() => {
   border: none;
   box-shadow: var(--tb-border-shadow, inset 0 0 0 1px #90caf9);
   border-radius: 2px;
-  overflow: visible;
+  /* 防止窄框文字画进相邻选项；编辑时仍用 visible */
+  overflow: hidden;
   background: rgba(255, 255, 255, 0.01);
   cursor: move;
   user-select: none;
@@ -347,6 +349,9 @@ onBeforeUnmount(() => {
 .box-content.single-line {
   white-space: nowrap;
   word-break: keep-all;
+}
+.canvas-box.editing {
+  overflow: visible;
 }
 .box-content[contenteditable='true'] {
   user-select: text;
@@ -389,6 +394,15 @@ onBeforeUnmount(() => {
   background: rgba(25, 118, 210, 0.12);
   pointer-events: none;
   z-index: 50;
+}
+:global(.capturing-export) .canvas-box {
+  box-shadow: none !important;
+  background: transparent !important;
+  overflow: hidden;
+}
+:global(.capturing-export) .box-handle,
+:global(.capturing-export) .marquee {
+  display: none !important;
 }
 @media print {
   .canvas-layer { pointer-events: none; }

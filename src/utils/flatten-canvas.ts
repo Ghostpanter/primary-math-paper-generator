@@ -26,6 +26,8 @@ export interface FlowMeasure {
   /** 元素自然绘出宽度（如 scrollWidth），可大于 getBoundingClientRect */
   naturalWidth?: number
   naturalHeight?: number
+  /** canvas.measureText 实测文字宽；选项行重排时优先 */
+  measuredTextWidth?: number
   content?: string
   kind?: CanvasBoxKind
   svg?: string
@@ -296,6 +298,109 @@ function appendBlockBody(out: FlowDesc[], paper: PaperDocument, block: PaperBloc
   }
 }
 
+
+/** CJK/全角友好的文字宽度估算（无 DOM 时兜底） */
+export function estimateTextWidthPx(text: string, fontSize = 14): number {
+  let w = 0
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) || 0
+    if (
+      ch === '□' ||
+      ch === '○' ||
+      ch === '＋' ||
+      ch === '－' ||
+      ch === '×' ||
+      ch === '÷' ||
+      ch === '＝' ||
+      (cp >= 0x2e80 && cp <= 0x9fff) ||
+      (cp >= 0xf900 && cp <= 0xfaff) ||
+      (cp >= 0xff00 && cp <= 0xffef)
+    ) {
+      w += fontSize
+    } else if (cp <= 0x7f) {
+      w += fontSize * 0.56
+    } else {
+      w += fontSize * 0.85
+    }
+  }
+  return Math.ceil(w + 6)
+}
+
+/**
+ * 选择题同行选项按文字宽重排，保证选项之间有间隙且文字不画进邻居。
+ * 仅处理 sourceRef 以 .option.N 结尾的测量。
+ */
+export function relayoutOptionRowMeasures(measures: FlowMeasure[], gapPx = 14): FlowMeasure[] {
+  const isOpt = (m: FlowMeasure) => /\.option\.\d+$/.test(m.sourceRef)
+  const opts = measures.filter(isOpt)
+  const rest = measures.filter((m) => !isOpt(m))
+  if (opts.length < 2) return measures
+
+  const byPage = new Map<number, FlowMeasure[]>()
+  for (const m of opts) {
+    const pi = m.pageIndex || 0
+    if (!byPage.has(pi)) byPage.set(pi, [])
+    byPage.get(pi)!.push({ ...m })
+  }
+
+  const outOpts: FlowMeasure[] = []
+  for (const list of byPage.values()) {
+    const sorted = list.slice().sort((a, b) => a.y - b.y || a.x - b.x)
+    const used = new Set<FlowMeasure>()
+    for (const seed of sorted) {
+      if (used.has(seed)) continue
+      const row = sorted.filter(
+        (o) =>
+          !used.has(o) &&
+          Math.abs(o.y - seed.y) <= Math.max(6, Math.min(seed.height, o.height) * 0.75),
+      )
+      row.sort((a, b) => a.x - b.x)
+      // 同一大题连续选项簇：相邻不太远
+      const cluster: FlowMeasure[] = [row[0]]
+      for (let i = 1; i < row.length; i++) {
+        const prev = cluster[cluster.length - 1]
+        const gap = row[i].x - (prev.x + prev.width)
+        if (gap <= 40) cluster.push(row[i])
+        else break
+      }
+      for (const c of cluster) used.add(c)
+      if (cluster.length === 1) {
+        const only = cluster[0]
+        const fs = only.fontSize || 14
+        const need = Math.max(
+          only.width,
+          only.naturalWidth || 0,
+          only.measuredTextWidth || 0,
+          estimateTextWidthPx(String(only.content || ''), fs),
+        )
+        only.width = need
+        outOpts.push(only)
+        continue
+      }
+      let x = cluster[0].x
+      const y = Math.min(...cluster.map((c) => c.y))
+      const h = Math.max(...cluster.map((c) => c.height))
+      for (const c of cluster) {
+        const fs = c.fontSize || 14
+        const need = Math.max(
+          c.width,
+          c.naturalWidth || 0,
+          c.measuredTextWidth || 0,
+          estimateTextWidthPx(String(c.content || ''), fs),
+        )
+        c.x = x
+        c.y = y
+        c.width = need
+        c.height = Math.max(c.height, h, Math.ceil(fs * 1.45))
+        x += need + gapPx
+        outOpts.push(c)
+      }
+    }
+    for (const o of sorted) if (!used.has(o)) outOpts.push(o)
+  }
+  return [...rest, ...outOpts]
+}
+
 /**
  * 将 DOM 实测尺寸扩到自然绘出尺寸（scrollWidth/Height）。
  * 不改 left/top；宽度不超过同行右侧邻居左缘（保留 2px 间隙）。
@@ -352,7 +457,7 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
   const { boxes } = ensureCanvas(paper)
   const descs = new Map(listFlowTextElements(paper).map((d) => [d.sourceRef, d]))
   const seen = new Set<string>()
-  const expanded = expandFlowMeasures(measures)
+  const expanded = relayoutOptionRowMeasures(expandFlowMeasures(measures))
 
   for (const m of expanded) {
     seen.add(m.sourceRef)
