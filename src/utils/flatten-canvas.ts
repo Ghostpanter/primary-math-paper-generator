@@ -147,17 +147,27 @@ function appendBlockBody(out: FlowDesc[], paper: PaperDocument, block: PaperBloc
   const scale = lay.figureScale ?? 1
 
   if (block.type === 'mental') {
-    for (const it of block.items) {
-      pushText(out, `block.${block.id}.item.${it.id}.text`, it.text, { fontSize }, { width: 140, height: 26 })
-    }
+    const showNo = lay.showItemNumbers !== false
+    block.items.forEach((it, idx) => {
+      const text = showNo ? `${idx + 1}. ${it.text}` : it.text
+      pushText(out, `block.${block.id}.item.${it.id}.text`, text, { fontSize }, { width: 140, height: 26 })
+    })
     return
   }
 
   if (block.type === 'custom') {
-    for (const it of block.items) {
-      if (it.stem) pushText(out, `block.${block.id}.item.${it.id}.stem`, it.stem, { fontSize }, { width: 480, height: 28 })
+    const showNo = lay.showItemNumbers !== false
+    const boxMark = lay.optionMark === 'box'
+    block.items.forEach((it, idx) => {
+      if (it.stem) {
+        const stem = showNo ? `${idx + 1}. ${it.stem}` : it.stem
+        pushText(out, `block.${block.id}.item.${it.id}.stem`, stem, { fontSize }, { width: 480, height: 28 })
+      }
       ;(it.options || []).forEach((opt, oi) => {
-        pushText(out, `block.${block.id}.item.${it.id}.option.${oi}`, opt, { fontSize }, { width: 200, height: 24 })
+        const labeled = boxMark
+          ? `${opt}□`
+          : `${String.fromCharCode(65 + oi)}. ${opt}`
+        pushText(out, `block.${block.id}.item.${it.id}.option.${oi}`, labeled, { fontSize }, { width: 200, height: 24 })
       })
       if (it.parts?.length) {
         for (const part of it.parts) {
@@ -223,7 +233,7 @@ function appendBlockBody(out: FlowDesc[], paper: PaperDocument, block: PaperBloc
           approx: size,
         })
       }
-    }
+    })
     return
   }
 
@@ -296,12 +306,11 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
     seen.add(m.sourceRef)
     const desc = descs.get(m.sourceRef)
     const existing = boxes.find((b) => b.sourceRef === m.sourceRef)
-    // 文本优先用试卷模型内容，避免 DOM innerText / 拼音标注丢字
+    // 预览 DOM 文案优先（含题号、□、选项字母）；模型内容作回退
     const content =
-      (desc?.kind === 'text' || desc?.kind === 'blank' || !m.kind || m.kind === 'text'
-        ? desc?.content ?? m.content
-        : m.content ?? desc?.content) ??
-      existing?.content ??
+      (m.content && String(m.content).trim()
+        ? m.content
+        : desc?.content ?? existing?.content) ??
       ''
     const kind = m.kind || desc?.kind || existing?.kind || 'text'
     if (existing) {
@@ -518,7 +527,7 @@ export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): 
   if (mental) {
     const block = paper.blocks.find((b) => b.id === mental[1]) as MentalBlock | undefined
     const it = block?.type === 'mental' ? block.items.find((x) => x.id === mental[2]) : undefined
-    if (it) it.text = box.content
+    if (it) it.text = stripItemNumber(box.content)
     return
   }
 
@@ -526,7 +535,7 @@ export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): 
   if (customStem) {
     const block = paper.blocks.find((b) => b.id === customStem[1]) as CustomBlock | undefined
     const it = block?.type === 'custom' ? block.items.find((x) => x.id === customStem[2]) : undefined
-    if (it) it.stem = box.content
+    if (it) it.stem = stripItemNumber(box.content)
     return
   }
 
@@ -536,7 +545,7 @@ export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): 
     const it = block?.type === 'custom' ? block.items.find((x) => x.id === opt[2]) : undefined
     if (it) {
       if (!it.options) it.options = []
-      it.options[Number(opt[3])] = box.content
+      it.options[Number(opt[3])] = stripOptionMark(box.content)
     }
     return
   }
@@ -570,6 +579,17 @@ export function syncCanvasBoxToPaper(paper: PaperDocument, box: CanvasTextBox): 
 
 function stripLabel(text: string, label: string): string {
   return text.replace(new RegExp(`^${label}[:：]?\s*`), '').replace(/_/g, '').trim()
+}
+
+function stripItemNumber(text: string): string {
+  return String(text || '').replace(/^\d+\.\s*/, '').trim()
+}
+
+function stripOptionMark(text: string): string {
+  return String(text || '')
+    .replace(/□\s*$/u, '')
+    .replace(/^[A-Z]\.\s*/, '')
+    .trim()
 }
 
 function stripSectionNumber(text: string): string {

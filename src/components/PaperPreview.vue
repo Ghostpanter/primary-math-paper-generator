@@ -519,9 +519,7 @@ async function promoteFlowToCanvas() {
       if (pageEl.classList.contains('answer-page')) continue
       const pi = Number(pageEl.getAttribute('data-page-index') || 0)
       const origin = pageEl.getBoundingClientRect()
-      const cs = getComputedStyle(pageEl)
-      const padL = parseFloat(cs.paddingLeft) || 0
-      const padT = parseFloat(cs.paddingTop) || 0
+      // canvas-layer 为 inset:0，坐标相对纸张边框；不要再减 padding
       const nodes = pageEl.querySelectorAll<HTMLElement>('[data-tb-ref]')
       nodes.forEach((el) => {
         const sourceRef = el.getAttribute('data-tb-ref') || ''
@@ -536,8 +534,8 @@ async function promoteFlowToCanvas() {
         measures.push({
           sourceRef,
           pageIndex: pi,
-          x: r.left - origin.left - padL,
-          y: r.top - origin.top - padT,
+          x: r.left - origin.left,
+          y: r.top - origin.top,
           width: r.width,
           height: r.height,
           content: (el.innerText || '').replace(/\u00a0/g, ' ').trim(),

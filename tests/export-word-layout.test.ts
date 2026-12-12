@@ -276,6 +276,8 @@ describe('canvasLayout Word export', () => {
 
     expect(xml).toMatch(/mso-position-horizontal-relative:page/)
     expect(xml).toMatch(/mso-position-vertical-relative:page/)
+    expect(xml).toMatch(/mso-fit-shape-to-text:f/)
+    expect(xml).not.toMatch(/mso-fit-shape-to-text:t/)
 
     const pagesUsed = new Set((paper.canvasBoxes || []).map((b) => b.pageIndex || 0)).size
     const pageBreaks = (xml.match(/w:br[^>]*w:type="page"/g) || []).length

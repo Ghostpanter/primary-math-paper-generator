@@ -91,7 +91,8 @@ async function imgParaFromPng(
 ): Promise<Paragraph> {
   return new Paragraph({
     alignment,
-    children: [new ImageRun({ data: png, transformation: { width: w, height: h }, type })],
+    spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
+    children: [new ImageRun({ data: png, transformation: { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }, type })],
   })
 }
 
@@ -419,6 +420,28 @@ export interface ExportWordOptions {
   heightsMm?: Record<string, number>
 }
 
+
+/** docx Textbox 默认写入 mso-fit-shape-to-text:t，会按文字重算高度导致重叠；改为固定尺寸 */
+async function fixDocxTextboxFit(blob: Blob): Promise<Blob> {
+  const JSZip = (await import('jszip')).default
+  const zip = await JSZip.loadAsync(blob)
+  const file = zip.file('word/document.xml')
+  if (!file) return blob
+  let xml = await file.async('string')
+  xml = xml.replace(/mso-fit-shape-to-text:t/g, 'mso-fit-shape-to-text:f')
+  xml = xml.replace(/<v:textbox(\s[^>]*)?>/g, (full, attrs = '') => {
+    if (/\binset=/.test(full)) {
+      return full.replace(/inset="[^"]*"/, 'inset="0,0,0,0"')
+    }
+    if (attrs != null && String(attrs).length) {
+      return `<v:textbox${attrs} inset="0,0,0,0">`
+    }
+    return '<v:textbox inset="0,0,0,0">'
+  })
+  zip.file('word/document.xml', xml)
+  return zip.generateAsync({ type: 'blob' })
+}
+
 /** 画布文本框：每页一个锚点段落，全部 Textbox 相对页面定位，避免斜排/重复流式内容 */
 async function appendCanvasBoxes(
   out: (Paragraph | Table)[],
@@ -441,11 +464,11 @@ async function appendCanvasBoxes(
     const pageBoxes = byPage.get(pageIndex)!.slice().sort((a, b) => a.y - b.y || a.x - b.x)
     const runs: any[] = []
     for (const box of pageBoxes) {
-      const widthIn = Math.max(0.3, (box.width || 100) * pxToIn).toFixed(3) + 'in'
-      const heightIn = Math.max(0.2, (box.height || 40) * pxToIn).toFixed(3) + 'in'
-      // 预览坐标相对内容区；Word 页边距约 0.5in，叠加到 page 相对坐标
-      const leftIn = (0.5 + Math.max(0, (box.x || 0) * pxToIn)).toFixed(3) + 'in'
-      const topIn = (0.5 + Math.max(0, (box.y || 0) * pxToIn)).toFixed(3) + 'in'
+      // 画布坐标相对纸张边框；Word 文本框相对 page，不再叠加页边距
+      const widthIn = Math.max(0.15, (box.width || 100) * pxToIn).toFixed(3) + 'in'
+      const heightIn = Math.max(0.12, (box.height || 40) * pxToIn).toFixed(3) + 'in'
+      const leftIn = Math.max(0, (box.x || 0) * pxToIn).toFixed(3) + 'in'
+      const topIn = Math.max(0, (box.y || 0) * pxToIn).toFixed(3) + 'in'
       const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
       const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
       const align =
@@ -466,7 +489,11 @@ async function appendCanvasBoxes(
         }
       } else {
         const text = box.content || (box.kind === 'blank' ? '　　' : '')
-        children.push(new Paragraph({ alignment: align, children: [new TextRun({ text, size, font, bold })] }))
+        children.push(new Paragraph({
+          alignment: align,
+          spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
+          children: [new TextRun({ text, size, font, bold })],
+        }))
       }
       if (!children.length) continue
       runs.push(
@@ -545,7 +572,7 @@ export async function exportPaperToDocxBlob(
         children: out,
       }],
     })
-    return Packer.toBlob(docCanvas)
+    return fixDocxTextboxFit(await Packer.toBlob(docCanvas))
   }
 
   if (titleAnn.annotated) {

@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
 .box-content {
   width: 100%;
   height: 100%;
-  padding: 2px 4px;
+  padding: 0;
   box-sizing: border-box;
   outline: none;
   overflow: hidden;

@@ -26,7 +26,7 @@ import {
 import { savePaperAsTemplate, loadUserTemplates, deleteUserTemplate } from '../src/utils/templates'
 import { buildGrade1LowerFinal } from '../src/generators/grade-papers'
 import { exportPaperToDocxBuffer } from '../src/utils/export-word'
-import { listFlowTextElements, seedCanvasFromFlowApprox, syncCanvasBoxToPaper, applyFlowMeasures } from '../src/utils/flatten-canvas'
+import { listFlowTextElements, seedCanvasFromFlowApprox, syncCanvasBoxToPaper, applyFlowMeasures , refreshFlowBoxContents} from '../src/utils/flatten-canvas'
 
 describe('canvas text boxes & fragment templates', () => {
   beforeEach(() => {
@@ -189,6 +189,61 @@ describe('flatten existing paper elements to text boxes', () => {
       syncCanvasBoxToPaper(paper, box)
       expect(paper.meta.chrome?.firstHeader.center).toBe('自定义页眉')
     }
+  })
+
+
+
+  it('listFlowTextElements keeps item numbers and option mark for grade1 choice', () => {
+    const paper = buildGrade1LowerFinal()
+    const descs = listFlowTextElements(paper)
+    const stems = descs.filter((d) => /\.stem$/.test(d.sourceRef) && d.content.includes('得数最大'))
+    expect(stems.length).toBeGreaterThan(0)
+    expect(stems[0].content).toMatch(/^1\.\s*下面哪个算式的得数最大？/)
+    const opts = descs.filter((d) => /\.option\.\d+$/.test(d.sourceRef) && d.content.includes('28'))
+    expect(opts.length).toBeGreaterThan(0)
+    expect(opts[0].content).toContain('□')
+  })
+
+  it('refreshFlowBoxContents keeps numbered stem and option marks', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    const stemBox = paper.canvasBoxes!.find((b) => (b.content || '').includes('得数最大'))!
+    applyFlowMeasures(paper, [
+      {
+        sourceRef: stemBox.sourceRef!,
+        pageIndex: 1,
+        x: 60,
+        y: 400,
+        width: 400,
+        height: 24,
+        content: '1. 下面哪个算式的得数最大？',
+      },
+    ])
+    refreshFlowBoxContents(paper)
+    const stem = paper.canvasBoxes!.find((b) => (b.content || '').includes('得数最大'))!
+    expect(stem.content).toMatch(/^1\./)
+    const opt = paper.canvasBoxes!.find((b) => (b.content || '').includes('28') && (b.content || '').includes('□'))
+    expect(opt).toBeTruthy()
+  })
+
+  it('applyFlowMeasures prefers DOM measure content over model desc', () => {
+    const paper = buildGrade1LowerFinal()
+    seedCanvasFromFlowApprox(paper)
+    applyFlowMeasures(paper, [
+      {
+        sourceRef: 'meta.title',
+        pageIndex: 0,
+        x: 50,
+        y: 40,
+        width: 400,
+        height: 36,
+        content: '1. 预览所见标题□',
+      },
+    ])
+    const again = paper.canvasBoxes!.find((b) => b.sourceRef === 'meta.title')!
+    expect(again.content).toBe('1. 预览所见标题□')
+    expect(again.x).toBe(50)
+    expect(again.y).toBe(40)
   })
 
   it('applyFlowMeasures preserves userPlaced geometry', () => {
