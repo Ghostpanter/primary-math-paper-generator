@@ -531,6 +531,14 @@ async function promoteFlowToCanvas() {
         let svg: string | undefined
         if (svgEl) svg = svgEl.outerHTML
         const img = el.querySelector('img') as HTMLImageElement | null
+        // scrollWidth/Height 反映未裁切的自然绘出尺寸；getBoundingClientRect 在 overflow 可见时也可能偏窄
+        const naturalW = Math.max(r.width, el.scrollWidth || 0)
+        const naturalH = Math.max(r.height, el.scrollHeight || 0)
+        let fontSize: number | undefined
+        const cs = window.getComputedStyle(el)
+        const parsedFs = parseFloat(cs.fontSize || '')
+        if (Number.isFinite(parsedFs) && parsedFs > 0) fontSize = parsedFs
+        const fw = cs.fontWeight
         measures.push({
           sourceRef,
           pageIndex: pi,
@@ -538,10 +546,15 @@ async function promoteFlowToCanvas() {
           y: r.top - origin.top,
           width: r.width,
           height: r.height,
-          content: (el.innerText || '').replace(/\u00a0/g, ' ').trim(),
+          naturalWidth: naturalW,
+          naturalHeight: naturalH,
+          content: (el.innerText || '').replace(/\u00a0/g, ' ').replace(/\n+/g, '').trim(),
           kind: kindAttr || (svg ? 'svg' : img ? 'image' : 'text'),
           svg,
           imageDataUrl: img?.src?.startsWith('data:') ? img.src : undefined,
+          fontSize,
+          fontWeight: fw && fw !== '400' && fw !== 'normal' ? fw : undefined,
+          textAlign: (cs.textAlign as 'left' | 'center' | 'right') || undefined,
         })
       })
     }
@@ -1196,7 +1209,7 @@ const BlockBody = defineComponent({
 .custom-item { margin-bottom: 10px; }
 .custom-stem { margin-bottom: 4px; }
 .opt-box { margin-left: 2px; font-size: 1.05em; }
-.choice-opt { margin-right: 1.2em; display: inline-flex; align-items: center; gap: 2px; }
+.choice-opt { margin-right: 1.2em; display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; white-space: nowrap; }
 .mental-item { white-space: nowrap; }
 .editable { outline: none; border-radius: 3px; min-width: 1em; }
 .flow-textbox {
@@ -1230,7 +1243,7 @@ const BlockBody = defineComponent({
 .opt-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
 .opt-col { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
 .opt-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:6px; }
-.choice-opt { margin-right: 8px; }
+.choice-opt { margin-right: 8px; flex-wrap: nowrap; white-space: nowrap; }
 .fig :deep(svg) { width: 100%; max-width: 100%; height: auto; display:block; }
 .fig :deep(img) { width: 100%; max-width: 100%; height: auto; display:block; }
 .fig-resizable { cursor: default; }

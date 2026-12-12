@@ -1,5 +1,8 @@
 import {
   Document, Packer, Paragraph, TextRun, AlignmentType, ImageRun, Header, Footer, Textbox,
+  HorizontalPositionRelativeFrom,
+  VerticalPositionRelativeFrom,
+  TextWrappingType,
   Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, PageNumber, Tab, TabStopType,
   TableLayoutType, VerticalAlignTable,
   type IBorderOptions, type ParagraphChild,
@@ -442,7 +445,60 @@ async function fixDocxTextboxFit(blob: Blob): Promise<Blob> {
   return zip.generateAsync({ type: 'blob' })
 }
 
-/** 画布文本框：每页一个锚点段落，全部 Textbox 相对页面定位，避免斜排/重复流式内容 */
+
+/** 同行选择题选项合并为一个文本框，避免 Word/LO 窄框字外溢互相叠盖 */
+function mergeRowOptionBoxes<T extends { sourceRef?: string; x: number; y: number; width: number; height: number; content?: string; kind?: string; style?: any; zIndex?: number; pageIndex?: number }>(
+  boxes: T[],
+): T[] {
+  const isOpt = (b: T) => /\.option\.\d+$/.test(String(b.sourceRef || ''))
+  const opts = boxes.filter(isOpt)
+  const rest = boxes.filter((b) => !isOpt(b))
+  if (opts.length < 2) return boxes
+  const used = new Set<T>()
+  const merged: T[] = []
+  const sorted = opts.slice().sort((a, b) => a.y - b.y || a.x - b.x)
+  for (const b of sorted) {
+    if (used.has(b)) continue
+    const row = sorted.filter(
+      (o) => !used.has(o) && Math.abs(o.y - b.y) <= 6 && Math.abs((o.height || 20) - (b.height || 20)) <= 8,
+    )
+    row.sort((a, c) => a.x - c.x)
+    // 连续簇：相邻中心距不太大
+    const cluster: T[] = [row[0]]
+    for (let i = 1; i < row.length; i++) {
+      const prev = cluster[cluster.length - 1]
+      const gap = row[i].x - (prev.x + prev.width)
+      if (gap <= 24) cluster.push(row[i])
+      else break
+    }
+    if (cluster.length === 1) {
+      merged.push(cluster[0])
+      used.add(cluster[0])
+      continue
+    }
+    for (const c of cluster) used.add(c)
+    const left = cluster[0].x
+    const right = Math.max(...cluster.map((c) => c.x + c.width))
+    const top = Math.min(...cluster.map((c) => c.y))
+    const height = Math.max(...cluster.map((c) => c.height))
+    const parts = cluster.map((c) => String(c.content || '').trim())
+    const content = parts.join('　') // 全角空格分隔，贴近预览间距
+    merged.push({
+      ...cluster[0],
+      x: left,
+      y: top,
+      width: Math.max(right - left, 40),
+      height,
+      content,
+      sourceRef: cluster[0].sourceRef,
+    })
+  }
+  // 未进簇的选项
+  for (const b of sorted) if (!used.has(b)) merged.push(b)
+  return [...rest, ...merged]
+}
+
+/** 画布文本框：每页一个锚点段落；文字用固定尺寸 Textbox，图片用页面绝对浮动，避免 LO 在框内重排图片 */
 async function appendCanvasBoxes(
   out: (Paragraph | Table)[],
   paper: PaperDocument,
@@ -451,6 +507,7 @@ async function appendCanvasBoxes(
   const boxes = [...(paper.canvasBoxes || [])]
   if (!boxes.length) return
   const pxToIn = 1 / 96
+  const pxToEmu = (px: number) => Math.round(px * 9525) // 96dpi: 914400/96
   const byPage = new Map<number, typeof boxes>()
   for (const box of boxes) {
     const pi = box.pageIndex || 0
@@ -461,12 +518,17 @@ async function appendCanvasBoxes(
   for (let pi = 0; pi < pages.length; pi++) {
     const pageIndex = pages[pi]
     if (pi > 0) out.push(new Paragraph({ children: [new PageBreak()] }))
-    const pageBoxes = byPage.get(pageIndex)!.slice().sort((a, b) => a.y - b.y || a.x - b.x)
+    const pageBoxes = mergeRowOptionBoxes(byPage.get(pageIndex)!.slice()).sort((a, b) => a.y - b.y || a.x - b.x)
     const runs: any[] = []
     for (const box of pageBoxes) {
-      // 画布坐标相对纸张边框；Word 文本框相对 page，不再叠加页边距
-      const widthIn = Math.max(0.15, (box.width || 100) * pxToIn).toFixed(3) + 'in'
-      const heightIn = Math.max(0.12, (box.height || 40) * pxToIn).toFixed(3) + 'in'
+      const isMedia = (box.kind === 'svg' && box.svg) || (box.kind === 'image' && box.imageDataUrl)
+      // 文字框略加宽加高，抵消浏览器/LibreOffice 字体度量差，减少换行外溢
+      const padX = isMedia ? 0 : 2
+      const padY = isMedia ? 0 : 3
+      const widthPx = Math.max(16, (box.width || 100) + padX)
+      const heightPx = Math.max(14, (box.height || 40) + padY)
+      const widthIn = Math.max(0.15, widthPx * pxToIn).toFixed(3) + 'in'
+      const heightIn = Math.max(0.12, heightPx * pxToIn).toFixed(3) + 'in'
       const leftIn = Math.max(0, (box.x || 0) * pxToIn).toFixed(3) + 'in'
       const topIn = Math.max(0, (box.y || 0) * pxToIn).toFixed(3) + 'in'
       const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
@@ -477,25 +539,82 @@ async function appendCanvasBoxes(
           : box.style?.textAlign === 'right'
             ? AlignmentType.RIGHT
             : AlignmentType.LEFT
-      const children: Paragraph[] = []
+
       if (box.kind === 'svg' && box.svg) {
         const png = await svgToPngBytes(box.svg)
-        if (png) children.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
-      } else if (box.kind === 'image' && box.imageDataUrl) {
+        if (!png) continue
+        runs.push(
+          new ImageRun({
+            type: 'png',
+            data: png,
+            transformation: {
+              width: Math.max(24, Math.round(box.width || 100)),
+              height: Math.max(16, Math.round(box.height || 40)),
+            },
+            floating: {
+              horizontalPosition: {
+                relative: HorizontalPositionRelativeFrom.PAGE,
+                offset: pxToEmu(box.x || 0),
+              },
+              verticalPosition: {
+                relative: VerticalPositionRelativeFrom.PAGE,
+                offset: pxToEmu(box.y || 0),
+              },
+              wrap: { type: TextWrappingType.NONE },
+              allowOverlap: true,
+              zIndex: (box.zIndex ?? 1) + 10,
+            },
+          }),
+        )
+        continue
+      }
+      if (box.kind === 'image' && box.imageDataUrl) {
         const bytes = dataUrlToBytes(box.imageDataUrl)
         const kind = dataUrlImageType(box.imageDataUrl)
-        if (bytes && kind) {
-          children.push(await imgParaFromPng(bytes, Math.max(24, box.width), Math.max(16, box.height), kind === 'jpg' ? 'jpg' : 'png', align))
-        }
-      } else {
-        const text = box.content || (box.kind === 'blank' ? '　　' : '')
-        children.push(new Paragraph({
+        if (!bytes || !kind) continue
+        runs.push(
+          new ImageRun({
+            type: kind === 'jpg' ? 'jpg' : 'png',
+            data: bytes,
+            transformation: {
+              width: Math.max(24, Math.round(box.width || 100)),
+              height: Math.max(16, Math.round(box.height || 40)),
+            },
+            floating: {
+              horizontalPosition: {
+                relative: HorizontalPositionRelativeFrom.PAGE,
+                offset: pxToEmu(box.x || 0),
+              },
+              verticalPosition: {
+                relative: VerticalPositionRelativeFrom.PAGE,
+                offset: pxToEmu(box.y || 0),
+              },
+              wrap: { type: TextWrappingType.NONE },
+              allowOverlap: true,
+              zIndex: (box.zIndex ?? 1) + 10,
+            },
+          }),
+        )
+        continue
+      }
+
+      const text = box.content || (box.kind === 'blank' ? '　　' : '')
+      const singleLine = heightPx <= (box.style?.fontSize || paper.meta.fontSize || 14) * 2.2
+      const children: Paragraph[] = [
+        new Paragraph({
           alignment: align,
           spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
-          children: [new TextRun({ text, size, font, bold })],
-        }))
-      }
-      if (!children.length) continue
+          children: [
+            new TextRun({
+              text,
+              size,
+              font,
+              bold,
+              break: undefined,
+            }),
+          ],
+        }),
+      ]
       runs.push(
         new Textbox({
           style: {
@@ -510,15 +629,17 @@ async function appendCanvasBoxes(
             positionVerticalRelative: 'page',
             wrapStyle: 'none',
             zIndex: box.zIndex ?? 1,
+            ...(singleLine ? { vAlign: 'top' as any } : {}),
           },
           children,
         }),
       )
     }
-    // 单锚点：同页所有文本框挂在同一段落上
+    // 单锚点：同页所有文本框/浮动图挂在同一段落上
     out.push(new Paragraph({ children: runs.length ? runs : [] }))
   }
 }
+
 export async function exportPaperToDocxBlob(
   paper: PaperDocument,
   options?: ExportWordOptions,

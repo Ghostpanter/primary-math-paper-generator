@@ -21,6 +21,7 @@
       <div
         v-if="box.kind === 'text' || box.kind === 'blank'"
         class="box-content"
+        :class="{ 'single-line': isSingleLineBox(box) }"
         :contenteditable="editingId === box.id"
         spellcheck="false"
         @blur="onContentBlur(box, $event)"
@@ -105,6 +106,15 @@ watch(
   },
 )
 
+function isSingleLineBox(box: CanvasTextBox): boolean {
+  const fs = box.style?.fontSize ?? 14
+  // 高度只够一行，或短选项/题号行
+  if ((box.height || 0) <= fs * 1.85) return true
+  const t = String(box.content || '')
+  if (t && !t.includes('\n') && t.length <= 24 && (box.width || 0) < 200) return true
+  return false
+}
+
 function boxStyle(box: CanvasTextBox): Record<string, string> {
   const s = box.style || {}
   const showBorder = s.showBorder !== false
@@ -121,7 +131,7 @@ function boxStyle(box: CanvasTextBox): Record<string, string> {
     color: s.color || 'inherit',
     lineHeight: s.lineHeight != null ? String(s.lineHeight) : '1.35',
     background: s.background || 'transparent',
-    '--tb-border': showBorder ? '1px dashed #90caf9' : '1px solid transparent',
+    '--tb-border-shadow': showBorder ? 'inset 0 0 0 1px #90caf9' : 'none',
   }
 }
 
@@ -302,7 +312,9 @@ onBeforeUnmount(() => {
   pointer-events: auto;
   position: absolute;
   box-sizing: border-box;
-  border: var(--tb-border, 1px dashed #90caf9);
+  /* inset shadow 不占用宽高，避免 1px 边框挤爆选项/页眉单行 */
+  border: none;
+  box-shadow: var(--tb-border-shadow, inset 0 0 0 1px #90caf9);
   border-radius: 2px;
   overflow: visible;
   background: rgba(255, 255, 255, 0.01);
@@ -310,16 +322,14 @@ onBeforeUnmount(() => {
   user-select: none;
 }
 .canvas-box.blank {
-  border-style: dashed;
-  border-color: #bdbdbd;
+  box-shadow: inset 0 0 0 1px #bdbdbd;
 }
 .canvas-box.selected {
-  border: 1.5px solid #1976d2;
-  box-shadow: 0 0 0 1px rgba(25, 118, 210, 0.25);
+  box-shadow: inset 0 0 0 1.5px #1976d2, 0 0 0 1px rgba(25, 118, 210, 0.25);
   z-index: 20 !important;
 }
 .canvas-box.grouped:not(.selected) {
-  border-color: #7e57c2;
+  box-shadow: inset 0 0 0 1px #7e57c2;
 }
 .box-content {
   width: 100%;
@@ -327,10 +337,16 @@ onBeforeUnmount(() => {
   padding: 0;
   box-sizing: border-box;
   outline: none;
-  overflow: hidden;
+  overflow: visible;
   white-space: pre-wrap;
-  word-break: break-word;
+  word-break: keep-all; /* 避免 CJK 在＋/□ 处拆成两行 */
+  overflow-wrap: normal;
+  line-height: 1.25;
   cursor: text;
+}
+.box-content.single-line {
+  white-space: nowrap;
+  word-break: keep-all;
 }
 .box-content[contenteditable='true'] {
   user-select: text;

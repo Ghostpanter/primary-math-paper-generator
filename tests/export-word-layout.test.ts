@@ -272,7 +272,10 @@ describe('canvasLayout Word export', () => {
 
     const xml = await docXml(paper)
     const textboxCount = (xml.match(/<v:textbox/g) || []).length
-    expect(textboxCount).toBe((paper.canvasBoxes || []).length)
+    const textBoxes = (paper.canvasBoxes || []).filter((b) => b.kind !== 'svg' && b.kind !== 'image')
+    // 图片改为页面浮动 ImageRun；同行 option 会合并，故 textbox 数 ≤ 文本框数
+    expect(textboxCount).toBeGreaterThan(0)
+    expect(textboxCount).toBeLessThanOrEqual(textBoxes.length)
 
     expect(xml).toMatch(/mso-position-horizontal-relative:page/)
     expect(xml).toMatch(/mso-position-vertical-relative:page/)

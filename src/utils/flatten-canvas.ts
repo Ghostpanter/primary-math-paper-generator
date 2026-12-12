@@ -23,6 +23,9 @@ export interface FlowMeasure {
   y: number
   width: number
   height: number
+  /** 元素自然绘出宽度（如 scrollWidth），可大于 getBoundingClientRect */
+  naturalWidth?: number
+  naturalHeight?: number
   content?: string
   kind?: CanvasBoxKind
   svg?: string
@@ -294,6 +297,54 @@ function appendBlockBody(out: FlowDesc[], paper: PaperDocument, block: PaperBloc
 }
 
 /**
+ * 将 DOM 实测尺寸扩到自然绘出尺寸（scrollWidth/Height）。
+ * 不改 left/top；宽度不超过同行右侧邻居左缘（保留 2px 间隙）。
+ * 画布装饰边框改用 inset box-shadow，不再从内容区扣边框。
+ */
+export function expandFlowMeasures(measures: FlowMeasure[]): FlowMeasure[] {
+  if (!measures.length) return measures
+  const byPage = new Map<number, FlowMeasure[]>()
+  for (const m of measures) {
+    const pi = m.pageIndex || 0
+    if (!byPage.has(pi)) byPage.set(pi, [])
+    byPage.get(pi)!.push({ ...m })
+  }
+  const out: FlowMeasure[] = []
+  for (const list of byPage.values()) {
+    const sorted = list.slice().sort((a, b) => a.y - b.y || a.x - b.x)
+    for (let i = 0; i < sorted.length; i++) {
+      const m = sorted[i]
+      const naturalW = Math.max(m.width, m.naturalWidth ?? 0)
+      const naturalH = Math.max(m.height, m.naturalHeight ?? 0)
+      const next = sorted
+        .filter(
+          (o, j) =>
+            j !== i &&
+            Math.abs(o.y - m.y) <= Math.max(6, Math.min(m.height, o.height) * 0.75) &&
+            o.x > m.x + 1,
+        )
+        .sort((a, b) => a.x - b.x)[0]
+      let width = naturalW
+      if (next) {
+        const cap = Math.max(m.width, next.x - m.x - 2)
+        width = Math.min(naturalW, cap)
+      }
+      width = Math.max(m.width, width)
+      let height = Math.max(m.height, naturalH)
+      const fs = m.fontSize || 14
+      const text = String(m.content || '')
+      if (text && !text.includes('\n')) {
+        height = Math.max(height, Math.ceil(fs * 1.45), fs + 8)
+      }
+      m.width = width
+      m.height = height
+      out.push(m)
+    }
+  }
+  return out
+}
+
+/**
  * 用 DOM 测量结果写入/更新 canvasBoxes，并开启 canvasLayout。
  * 已 userPlaced 的框只更新内容与媒体，不改位置尺寸。
  */
@@ -301,8 +352,9 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
   const { boxes } = ensureCanvas(paper)
   const descs = new Map(listFlowTextElements(paper).map((d) => [d.sourceRef, d]))
   const seen = new Set<string>()
+  const expanded = expandFlowMeasures(measures)
 
-  for (const m of measures) {
+  for (const m of expanded) {
     seen.add(m.sourceRef)
     const desc = descs.get(m.sourceRef)
     const existing = boxes.find((b) => b.sourceRef === m.sourceRef)

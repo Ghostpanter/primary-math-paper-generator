@@ -26,7 +26,7 @@ import {
 import { savePaperAsTemplate, loadUserTemplates, deleteUserTemplate } from '../src/utils/templates'
 import { buildGrade1LowerFinal } from '../src/generators/grade-papers'
 import { exportPaperToDocxBuffer } from '../src/utils/export-word'
-import { listFlowTextElements, seedCanvasFromFlowApprox, syncCanvasBoxToPaper, applyFlowMeasures , refreshFlowBoxContents} from '../src/utils/flatten-canvas'
+import { listFlowTextElements, seedCanvasFromFlowApprox, syncCanvasBoxToPaper, applyFlowMeasures, refreshFlowBoxContents, expandFlowMeasures } from '../src/utils/flatten-canvas'
 
 describe('canvas text boxes & fragment templates', () => {
   beforeEach(() => {
