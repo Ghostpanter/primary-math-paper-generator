@@ -458,11 +458,11 @@ async function fixDocxTextboxFit(blob: Blob): Promise<Blob> {
 
 
 
-/** A4 96dpi：210mm≈793.7px，297mm≈1122.5px；高度取 1122 避免贴图高出一页产生空白页 */
-const A4_PX_W = 794
-const A4_PX_H = 1122
+/** A4 显示尺寸略小于物理页，给 LO 行框留余量，避免整页图溢出产生空白页 */
+const A4_PX_W = 790
+const A4_PX_H = 1115
 
-/** 画布布局：每页一张与预览一致的整页图，避免 VML 文本框被 LO/Word 重排 */
+/** 画布布局：每页一张浮动整页图（相对 PAGE），避免行内图撑破分页 */
 function appendCanvasPageImages(
   out: (Paragraph | Table)[],
   pageImages: NonNullable<ExportWordOptions['pageImages']>,
@@ -472,7 +472,6 @@ function appendCanvasPageImages(
     const img = pageImages[i]
     let w = Math.max(1, Math.round(img.widthPx || A4_PX_W))
     let h = Math.max(1, Math.round(img.heightPx || A4_PX_H))
-    // 等比缩进 A4，防止 LibreOffice 因 1px 溢出插入空白页
     const scale = Math.min(A4_PX_W / w, A4_PX_H / h, 1)
     w = Math.max(1, Math.floor(w * scale))
     h = Math.max(1, Math.floor(h * scale))
@@ -484,6 +483,19 @@ function appendCanvasPageImages(
             type: 'png',
             data: img.png,
             transformation: { width: w, height: h },
+            floating: {
+              horizontalPosition: {
+                relative: HorizontalPositionRelativeFrom.PAGE,
+                offset: 0,
+              },
+              verticalPosition: {
+                relative: VerticalPositionRelativeFrom.PAGE,
+                offset: 0,
+              },
+              wrap: { type: TextWrappingType.NONE },
+              allowOverlap: true,
+              zIndex: 1,
+            },
           }),
         ],
       }),

@@ -877,10 +877,11 @@ async function exportWord() {
     }
     const pag = previewRef.value?.getPagination?.()
     let pageImages: Array<{ png: Uint8Array; widthPx: number; heightPx: number }> | undefined
-    try {
+    if (paper.value.meta.canvasLayout) {
       pageImages = await previewRef.value?.capturePagesForExport?.()
-    } catch (capErr) {
-      console.warn('page capture failed, fallback to textboxes', capErr)
+      if (!pageImages?.length) {
+        throw new Error('画布整页截图失败：无法导出与预览一致的 Word（已禁用有叠字风险的文本框回退）')
+      }
     }
     const blob = await exportPaperToDocxBlob(paper.value, {
       ...(pag

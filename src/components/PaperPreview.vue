@@ -689,26 +689,17 @@ async function capturePagesForExport(): Promise<Array<{ png: Uint8Array; widthPx
   }
 
   async function captureOne(el: HTMLElement): Promise<{ png: Uint8Array; widthPx: number; heightPx: number }> {
+    // A4 @ 96dpi — 页脚页码约在 y=1073..1094，截图高度必须 ≥1123
+    const A4_W = Math.ceil((210 / 25.4) * 96) // 794
+    const A4_H = Math.ceil((297 / 25.4) * 96) // 1123
+    el.style.height = A4_H + 'px'
+    el.style.minHeight = A4_H + 'px'
     el.scrollIntoView({ block: 'nearest' })
     await new Promise<void>((r) => requestAnimationFrame(() => r()))
-    const widthPx = Math.max(1, Math.round(el.offsetWidth || el.getBoundingClientRect().width))
-    const heightPx = Math.max(1, Math.round(el.offsetHeight || el.getBoundingClientRect().height))
+    await new Promise<void>((r) => requestAnimationFrame(() => r()))
+    const widthPx = Math.max(A4_W, Math.round(el.offsetWidth || el.getBoundingClientRect().width))
+    const heightPx = Math.max(A4_H, Math.round(el.offsetHeight || el.getBoundingClientRect().height), Math.round(el.scrollHeight || 0))
 
-    // Electron：原生截取最稳
-    const api = (window as any).electronAPI
-    if (api?.captureRect) {
-      const rect = el.getBoundingClientRect()
-      const res = await api.captureRect({
-        x: Math.round(rect.x),
-        y: Math.round(rect.y),
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-      })
-      if (res?.ok && res.base64) {
-        const png = Uint8Array.from(atob(res.base64), (c: string) => c.charCodeAt(0))
-        if (png.length >= 500) return { png, widthPx, heightPx }
-      }
-    }
 
     const filter = (node: Node) => {
       if (!(node instanceof HTMLElement)) return true
@@ -720,6 +711,7 @@ async function capturePagesForExport(): Promise<Array<{ png: Uint8Array; widthPx
       return true
     }
 
+    // DOM 截图优先（不受窗口可视区域裁切；Electron capturePage 会裁掉视口外页脚）
     try {
       const { domToPng } = await import('modern-screenshot')
       const dataUrl = await domToPng(el, {
@@ -727,7 +719,7 @@ async function capturePagesForExport(): Promise<Array<{ png: Uint8Array; widthPx
         height: heightPx,
         scale: 2,
         backgroundColor: '#ffffff',
-        style: { boxShadow: 'none', transform: 'none' },
+        style: { boxShadow: 'none', transform: 'none', height: heightPx + 'px', minHeight: heightPx + 'px' },
         filter,
       })
       const png = await dataUrlToPng(dataUrl)
@@ -744,12 +736,31 @@ async function capturePagesForExport(): Promise<Array<{ png: Uint8Array; widthPx
         pixelRatio: 2,
         cacheBust: true,
         backgroundColor: '#ffffff',
+        style: { height: heightPx + 'px', minHeight: heightPx + 'px' },
         filter: filter as any,
       })
       const png = await dataUrlToPng(dataUrl)
       if (png.length >= 500) return { png, widthPx, heightPx }
     } catch (e) {
       console.warn('html-to-image failed', e)
+    }
+
+    // Electron：仅当整页都在窗口内时用原生截取
+    const api = (window as any).electronAPI
+    if (api?.captureRect) {
+      const rect = el.getBoundingClientRect()
+      if (rect.top >= 0 && rect.bottom <= window.innerHeight + 1 && rect.height >= heightPx - 2) {
+        const res = await api.captureRect({
+          x: Math.round(rect.x),
+          y: Math.round(rect.y),
+          width: Math.round(rect.width),
+          height: Math.round(Math.max(rect.height, heightPx)),
+        })
+        if (res?.ok && res.base64) {
+          const png = Uint8Array.from(atob(res.base64), (c: string) => c.charCodeAt(0))
+          if (png.length >= 500) return { png, widthPx, heightPx }
+        }
+      }
     }
 
     throw new Error('page capture produced empty image')
@@ -1264,9 +1275,13 @@ const BlockBody = defineComponent({
 .paper-page.canvas-mode .section-tools { display: none !important; }
 .paper-page.canvas-mode .empty { display: none !important; }
 .paper-page.canvas-mode .block-toolbar { display: none !important; }
-.paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }
+.paper-page { width:210mm; min-height:297mm; height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; overflow:hidden; }
 :global(html.capturing-export) .paper-page {
   box-shadow: none !important;
+  /* 导出截图必须整页 A4，含页脚页码 */
+  height: 297mm !important;
+  min-height: 297mm !important;
+  overflow: hidden !important;
 }
 .chrome-header, .chrome-footer {
   display:grid;
