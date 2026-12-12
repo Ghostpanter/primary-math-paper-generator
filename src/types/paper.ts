@@ -461,12 +461,61 @@ export type PaperBlock =
   | GraphicsBlock
   | CustomBlock
 
+/** 画布自由文本框（Word 文本框式：可拖动、缩放、编辑） */
+export type CanvasBoxKind = 'text' | 'image' | 'svg' | 'blank'
+
+export interface CanvasBoxStyle {
+  fontSize?: number
+  fontFamily?: string
+  fontWeight?: string | number
+  textAlign?: 'left' | 'center' | 'right'
+  color?: string
+  /** 编辑时是否显示边框；导出/打印默认不显示 */
+  showBorder?: boolean
+  background?: string
+  lineHeight?: number
+}
+
+export interface CanvasTextBox {
+  id: string
+  kind: CanvasBoxKind
+  /** 文本内容（text/blank）；图片/矢量可附说明文字 */
+  content: string
+  /** 相对页面内容区左上角的位置与尺寸（px，预览 96dpi） */
+  x: number
+  y: number
+  width: number
+  height: number
+  pageIndex: number
+  style?: CanvasBoxStyle
+  svg?: string
+  imageDataUrl?: string
+  /** 所属组合；同组一起移动/保存为片段模板 */
+  groupId?: string | null
+  zIndex?: number
+  /** 对应试卷元素的引用（可选）；自由框可无 */
+  sourceRef?: string
+}
+
+export interface CanvasGroup {
+  id: string
+  name?: string
+  boxIds: string[]
+}
+
 export interface PaperDocument {
   version: 1
   meta: PaperMeta
   blocks: PaperBlock[]
   /** 可选大题分组；有则按「大题 + 小题」层级渲染 */
   sections?: PaperSection[]
+  /**
+   * 自由定位文本框层。与 blocks 并存：
+   * - 年级卷等仍用 blocks 文档流，保证可打开可编辑
+   * - 用户自行设计/从空白画布添加的元素写入 canvasBoxes
+   */
+  canvasBoxes?: CanvasTextBox[]
+  canvasGroups?: CanvasGroup[]
 }
 
 export function createDefaultMeta(): PaperMeta {

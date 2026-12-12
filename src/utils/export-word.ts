@@ -419,6 +419,68 @@ export interface ExportWordOptions {
   heightsMm?: Record<string, number>
 }
 
+/** 画布文本框：按页追加到 Word（用缩进/段前距近似预览位置） */
+async function appendCanvasBoxes(
+  out: (Paragraph | Table)[],
+  paper: PaperDocument,
+  font: string,
+): Promise<void> {
+  const boxes = [...(paper.canvasBoxes || [])].sort(
+    (a, b) => a.pageIndex - b.pageIndex || a.y - b.y || a.x - b.x,
+  )
+  if (!boxes.length) return
+  const DXA_PER_PX = 15 // 约 96dpi → twips/dxa
+  let lastPage = -1
+  for (const box of boxes) {
+    if (box.pageIndex !== lastPage) {
+      if (lastPage >= 0 || paper.blocks.length) {
+        // 非首页框：若与上一页不同则分页（首页框跟在标题后）
+        if (box.pageIndex > 0 && box.pageIndex !== lastPage) {
+          out.push(new Paragraph({ children: [new PageBreak()] }))
+        }
+      }
+      lastPage = box.pageIndex
+      out.push(new Paragraph({
+        children: [new TextRun({ text: '', size: 2 })],
+        spacing: { before: 60, after: 40 },
+      }))
+    }
+    const indent = Math.max(0, Math.round(box.x * DXA_PER_PX))
+    const before = Math.max(0, Math.round(box.y * 0.15)) // 粗略段前距，避免叠得太狠
+    const size = Math.round((box.style?.fontSize || paper.meta.fontSize || 14) * 2)
+    const align =
+      box.style?.textAlign === 'center'
+        ? AlignmentType.CENTER
+        : box.style?.textAlign === 'right'
+          ? AlignmentType.RIGHT
+          : AlignmentType.LEFT
+    const bold = Number(box.style?.fontWeight) >= 600 || box.style?.fontWeight === 'bold'
+
+    if (box.kind === 'svg' && box.svg) {
+      const png = await svgToPngBytes(box.svg)
+      if (png) {
+        out.push(await imgParaFromPng(png, Math.max(24, box.width), Math.max(16, box.height), 'png', align))
+      }
+      continue
+    }
+    if (box.kind === 'image' && box.imageDataUrl) {
+      const bytes = dataUrlToBytes(box.imageDataUrl)
+      const kind = dataUrlImageType(box.imageDataUrl)
+      if (bytes && kind) {
+        out.push(await imgParaFromPng(bytes, Math.max(24, box.width), Math.max(16, box.height), kind === 'jpg' ? 'jpg' : 'png', align))
+      }
+      continue
+    }
+    const text = box.content || (box.kind === 'blank' ? '　　' : '')
+    out.push(new Paragraph({
+      alignment: align,
+      indent: { left: indent },
+      spacing: { before: Math.min(before, 200), after: 40 },
+      children: [new TextRun({ text, size, font, bold })],
+    }))
+  }
+}
+
 export async function exportPaperToDocxBlob(
   paper: PaperDocument,
   options?: ExportWordOptions,
@@ -929,6 +991,8 @@ export async function exportPaperToDocxBlob(
       }))
     }
   }
+
+  await appendCanvasBoxes(out, paper, font)
 
   if (paper.meta.teacherEdition || paper.meta.showAnswerPage) {
     out.push(new Paragraph({

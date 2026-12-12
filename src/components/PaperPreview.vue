@@ -36,7 +36,7 @@
       <div v-if="pi === 0" class="paper-header">
         <div v-if="paper.meta.teacherEdition" class="teacher-badge">【教师卷】</div>
         <h1
-          class="paper-title editable"
+          class="paper-title editable flow-textbox"
           contenteditable="true"
           spellcheck="false"
           @blur="onEditTitle"
@@ -71,7 +71,7 @@
             <template v-if="sectionInfo(element.id)">
               <div v-if="sectionInfo(element.id)!.isStart" class="section-head">
                 <h2
-                  class="major-title editable"
+                  class="major-title editable flow-textbox"
                   contenteditable="true"
                   spellcheck="false"
                   @blur="onEditSectionTitle(sectionInfo(element.id)!.section.id, $event)"
@@ -83,7 +83,7 @@
               </div>
               <h3
                 v-if="sectionInfo(element.id)!.sub"
-                class="sub-title editable"
+                class="sub-title editable flow-textbox"
                 contenteditable="true"
                 spellcheck="false"
                 @blur="onEditBlockTitle(element.id, $event)"
@@ -92,7 +92,7 @@
             </template>
             <template v-else>
               <h3
-                class="block-title editable"
+                class="block-title editable flow-textbox"
                 contenteditable="true"
                 spellcheck="false"
                 @blur="onEditBlockTitle(element.id, $event)"
@@ -101,7 +101,7 @@
             </template>
 
             <p
-              class="stem editable"
+              class="stem editable flow-textbox"
               contenteditable="true"
               spellcheck="false"
               data-placeholder="点击添加题干说明…"
@@ -119,7 +119,18 @@
         </template>
       </draggable>
 
-      <div v-if="!pageBlocks[pi]?.length && pi === 0" class="empty no-print">从左侧选择年级试卷，或点「载入一年级下册期末」</div>
+      <div v-if="!pageBlocks[pi]?.length && pi === 0 && !(paper.canvasBoxes && paper.canvasBoxes.length)" class="empty no-print">从左侧选择年级试卷，或点「空白画布」用文本框自行设计</div>
+      <CanvasBoxLayer
+        :boxes="pageCanvasBoxes(pi)"
+        :selected-ids="canvasSelectedIds"
+        :page-index="pi"
+        :interactive-backdrop="canvasMarqueeMode || (!paper.blocks.length && (paper.canvasBoxes?.length ?? 0) > 0)"
+        @select="onCanvasSelect"
+        @clear-select="onCanvasClearSelect"
+        @update="onCanvasUpdate"
+        @move="onCanvasMove"
+      />
+
       <div class="page-footer chrome-footer">
         <span class="ch-left" v-html="chromeHtml(footerLine(pi).left, pi === 0 ? 'chrome.firstFooter.left' : 'chrome.continueFooter.left', pi === 0)"></span>
         <span class="ch-center" v-html="chromeHtml(footerLine(pi).center, pi === 0 ? 'chrome.firstFooter.center' : 'chrome.continueFooter.center', pi === 0)"></span>
@@ -140,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onMounted, defineComponent, h, type PropType } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, defineComponent, h, type PropType } from 'vue'
 import draggable from 'vuedraggable'
 import type { PaperDocument, PaperBlock, PaperSection } from '../types/paper'
 import { fontCssFor, sectionTitle, majorSectionTitle, subQuestionTitle, ensureChrome } from '../types/paper'
@@ -151,6 +162,16 @@ import { headerForPage, footerForPage, chromeLineEmpty } from '../utils/chrome'
 import { blockLayout, layoutStyle } from '../utils/layout'
 import { displayFigureHtml, prefersRasterDisplay } from '../utils/image-insert'
 import { blockFigureWidth, resolveFigureWidth } from '../utils/figure-size'
+import CanvasBoxLayer from './CanvasBoxLayer.vue'
+import type { CanvasTextBox } from '../types/paper'
+import {
+  boxesForPage,
+  ensureCanvas,
+  expandSelectionWithGroups,
+  updateCanvasBox,
+  removeCanvasBoxes,
+  createTextBox,
+} from '../utils/canvas-templates'
 
 const props = defineProps<{ paper: PaperDocument }>()
 const emit = defineEmits<{
@@ -160,6 +181,8 @@ const emit = defineEmits<{
   remove: [id: string]
   reorder: [blocks: PaperBlock[]]
   'add-custom': [sectionId: string]
+  'canvas-change': []
+  'canvas-select': [ids: string[]]
 }>()
 
 const measureRoot = ref<HTMLElement | null>(null)
@@ -325,7 +348,18 @@ watch(
 
 watch(pages, syncPages, { immediate: true })
 
+function onCanvasKeydown(ev: KeyboardEvent) {
+  const t = ev.target as HTMLElement | null
+  if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && canvasSelectedIds.value.length) {
+    ev.preventDefault()
+    deleteSelectedCanvasBoxes()
+  }
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onCanvasKeydown)
+  // Delete selected canvas
   measureHeights()
 })
 
@@ -345,7 +379,6 @@ function getPagination() {
   }
 }
 
-defineExpose({ getPagination, measureHeights })
 
 function plainFromEditable(ev: Event): string {
   const el = ev.target as HTMLElement
@@ -436,6 +469,92 @@ const selectedFigKey = ref<string | null>(null)
 function clearFigSelection() {
   selectedFigKey.value = null
 }
+
+const canvasSelectedIds = ref<string[]>([])
+const canvasMarqueeMode = ref(false)
+
+function pageCanvasBoxes(pi: number): CanvasTextBox[] {
+  return boxesForPage(props.paper, pi)
+}
+
+function isBlankCanvas(): boolean {
+  return !(props.paper.blocks && props.paper.blocks.length) && (props.paper.canvasBoxes?.length ?? 0) >= 0
+}
+
+function onCanvasSelect(ids: string[], additive: boolean) {
+  const expanded = expandSelectionWithGroups(props.paper, ids)
+  if (additive) {
+    const set = new Set(canvasSelectedIds.value)
+    for (const id of expanded) {
+      if (set.has(id)) set.delete(id)
+      else set.add(id)
+    }
+    canvasSelectedIds.value = [...set]
+  } else {
+    canvasSelectedIds.value = expanded
+  }
+  emit('canvas-select', canvasSelectedIds.value)
+}
+
+function onCanvasClearSelect() {
+  canvasSelectedIds.value = []
+  emit('canvas-select', [])
+}
+
+function onCanvasUpdate(id: string, patch: Partial<CanvasTextBox>) {
+  ensureCanvas(props.paper)
+  updateCanvasBox(props.paper, id, patch)
+  emit('canvas-change')
+}
+
+function onCanvasMove(ids: string[], dx: number, dy: number) {
+  ensureCanvas(props.paper)
+  for (const id of ids) {
+    const b = (props.paper.canvasBoxes || []).find((x) => x.id === id)
+    if (!b) continue
+    updateCanvasBox(props.paper, id, { x: b.x + dx, y: b.y + dy })
+  }
+  emit('canvas-change')
+}
+
+function addCanvasTextBox(pageIndex = 0) {
+  ensureCanvas(props.paper)
+  const box = createTextBox({
+    pageIndex,
+    x: 48 + (props.paper.canvasBoxes!.length % 5) * 12,
+    y: 64 + (props.paper.canvasBoxes!.length % 5) * 12,
+    content: '新建文本框',
+    style: { fontSize: props.paper.meta.fontSize || 14, showBorder: true, textAlign: 'left' },
+  })
+  props.paper.canvasBoxes!.push(box)
+  canvasSelectedIds.value = [box.id]
+  emit('canvas-select', canvasSelectedIds.value)
+  emit('canvas-change')
+  return box
+}
+
+function deleteSelectedCanvasBoxes() {
+  if (!canvasSelectedIds.value.length) return
+  removeCanvasBoxes(props.paper, canvasSelectedIds.value)
+  canvasSelectedIds.value = []
+  emit('canvas-select', [])
+  emit('canvas-change')
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onCanvasKeydown)
+})
+
+defineExpose({
+  getPagination,
+  measureHeights,
+  addCanvasTextBox,
+  deleteSelectedCanvasBoxes,
+  canvasSelectedIds,
+  canvasMarqueeMode,
+  getCanvasSelection: () => canvasSelectedIds.value.slice(),
+})
+
 
 function startFigResize(
   ev: MouseEvent,
@@ -969,6 +1088,16 @@ const BlockBody = defineComponent({
 .choice-opt { margin-right: 1.2em; display: inline-flex; align-items: center; gap: 2px; }
 .mental-item { white-space: nowrap; }
 .editable { outline: none; border-radius: 3px; min-width: 1em; }
+.flow-textbox {
+  box-sizing: border-box;
+  border: 1px dashed transparent;
+  padding: 1px 2px;
+}
+.flow-textbox:hover { border-color: #90caf9; }
+.flow-textbox:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 1px rgba(25, 118, 210, 0.2);
+}
 .editable:hover { background: rgba(46, 125, 50, 0.06); }
 .editable:focus { background: #fffde7; box-shadow: inset 0 0 0 1px #c0ca33; }
 .inline-input {

@@ -24,7 +24,13 @@
       <button type="button" @click="store.addSection()">＋ 大题</button>
       <button type="button" @click="add('custom')">＋ 自定义题</button>
       <button type="button" @click="add('mental')">＋ 口算</button>
-      <span class="hint">点预览区文字可直接改；大题可在右侧管理</span>
+      <span class="sep">|</span>
+      <button type="button" class="primary-lite" @click="addTextBox">＋ 文本框</button>
+      <button type="button" :class="{ on: marqueeMode }" @click="toggleMarqueeMode" title="框选多个文本框">框选</button>
+      <button type="button" :disabled="!canvasSelection.length" @click="groupSelection">组合</button>
+      <button type="button" :disabled="canvasSelection.length < 1" @click="saveSelectionAsMyTemplate">保存选中为模板</button>
+      <button type="button" @click="startBlankCanvas">空白画布</button>
+      <span class="hint">画布文本框可拖动/缩放；Shift 多选；框选后可保存为「我的模板」</span>
     </div>
     <div class="layout">
       <aside class="left panel">
@@ -115,7 +121,15 @@
             <button v-if="!tpl.builtin" type="button" class="danger tiny" @click="removeTemplate(tpl.id)">删</button>
           </div>
         </details>
-        <button type="button" @click="saveCurrentAsTemplate">保存当前为模板</button>
+        <button type="button" @click="saveCurrentAsTemplate">保存当前为整卷模板</button>
+
+        <h3 class="mt">我的模板</h3>
+        <p class="hint">文本框组合：插入到当前试卷，不替换整卷</p>
+        <div v-if="!fragmentTemplates.length" class="hint">暂无。框选或 Shift 多选文本框后点「保存选中为模板」</div>
+        <div v-for="ft in fragmentTemplates" :key="ft.id" class="tpl-row">
+          <button type="button" class="add-btn" @click="insertFragment(ft)">{{ ft.name }}</button>
+          <button type="button" class="danger tiny" @click="removeFragment(ft.id)">删</button>
+        </div>
       </aside>
       <main class="center">
         <PaperPreview
@@ -127,6 +141,8 @@
           @remove="remove"
           @reorder="onReorder"
           @add-custom="addCustomToSection"
+          @canvas-select="onCanvasSelect"
+          @canvas-change="onCanvasChange"
         />
       </main>
       <aside class="right panel">
@@ -287,9 +303,26 @@ import {
   type PaperTemplate,
   type TemplateGroup,
 } from './utils/templates'
+import {
+  loadFragmentTemplates,
+  saveSelectionAsFragment,
+  deleteFragmentTemplate,
+  insertFragmentIntoPaper,
+  createBlankCanvasPaper,
+  groupBoxes,
+  expandSelectionWithGroups,
+  type FragmentTemplate,
+} from './utils/canvas-templates'
 
 const store = usePaperStore()
-const previewRef = ref<{ getPagination?: () => { measuredPx: Record<string, number>; heightsMm: Record<string, number>; pages: string[][] }; measureHeights?: () => Promise<void> } | null>(null)
+const previewRef = ref<{
+  getPagination?: () => { measuredPx: Record<string, number>; heightsMm: Record<string, number>; pages: string[][] }
+  measureHeights?: () => Promise<void>
+  addCanvasTextBox?: (pageIndex?: number) => unknown
+  deleteSelectedCanvasBoxes?: () => void
+  canvasMarqueeMode?: { value: boolean }
+  getCanvasSelection?: () => string[]
+} | null>(null)
 const { paper, selected } = storeToRefs(store)
 const editorOpen = ref(false)
 const status = ref('')
@@ -321,6 +354,81 @@ const fontOptions = ref<string[]>([...FALLBACK_FONTS])
 const grouped = ref(templatesByGroup())
 const gradeTree = ref(gradeTreeTemplates())
 const templateGroups = TEMPLATE_GROUPS
+const fragmentTemplates = ref<FragmentTemplate[]>(loadFragmentTemplates())
+const canvasSelection = ref<string[]>([])
+const marqueeMode = ref(false)
+
+function refreshFragments() {
+  fragmentTemplates.value = loadFragmentTemplates()
+}
+
+function onCanvasSelect(ids: string[]) {
+  canvasSelection.value = ids
+}
+
+function onCanvasChange() {
+  canvasSelection.value = previewRef.value?.getCanvasSelection?.() || canvasSelection.value
+}
+
+function addTextBox() {
+  previewRef.value?.addCanvasTextBox?.(0)
+  flash('已添加文本框：可拖动位置、拖角缩放，双击编辑')
+}
+
+function toggleMarqueeMode() {
+  marqueeMode.value = !marqueeMode.value
+  if (previewRef.value?.canvasMarqueeMode) {
+    previewRef.value.canvasMarqueeMode.value = marqueeMode.value
+  }
+  flash(marqueeMode.value ? '框选模式：在画布空白处拖动选框' : '已退出框选模式')
+}
+
+function groupSelection() {
+  const ids = expandSelectionWithGroups(paper.value, canvasSelection.value)
+  if (ids.length < 2) {
+    flash('请至少选中 2 个文本框再组合')
+    return
+  }
+  const gid = groupBoxes(paper.value, ids)
+  if (gid) {
+    canvasSelection.value = ids
+    flash('已组合选中文本框')
+  }
+}
+
+function saveSelectionAsMyTemplate() {
+  const ids = new Set(expandSelectionWithGroups(paper.value, canvasSelection.value))
+  const boxes = (paper.value.canvasBoxes || []).filter((b) => ids.has(b.id))
+  if (!boxes.length) {
+    flash('请先选中画布上的文本框')
+    return
+  }
+  const name = prompt('模板名称', '我的文本框模板')
+  if (!name) return
+  const tpl = saveSelectionAsFragment(name, '用户设计的文本框组合', boxes)
+  if (tpl) {
+    refreshFragments()
+    flash(`已保存到「我的模板」：${tpl.name}`)
+  }
+}
+
+function insertFragment(ft: FragmentTemplate) {
+  insertFragmentIntoPaper(paper.value, ft, { pageIndex: 0, offsetX: 32, offsetY: 48 })
+  flash(`已插入模板「${ft.name}」（未替换当前试卷）`)
+}
+
+function removeFragment(id: string) {
+  if (!confirm('删除该「我的模板」？')) return
+  deleteFragmentTemplate(id)
+  refreshFragments()
+}
+
+function startBlankCanvas() {
+  if ((paper.value.blocks.length || (paper.value.canvasBoxes?.length ?? 0)) && !confirm('打开空白画布？（将清空当前试卷）')) return
+  store.setPaper(createBlankCanvasPaper('空白画布'))
+  canvasSelection.value = []
+  flash('空白画布：用「＋ 文本框」自行设计，保存选中为「我的模板」')
+}
 
 function ensurePaperChrome() {
   if (!paper.value.meta.chrome) {
@@ -426,6 +534,7 @@ function flash(m: string) {
 function refreshTemplates() {
   grouped.value = templatesByGroup()
   gradeTree.value = gradeTreeTemplates()
+  refreshFragments()
 }
 
 async function loadFonts() {
@@ -776,6 +885,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 .row2 input, .row3 input, .row2 select { width:100%; box-sizing:border-box; padding:4px; border:1px solid #ccc; border-radius:4px; }
 .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-bottom:6px; }
 .ops { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
+.sep { color:#bbb; margin:0 4px; }
+.primary-lite { background:#e3f2fd; border-color:#90caf9; }
+button.on { background:#1976d2; color:#fff; border-color:#1565c0; }
 .hint { font-size:12px; color:#777; }
 .danger { color:#c62828!important; }
 .tiny { padding:2px 6px!important; font-size:12px!important; }
