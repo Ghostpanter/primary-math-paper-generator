@@ -178,6 +178,7 @@ import {
   refreshFlowBoxContents,
   markUserPlaced,
   seedCanvasFromFlowApprox,
+  measureCoverage,
   type FlowMeasure,
 } from '../utils/flatten-canvas'
 
@@ -511,6 +512,7 @@ async function promoteFlowToCanvas() {
   try {
     await nextTick()
     await new Promise<void>((r) => requestAnimationFrame(() => r()))
+    await new Promise<void>((r) => requestAnimationFrame(() => r()))
     const pageEls = Array.from(document.querySelectorAll<HTMLElement>('.paper-page[data-page-index]'))
     const measures: FlowMeasure[] = []
     for (const pageEl of pageEls) {
@@ -545,18 +547,15 @@ async function promoteFlowToCanvas() {
         })
       })
     }
-    if (measures.length) {
-      applyFlowMeasures(props.paper, measures)
-    } else if (!props.paper.meta.canvasLayout) {
-      seedCanvasFromFlowApprox(props.paper)
-    } else {
-      refreshFlowBoxContents(props.paper)
-    }
+    if (!measures.length) return
+    applyFlowMeasures(props.paper, measures)
     emit('canvas-change')
   } finally {
     promoting.value = false
   }
 }
+
+
 
 
 function pageCanvasBoxes(pi: number): CanvasTextBox[] {
@@ -1123,7 +1122,11 @@ const BlockBody = defineComponent({
 .measure-block { padding: 4px; }
 .measure-stem { min-height: 1.2em; }
 .measure-stem:empty { display: block; min-height: 1.2em; margin: 0 0 8px; }
-.paper-page.canvas-mode .flow-layer { display: none !important; }
+.paper-page.canvas-mode .flow-layer :deep([data-tb-ref]) {
+  visibility: hidden !important;
+}
+
+.paper-page.canvas-mode .section-tools { display: none !important; }
 .paper-page.canvas-mode .empty { display: none !important; }
 .paper-page.canvas-mode .block-toolbar { display: none !important; }
 .paper-page { width:210mm; min-height:297mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:12mm 14mm 16mm; box-sizing:border-box; position:relative; page-break-after:always; }

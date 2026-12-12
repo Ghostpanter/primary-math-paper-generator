@@ -269,14 +269,27 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
     seen.add(m.sourceRef)
     const desc = descs.get(m.sourceRef)
     const existing = boxes.find((b) => b.sourceRef === m.sourceRef)
-    const content = m.content ?? desc?.content ?? existing?.content ?? ''
+    // 文本优先用试卷模型内容，避免 DOM innerText / 拼音标注丢字
+    const content =
+      (desc?.kind === 'text' || desc?.kind === 'blank' || !m.kind || m.kind === 'text'
+        ? desc?.content ?? m.content
+        : m.content ?? desc?.content) ??
+      existing?.content ??
+      ''
     const kind = m.kind || desc?.kind || existing?.kind || 'text'
     if (existing) {
       if (!existing.userPlaced) {
         existing.x = Math.round(m.x)
         existing.y = Math.round(m.y)
-        existing.width = Math.max(16, Math.round(m.width))
-        existing.height = Math.max(14, Math.round(m.height))
+        let w = Math.max(16, Math.round(m.width))
+        let h = Math.max(14, Math.round(m.height))
+        // 大题/标题略加宽，避免尾部被裁切
+        if (m.sourceRef === 'meta.title' || m.sourceRef.includes('.title')) {
+          w = Math.max(w, Math.min(560, w + 12))
+          h = Math.max(h, 28)
+        }
+        existing.width = w
+        existing.height = h
         existing.pageIndex = m.pageIndex
       }
       existing.content = content
@@ -290,14 +303,20 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
       if (m.textAlign) existing.style.textAlign = m.textAlign
       continue
     }
+    let bw = Math.max(16, Math.round(m.width))
+    let bh = Math.max(14, Math.round(m.height))
+    if (m.sourceRef === 'meta.title' || m.sourceRef.includes('.title')) {
+      bw = Math.max(bw, Math.min(560, bw + 12))
+      bh = Math.max(bh, 28)
+    }
     boxes.push(
       createTextBox({
         kind,
         content,
         x: Math.round(m.x),
         y: Math.round(m.y),
-        width: Math.max(16, Math.round(m.width)),
-        height: Math.max(14, Math.round(m.height)),
+        width: bw,
+        height: bh,
         pageIndex: m.pageIndex,
         svg: m.svg || desc?.svg,
         imageDataUrl: m.imageDataUrl || desc?.imageDataUrl,
@@ -309,32 +328,6 @@ export function applyFlowMeasures(paper: PaperDocument, measures: FlowMeasure[])
           textAlign: m.textAlign || desc?.style?.textAlign || 'left',
           showBorder: true,
         },
-      }),
-    )
-  }
-
-  // 补上未测到的描述（DOM 未挂 data-tb-ref 的题项等）
-  const have = new Set((paper.canvasBoxes || []).map((b) => b.sourceRef).filter(Boolean) as string[])
-  let y = 8
-  for (const d of descs.values()) {
-    if (have.has(d.sourceRef)) continue
-    const last = paper.canvasBoxes![paper.canvasBoxes!.length - 1]
-    const pageIndex = last?.pageIndex ?? 0
-    y = last ? last.y + last.height + 8 : 8
-    paper.canvasBoxes!.push(
-      createTextBox({
-        kind: d.kind,
-        content: d.content,
-        x: 8,
-        y,
-        width: d.approx?.width || 220,
-        height: d.approx?.height || 28,
-        pageIndex,
-        svg: d.svg,
-        imageDataUrl: d.imageDataUrl,
-        sourceRef: d.sourceRef,
-        fromFlow: true,
-        style: { ...(d.style || {}), showBorder: true },
       }),
     )
   }
@@ -548,6 +541,14 @@ function stripSectionNumber(text: string): string {
     .replace(/（\d+分）\.?/g, '')
     .replace(/[。．.]+$/g, '')
     .trim()
+}
+
+/** 实测覆盖率：用于决定是否切换 canvasLayout（避免半套框毁掉原排版） */
+export function measureCoverage(paper: PaperDocument, measures: FlowMeasure[]): number {
+  const descs = listFlowTextElements(paper)
+  if (!descs.length) return 1
+  const got = new Set(measures.map((m) => m.sourceRef))
+  return descs.filter((d) => got.has(d.sourceRef)).length / descs.length
 }
 
 export function markUserPlaced(paper: PaperDocument, ids: string[]): void {

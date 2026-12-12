@@ -160,8 +160,13 @@ export function insertFragmentIntoPaper(
 ): string[] {
   const { boxes, groups } = ensureCanvas(paper)
   const pageIndex = opts.pageIndex ?? 0
+  // below existing: 默认插到当前页已有框下方，避免盖住题目
+  const pageBoxes = boxes.filter((b) => b.pageIndex === pageIndex)
+  const belowY = pageBoxes.length
+    ? Math.max(...pageBoxes.map((b) => b.y + b.height)) + 24
+    : 24
   const offsetX = opts.offsetX ?? 24
-  const offsetY = opts.offsetY ?? 24
+  const offsetY = opts.offsetY ?? belowY
   const newIds: string[] = []
   const gid = tpl.boxes.length > 1 ? uid('grp') : null
   for (const src of tpl.boxes) {

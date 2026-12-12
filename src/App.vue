@@ -473,7 +473,7 @@ function saveSelectionAsMyTemplate() {
 }
 
 function insertFragment(ft: FragmentTemplate) {
-  insertFragmentIntoPaper(paper.value, ft, { pageIndex: 0, offsetX: 32, offsetY: 48 })
+  insertFragmentIntoPaper(paper.value, ft, { pageIndex: 0, offsetX: 24 })
   flash(`已插入模板「${ft.name}」（未替换当前试卷）`)
 }
 
