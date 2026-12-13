@@ -35,6 +35,10 @@ export interface BlockLayout {
   gapMm?: number
   align?: 'left' | 'center' | 'right'
   optionLayout?: 'row' | 'column' | 'grid2'
+  /** 小题是否显示 1. 2. 编号；口算参考卷常为 false */
+  showItemNumbers?: boolean
+  /** 选择题选项标记：letter=A/B/C；box=选项后加□（参考一年级卷） */
+  optionMark?: 'letter' | 'box'
 }
 
 /** 拼音标注目标类别 */
@@ -84,6 +88,11 @@ export interface PaperMeta {
   showAnswerPage?: boolean
   /** 页眉页脚定制 */
   chrome?: PaperChrome
+  /**
+   * 画布排版：预览以绝对定位文本框为主。
+   * 打开年级卷后会自动把标题/题干/题目/选项/图等提升为文本框。
+   */
+  canvasLayout?: boolean
 }
 
 /** 大题分组：一个大题下可挂多个小题块 */
@@ -123,6 +132,11 @@ export interface BaseBlock {
   stem?: string
   /** 布局：列数、图大小、间距、对齐、选项排列 */
   layout?: BlockLayout
+  /**
+   * 非自定义题型中单张图的显示宽度（px），键由 utils/figure-size 的 blockFigureEntries 给出。
+   * 自定义题用 item/part 上的 figureWidthPx。
+   */
+  figureWidths?: Record<string, number>
 }
 
 export interface MentalItem {
@@ -406,6 +420,8 @@ export interface CustomPart {
   svg?: string
   /** 原始图片 data URL（可选保留） */
   imageDataUrl?: string
+  /** 单张图显示宽度（px），覆盖整题 figureScale */
+  figureWidthPx?: number
 }
 
 export interface CustomItem {
@@ -414,8 +430,14 @@ export interface CustomItem {
   options?: string[]
   answer?: string
   parts?: CustomPart[]
-  /** 主图 SVG */
+  /** 主图 SVG（手绘/矢量化结果） */
   svg?: string
+  /** 原始光栅图 data URL；默认插入图片时保留，矢量化后也可保留以便还原 */
+  imageDataUrl?: string
+  /** 当前展示是否使用矢量化 SVG；false/缺省且有 imageDataUrl 时显示原图 */
+  preferVector?: boolean
+  /** 单张主图显示宽度（px），覆盖整题 figureScale */
+  figureWidthPx?: number
 }
 
 export interface CustomBlock extends BaseBlock {
@@ -444,12 +466,65 @@ export type PaperBlock =
   | GraphicsBlock
   | CustomBlock
 
+/** 画布自由文本框（Word 文本框式：可拖动、缩放、编辑） */
+export type CanvasBoxKind = 'text' | 'image' | 'svg' | 'blank'
+
+export interface CanvasBoxStyle {
+  fontSize?: number
+  fontFamily?: string
+  fontWeight?: string | number
+  textAlign?: 'left' | 'center' | 'right'
+  color?: string
+  /** 编辑时是否显示边框；导出/打印默认不显示 */
+  showBorder?: boolean
+  background?: string
+  lineHeight?: number
+}
+
+export interface CanvasTextBox {
+  id: string
+  kind: CanvasBoxKind
+  /** 文本内容（text/blank）；图片/矢量可附说明文字 */
+  content: string
+  /** 相对页面内容区左上角的位置与尺寸（px，预览 96dpi） */
+  x: number
+  y: number
+  width: number
+  height: number
+  pageIndex: number
+  style?: CanvasBoxStyle
+  svg?: string
+  imageDataUrl?: string
+  /** 所属组合；同组一起移动/保存为片段模板 */
+  groupId?: string | null
+  zIndex?: number
+  /** 对应试卷元素的引用（可选）；自由框可无 */
+  sourceRef?: string
+  /** 用户已拖动/缩放过：重新测量时不再覆盖位置尺寸 */
+  userPlaced?: boolean
+  /** 由试卷流式元素提升而来 */
+  fromFlow?: boolean
+}
+
+export interface CanvasGroup {
+  id: string
+  name?: string
+  boxIds: string[]
+}
+
 export interface PaperDocument {
   version: 1
   meta: PaperMeta
   blocks: PaperBlock[]
   /** 可选大题分组；有则按「大题 + 小题」层级渲染 */
   sections?: PaperSection[]
+  /**
+   * 自由定位文本框层。与 blocks 并存：
+   * - 年级卷等仍用 blocks 文档流，保证可打开可编辑
+   * - 用户自行设计/从空白画布添加的元素写入 canvasBoxes
+   */
+  canvasBoxes?: CanvasTextBox[]
+  canvasGroups?: CanvasGroup[]
 }
 
 export function createDefaultMeta(): PaperMeta {

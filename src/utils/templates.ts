@@ -1,5 +1,5 @@
 /**
- * 试卷模板库：按课程内容分组 + 用户自定义模板。
+ * 试卷模板库：主目录为 年级→册→卷；课程内容分组保留为次级库。
  */
 import type { PaperDocument, PaperMeta, BlockType } from '../types/paper'
 import { createEmptyPaper, createDefaultMeta, createDefaultChrome } from '../types/paper'
@@ -18,11 +18,19 @@ import {
   generatePackagingBlock,
   generatePatternBlock,
 } from '../generators/grade1-visual'
+import {
+  buildFinalPaper,
+  buildUnitPaper,
+  describeSemesterPaper,
+} from '../generators/grade-papers'
+import { GRADE_CATALOG, type GradeId, type SemesterId } from './grade-catalog'
 
-/** 课程内容分组 */
+/** 课程内容分组（次级库） */
 export type TemplateGroup = '计算' | '图形与几何' | '观察物体/积木' | '找规律' | '综合卷'
 
 export const TEMPLATE_GROUPS: TemplateGroup[] = ['计算', '图形与几何', '观察物体/积木', '找规律', '综合卷']
+
+export type TemplateKind = 'final' | 'unit' | 'content'
 
 export interface PaperTemplate {
   id: string
@@ -30,6 +38,11 @@ export interface PaperTemplate {
   description: string
   builtin: boolean
   group: TemplateGroup
+  /** 年级目录 */
+  grade?: GradeId
+  semester?: SemesterId
+  kind?: TemplateKind
+  unitId?: string
   /** 完整试卷快照；builtin 可为空，由 factory 生成 */
   paper?: PaperDocument
   /** 仅布局/题型组合偏好 */
@@ -39,7 +52,45 @@ export interface PaperTemplate {
 
 const STORAGE_KEY = 'primary-math-paper-templates-v1'
 
-export function builtinTemplates(): PaperTemplate[] {
+function withChrome(meta: PaperMeta): PaperMeta {
+  return { ...meta, chrome: meta.chrome || createDefaultChrome() }
+}
+
+/** 年级目录下的内置模板：12 册期末 + 各单元练习 + 有参考的 6 个骨架说明 */
+export function builtinGradeTemplates(): PaperTemplate[] {
+  const list: PaperTemplate[] = []
+  for (const g of GRADE_CATALOG) {
+    for (const sem of g.semesters) {
+      const finalId = `grade-${g.grade}-${sem.id === '上册' ? 'upper' : 'lower'}-final`
+      list.push({
+        id: finalId,
+        name: `${g.label}${sem.id}·期末卷`,
+        description: describeSemesterPaper(g.grade, sem.id),
+        builtin: true,
+        group: '综合卷',
+        grade: g.grade,
+        semester: sem.id,
+        kind: 'final',
+      })
+      for (const u of sem.units) {
+        list.push({
+          id: `unit-${u.id}`,
+          name: `${g.label}${sem.id}·${u.name}`,
+          description: `单元练习：${u.name}`,
+          builtin: true,
+          group: '综合卷',
+          grade: g.grade,
+          semester: sem.id,
+          kind: 'unit',
+          unitId: u.id,
+        })
+      }
+    }
+  }
+  return list
+}
+
+export function builtinContentTemplates(): PaperTemplate[] {
   return [
     {
       id: 'builtin-calc',
@@ -47,6 +98,7 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '口算、火车算式、连一连',
       builtin: true,
       group: '计算',
+      kind: 'content',
       layout: { title: '计算专练卷', preferredTypes: ['mental', 'train', 'connect'] },
     },
     {
@@ -55,6 +107,7 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '立体图形、组合图形、包装盒',
       builtin: true,
       group: '图形与几何',
+      kind: 'content',
       layout: { title: '图形与几何练习卷', preferredTypes: ['solids', 'compose', 'packaging'] },
     },
     {
@@ -63,6 +116,7 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '积木拼合、分层、连线、数一数、补积木',
       builtin: true,
       group: '观察物体/积木',
+      kind: 'content',
       layout: {
         title: '观察物体与积木练习卷',
         preferredTypes: ['blocks-match', 'blocks-layers', 'blocks-connect', 'blocks', 'blocks-add'],
@@ -74,14 +128,16 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '图形与积木规律题',
       builtin: true,
       group: '找规律',
+      kind: 'content',
       layout: { title: '找规律练习卷', preferredTypes: ['pattern'] },
     },
     {
       id: 'builtin-grade1-ref',
-      name: '一年级综合参考卷',
-      description: '对齐参考卷题型的综合练习',
+      name: '一年级综合参考卷（旧）',
+      description: 'v1.1/v1.2 参考卷题型合集，保留作对照',
       builtin: true,
       group: '综合卷',
+      kind: 'content',
     },
     {
       id: 'builtin-grade1-mental',
@@ -89,6 +145,7 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '20 以内加减 + 连加连减，4 列网格',
       builtin: true,
       group: '计算',
+      kind: 'content',
       layout: {
         title: '一年级口算专练',
         fontFamily: '楷体',
@@ -103,6 +160,7 @@ export function builtinTemplates(): PaperTemplate[] {
       description: '积木拼合、分层、数一数、补积木',
       builtin: true,
       group: '观察物体/积木',
+      kind: 'content',
       layout: {
         title: '一年级积木专练',
         fontFamily: '宋体',
@@ -113,11 +171,22 @@ export function builtinTemplates(): PaperTemplate[] {
   ]
 }
 
-function withChrome(meta: PaperMeta): PaperMeta {
-  return { ...meta, chrome: meta.chrome || createDefaultChrome() }
+export function builtinTemplates(): PaperTemplate[] {
+  return [...builtinGradeTemplates(), ...builtinContentTemplates()]
 }
 
 export function instantiateTemplate(tpl: PaperTemplate, seed = Date.now()): PaperDocument {
+  if (tpl.kind === 'final' && tpl.grade && tpl.semester) {
+    const doc = buildFinalPaper(tpl.grade, tpl.semester, seed)
+    doc.meta = withChrome(doc.meta)
+    return doc
+  }
+  if (tpl.kind === 'unit' && tpl.grade && tpl.semester) {
+    const unitName = tpl.name.split('·').slice(2).join('·') || tpl.name
+    const doc = buildUnitPaper(tpl.grade, tpl.semester, unitName, seed)
+    doc.meta = withChrome(doc.meta)
+    return doc
+  }
   if (tpl.id === 'builtin-grade1-ref') {
     const doc = buildReferenceSamplePaper(seed)
     doc.meta = withChrome(doc.meta)
@@ -263,7 +332,7 @@ export function loadUserTemplates(): PaperTemplate[] {
     return Array.isArray(list)
       ? list
           .filter((t) => t && !t.builtin)
-          .map((t) => ({ ...t, group: t.group || ('综合卷' as TemplateGroup) }))
+          .map((t) => ({ ...t, group: t.group || ('综合卷' as TemplateGroup), kind: t.kind || 'content' }))
       : []
   } catch {
     return []
@@ -285,10 +354,34 @@ export function templatesByGroup(): Record<TemplateGroup, PaperTemplate[]> {
     PaperTemplate[]
   >
   for (const t of listAllTemplates()) {
+    if (t.kind === 'final' || t.kind === 'unit') continue
     const g = t.group || '综合卷'
     out[g].push(t)
   }
   return out
+}
+
+export function gradeTreeTemplates(): {
+  grade: GradeId
+  label: string
+  semesters: {
+    id: SemesterId
+    finals: PaperTemplate[]
+    units: PaperTemplate[]
+    note?: string
+  }[]
+}[] {
+  const all = listAllTemplates()
+  return GRADE_CATALOG.map((g) => ({
+    grade: g.grade,
+    label: g.label,
+    semesters: g.semesters.map((sem) => ({
+      id: sem.id,
+      note: [sem.referenceNote, sem.borrowNote, sem.note].filter(Boolean).join('；') || undefined,
+      finals: all.filter((t) => t.grade === g.grade && t.semester === sem.id && t.kind === 'final'),
+      units: all.filter((t) => t.grade === g.grade && t.semester === sem.id && t.kind === 'unit'),
+    })),
+  }))
 }
 
 export function savePaperAsTemplate(
@@ -303,6 +396,7 @@ export function savePaperAsTemplate(
     description,
     builtin: false,
     group,
+    kind: 'content',
     paper: JSON.parse(JSON.stringify(paper)),
     updatedAt: new Date().toISOString(),
   }

@@ -106,19 +106,47 @@ export function estimateBlockHeightMm(block: PaperBlock, fontSize = 14): number 
       return 70
     case 'custom': {
       const cols = block.layout?.columns || 1
-      const n = block.items.length
+      const n = Math.max(1, block.items.length)
       const rows = Math.ceil(n / Math.max(1, cols))
-      const fig = (block.layout?.figureScale || 1) * 28
-      return 16 + rows * (22 + fig)
+      const hasFig = block.items.some((it) => !!(it.svg || it.imageDataUrl))
+      const scale = block.layout?.figureScale || 1
+      // 纯文字小题约 12–14mm；带简笔插图约 40–48mm，避免整页只排一题
+      const rowMm = hasFig ? 42 * scale : 13
+      return 10 + (block.stem ? 8 : 0) + rows * rowMm
     }
     default:
       return 70
   }
 }
 
-export function heightsForPaper(blocks: PaperBlock[], fontSize = 14): Record<string, number> {
+export function heightsForPaper(
+  blocks: PaperBlock[],
+  fontSize = 14,
+  sections?: { blockIds: string[] }[] | null,
+): Record<string, number> {
   const map: Record<string, number> = {}
-  for (const b of blocks) map[b.id] = estimateBlockHeightMm(b, fontSize)
+  const majorIds = new Set<string>()
+  const subIds = new Set<string>()
+  if (sections?.length) {
+    for (const sec of sections) {
+      sec.blockIds.forEach((id, pos) => {
+        if (pos === 0) majorIds.add(id)
+        const block = blocks.find((b) => b.id === id)
+        if (block && block.title.trim()) subIds.add(id)
+      })
+    }
+  }
+  for (const b of blocks) {
+    let h = estimateBlockHeightMm(b, fontSize)
+    // 估算路径也计入预览里会渲染的大题/小题标题（实测值会覆盖）
+    if (sections?.length) {
+      if (majorIds.has(b.id)) h += 14
+      if (subIds.has(b.id)) h += 8
+    } else {
+      h += 10
+    }
+    map[b.id] = h
+  }
   return map
 }
 

@@ -16,3 +16,8 @@ Thumbs.db
 # local verification
 /reference-papers/
 
+
+# local canvas verification
+workdir-canvas-ui-verify/
+workdir-canvas-verify/
+.preview-live/

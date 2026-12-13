@@ -68,9 +68,10 @@ body.printing .paper-page {
   box-shadow: none !important;
 }
 
+/* 页边距由 .paper-page 自身 padding 承担，避免 printToPDF 再叠一层 @page margin */
 @page {
   size: A4;
-  margin: 12mm;
+  margin: 0;
 }
 
 .keep-together {
@@ -81,3 +82,100 @@ body.printing .paper-page {
   page-break-after: always;
   break-after: page;
 }
+body.printing .paper-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+body.printing .measure-root,
+.printing .measure-root {
+  display: none !important;
+}
+@media print {
+  .measure-root {
+    display: none !important;
+  }
+  .stem:empty,
+  .stem:empty::before {
+    display: none !important;
+    content: none !important;
+  }
+  .fig-handle {
+    display: none !important;
+  }
+  .fig-selected {
+    outline: none !important;
+  }
+}
+body.printing .stem:empty,
+body.printing .stem:empty::before {
+  display: none !important;
+  content: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+body.printing .block:hover {
+  border-color: transparent !important;
+}
+body.printing .editable:hover,
+body.printing .editable:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.printing .fig-selected {
+  outline: none !important;
+}
+body.printing .fig-handle {
+  display: none !important;
+}
+body.printing .section-tools {
+  display: none !important;
+}
+
+/* 图片/矢量图选中与拖角手柄：图由 BlockBody（render 函数组件）渲染，拿不到 PaperPreview 的 scoped 属性，
+   所以放在全局样式里，否则手柄尺寸为 0，拖不动 */
+.fig-selected { outline: 2px solid #1976d2; outline-offset: 2px; }
+.fig-handle {
+  position: absolute; right: -6px; bottom: -6px;
+  width: 12px; height: 12px; border-radius: 2px;
+  background: #1976d2; border: 1px solid #fff;
+  cursor: nwse-resize; box-shadow: 0 0 2px rgba(0,0,0,.35);
+  z-index: 3;
+}
+@media print {
+  .fig-handle { display: none !important; }
+  .fig-selected { outline: none !important; }
+}
+
+/* 矢量图由 BlockBody 的 innerHTML 渲染，拿不到 PaperPreview 的 scoped 属性，
+   全局设置后拖动调整大小才会同时改变图形本身，并保持比例 */
+.fig svg,
+.fig img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* BlockBody 是 render 函数子组件，内部节点拿不到 PaperPreview 的 scoped 属性。
+   横排、网格、边框等题目排版必须写在全局，预览才会和 Word 一样横向排列。 */
+.paper-page .stack, .measure-root .stack { display:flex; flex-direction:column; gap:10px; }
+.paper-page .row, .measure-root .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0; }
+.paper-page .col, .measure-root .col { display:flex; flex-direction:column; gap:8px; }
+.paper-page .cand, .paper-page .opt, .paper-page .pack-item, .paper-page .media,
+.measure-root .cand, .measure-root .opt, .measure-root .pack-item, .measure-root .media {
+  border:1px solid #ddd; border-radius:8px; padding:4px 6px; text-align:center;
+}
+.paper-page .opt, .measure-root .opt { border-radius:12px; border-width:1.5px; border-color:#333; }
+.paper-page .pack, .measure-root .pack { display:flex; flex-direction:column; gap:14px; }
+.paper-page .pack-row, .measure-root .pack-row { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; align-items:flex-end; }
+.paper-page .pattern-row, .measure-root .pattern-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.paper-page .choice, .measure-root .choice { border:1px solid #ccc; padding:2px; border-radius:6px; }
+.paper-page .target, .measure-root .target { text-align:center; margin-bottom:6px; }
+.paper-page .custom-item, .measure-root .custom-item { margin-bottom: 10px; }
+.paper-page .custom-stem, .measure-root .custom-stem { margin-bottom: 4px; }
+.paper-page .mental-item, .measure-root .mental-item { white-space: nowrap; }
+.paper-page .editable, .measure-root .editable { outline: none; border-radius: 3px; min-width: 1em; }
+.paper-page .editable:hover, .measure-root .editable:hover { background: rgba(46, 125, 50, 0.06); }
+.paper-page .editable:focus, .measure-root .editable:focus { background: #fffde7; box-shadow: inset 0 0 0 1px #c0ca33; }
+.paper-page ruby, .measure-root ruby { ruby-position: over; }
+.paper-page rt, .measure-root rt { font-size: 0.55em; color: #444; font-weight: 400; }
